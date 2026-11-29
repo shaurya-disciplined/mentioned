@@ -8,6 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@mentioned/core": "0.0.0",
     "dexie": "^4.4.7",
     "react": "19.3.1",
