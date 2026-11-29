@@ -1,11 +1,12 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, type Page } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(here, "../..");
 export const syntheticWav = path.join(repoRoot, "fixtures", "audio", "synthetic-visit.wav");
+export const tellWav = path.join(repoRoot, "fixtures", "audio", "tell-real.wav");
 export const realVisitWav = path.join(repoRoot, "fixtures", "audio", "visit-real.wav");
 export const uploadAudio = path.join(repoRoot, "fixtures", "audio", "en-full.mp3");
 
@@ -36,6 +37,25 @@ export function collectConsoleErrors(page: Page): string[] {
     if (msg.type() === "error") errors.push(msg.text());
   });
   return errors;
+}
+
+export async function withPersistentProfile<T>(
+  userDataDir: string,
+  wavPath: string,
+  baseURL: string,
+  fn: (page: Page, errors: string[]) => Promise<T>,
+): Promise<T> {
+  const context = await chromium.launchPersistentContext(userDataDir, {
+    baseURL,
+    args: fakeMicArgs(wavPath),
+  });
+  try {
+    const page = context.pages()[0] ?? (await context.newPage());
+    const errors = collectConsoleErrors(page);
+    return await fn(page, errors);
+  } finally {
+    await context.close();
+  }
 }
 
 export async function captureBothWidths(page: Page, shotsDir: string, baseName: string): Promise<void> {

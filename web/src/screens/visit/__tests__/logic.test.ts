@@ -39,6 +39,7 @@ import {
   LatestRequestGuard,
   LiveSafetyMonitor,
   loadSavedVisitOutcome,
+  localDateYmd,
   buildFullPassTranscript,
   mergeBriefOnRefresh,
   mergeMentionedItems,
@@ -1831,5 +1832,12 @@ describe("X5a round 2 regressions", () => {
     expect(untranscribed.unknownMedicines.length).toBeGreaterThanOrEqual(3);
     expect(untranscribed.unknownItems.some((item) => item.kind === "current_medicine")).toBe(false);
     expect(untranscribed.unknownItems.length).toBeGreaterThan(0);
+  });
+
+  it("formats localDateYmd using the local calendar date", () => {
+    const sample = "2026-11-29T22:30:00.000Z";
+    const expectedDate = new Date(sample);
+    const expected = `${expectedDate.getFullYear()}-${String(expectedDate.getMonth() + 1).padStart(2, "0")}-${String(expectedDate.getDate()).padStart(2, "0")}`;
+    expect(localDateYmd(sample)).toBe(expected);
   });
 });

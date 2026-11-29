@@ -27,6 +27,7 @@ import {
   type VisitRecord,
   type WireClash,
 } from "@mentioned/core/store";
+import { localDateYmd } from "./after";
 import { transcriptToPlainText } from "./transcript";
 import type { VisitClashSummary } from "./types";
 
@@ -399,7 +400,7 @@ export async function saveHeardPrescriptionsToStore(
       phraseAsSaid: entry.resolvedPhrase,
       doseAsSaid: entry.prescription.doseAsSaid,
       timingAsSaid: entry.prescription.timingAsSaid,
-      startedAt: now.slice(0, 10),
+      startedAt: localDateYmd(now),
       origin: "visit",
       visitId,
       now,

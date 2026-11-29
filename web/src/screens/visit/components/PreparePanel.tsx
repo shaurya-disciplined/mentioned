@@ -10,6 +10,7 @@ import {
   BRIEF_KIND_LABELS,
   BRIEF_KIND_ORDER,
   groupBriefItems,
+  localDateYmd,
 } from "../logic";
 
 export interface PreparePanelProps {
@@ -53,7 +54,7 @@ export function PreparePanel({
 }: PreparePanelProps) {
   const [showNewForm, setShowNewForm] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  const [newDate, setNewDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [newDate, setNewDate] = useState(() => localDateYmd());
   const [creatingVisit, setCreatingVisit] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -77,7 +78,7 @@ export function PreparePanel({
     if (!newTitle.trim() || creatingVisit) return;
     setCreatingVisit(true);
     try {
-      await onCreateVisit(newTitle.trim(), newDate || new Date().toISOString().slice(0, 10));
+      await onCreateVisit(newTitle.trim(), newDate || localDateYmd());
       setNewTitle("");
       setShowNewForm(false);
     } finally {

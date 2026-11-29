@@ -17,6 +17,7 @@ import {
 } from "@mentioned/core/store";
 import type { ApiClient } from "../../../api/client";
 import type { FullPassResult, LiveChunkEntry } from "../../../audio";
+import { localDateYmd } from "./after";
 import {
   createBriefCandidateIds,
   includeOpenQuestionsInBrief,
@@ -394,7 +395,7 @@ export function buildMedicineRecordsFromHeard(
       phraseAsSaid: rx.name,
       doseAsSaid: rx.doseAsSaid,
       timingAsSaid: rx.timingAsSaid,
-      startedAt: now.slice(0, 10),
+      startedAt: localDateYmd(now),
       origin: "visit",
       visitId,
       now,

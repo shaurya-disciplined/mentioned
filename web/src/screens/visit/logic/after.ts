@@ -14,6 +14,16 @@ import { classifyHeardPrescriptions, resolveHeardPrescriptionPhrase } from "./cl
 
 export const RESEARCH_INTRO = "Here is what the research says. Discuss it with your doctor.";
 
+/** Formats an ISO timestamp as the user's local calendar date (YYYY-MM-DD). */
+export function localDateYmd(iso?: string): string {
+  const date = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(date.getTime())) return (iso ?? new Date().toISOString()).slice(0, 10);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export interface AfterMedicineDraft {
   included: boolean;
   name: string;
@@ -158,7 +168,7 @@ export async function confirmAfterVisit(
         phraseAsSaid: phrase,
         ...(doseAsSaid ? { doseAsSaid } : {}),
         ...(timingAsSaid ? { timingAsSaid } : {}),
-        ...(existing.startedAt ? { startedAt: existing.startedAt } : { startedAt: now.slice(0, 10) }),
+        ...(existing.startedAt ? { startedAt: existing.startedAt } : { startedAt: localDateYmd(now) }),
         origin: "visit",
         visitId,
         now,
@@ -198,7 +208,7 @@ export async function confirmAfterVisit(
       phraseAsSaid: status?.resolvedPhrase || phrase,
       ...(doseAsSaid ? { doseAsSaid } : {}),
       ...(timingAsSaid ? { timingAsSaid } : {}),
-      startedAt: now.slice(0, 10),
+      startedAt: localDateYmd(now),
       origin: "visit",
       visitId,
       now,

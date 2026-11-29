@@ -87,7 +87,7 @@ function stubBody(system: string, user: string): unknown {
       }
       return {
         safety: { crisis: false },
-        outcome: { done: true, entry: { kind: "other", title: spoken.slice(0, 200) } },
+        outcome: { done: true, entry: { kind: "symptom", title: spoken.slice(0, 200) } },
       };
     }
     return {

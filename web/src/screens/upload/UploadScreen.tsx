@@ -24,6 +24,7 @@ import {
   completeVisitAndGenerateCatch,
   confirmAfterVisit,
   describeVisitProcessingStep,
+  localDateYmd,
   saveResearchResult,
   SingleFlightLock,
   type AfterVisitSelection,
@@ -89,7 +90,7 @@ export function UploadScreen({
   const [consentAt, setConsentAt] = useState<string | undefined>(undefined);
   const [visitChoiceOverride, setVisitChoiceOverride] = useState<string | null>(null);
   const [newVisitTitle, setNewVisitTitle] = useState("Uploaded visit recording");
-  const [newVisitDate, setNewVisitDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [newVisitDate, setNewVisitDate] = useState(() => localDateYmd());
   const [processing, setProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState<VisitProcessingStep | null>(null);
   const [earlyClashes, setEarlyClashes] = useState<VisitClashSummary | null>(null);
@@ -138,8 +139,8 @@ export function UploadScreen({
     const created: VisitRecord = {
       id: visitId,
       status: "in_progress",
-      at: newVisitDate && newVisitDate !== consentTime.slice(0, 10) ? newVisitDate : consentTime,
-      scheduledAt: newVisitDate || consentTime.slice(0, 10),
+      at: newVisitDate && newVisitDate !== localDateYmd(consentTime) ? newVisitDate : consentTime,
+      scheduledAt: newVisitDate || localDateYmd(consentTime),
       title: newVisitTitle.trim() || "Uploaded visit recording",
       consentGiven: true,
       consentAt: consentTime,
