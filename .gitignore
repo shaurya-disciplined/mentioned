@@ -8,3 +8,6 @@ test-results/
 playwright-report/
 .wrangler/
 coverage/
+e2e/screenshots/
+blob-report/
+*.tsbuildinfo

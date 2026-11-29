@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Pinned public checksums"
+regexTarget = "line"
+regexes = [
+  '''551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb''',
+  '''1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a''',
+]

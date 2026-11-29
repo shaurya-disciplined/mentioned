@@ -1,0 +1,11 @@
+{
+  "name": "@mentioned/server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "1.19.19",
+    "@mentioned/core": "0.0.0",
+    "hono": "4.13.23"
+  }
+}
