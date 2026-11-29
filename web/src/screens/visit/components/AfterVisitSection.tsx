@@ -280,8 +280,9 @@ export function AfterVisitSection({
               </label>
               <label className="visit-label">
                 Instruction
-                <input
-                  className="visit-input"
+                <textarea
+                  className="visit-textarea visit-textarea-compact"
+                  rows={2}
                   value={item.text}
                   onChange={(event) => {
                     const text = event.target.value;

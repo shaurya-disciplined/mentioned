@@ -86,7 +86,7 @@ export function LiveVisitPanel({
             <h2 className="visit-card-title">{visitTitle}</h2>
             <p className="visit-muted">
               {isListening
-                ? "Listening — live transcript and checklist update as you speak."
+                ? "Listening — live draft transcript and provisional checklist update as you speak."
                 : isPaused
                   ? "Recording paused — tap Resume when ready, or Pause check to review."
                   : isStarting
@@ -247,9 +247,9 @@ export function LiveVisitPanel({
 
           {showPauseCheck ? (
             <div className="visit-callout visit-callout-strong" data-testid="pause-check-panel">
-              <h3 className="visit-section-heading">Pause check — not yet mentioned</h3>
+              <h3 className="visit-section-heading">Pause check — provisional unmentioned list</h3>
               {unmentioned.length === 0 ? (
-                <p className="visit-muted">Everything on your brief has been ticked off.</p>
+                <p className="visit-muted">Everything on your brief has been ticked off in this draft.</p>
               ) : (
                 <ul className="visit-list">
                   {unmentioned.map((item) => (
@@ -267,7 +267,10 @@ export function LiveVisitPanel({
       <div className="visit-grid">
         <Card>
           <div className="visit-col">
-            <h3 className="visit-section-heading">Live transcript</h3>
+            <h3 className="visit-section-heading">Live draft transcript</h3>
+            <p className="visit-muted">
+              Draft only — the saved transcript and final report come from the full recording after you end the visit.
+            </p>
             <div
               className="visit-transcript-box"
               aria-live="polite"
@@ -279,7 +282,7 @@ export function LiveVisitPanel({
                 <p className="visit-muted">
                   {isListening
                     ? "Waiting for first speech chunk..."
-                    : "Transcript lines will appear here every few seconds."}
+                    : "Draft lines will appear here every few seconds."}
                 </p>
               )}
             </div>
@@ -289,8 +292,11 @@ export function LiveVisitPanel({
         <Card>
           <div className="visit-col">
             <h3 className="visit-section-heading">
-              Brief checklist ({mentionedById.size}/{briefItems.length})
+              Provisional checklist ({mentionedById.size}/{briefItems.length})
             </h3>
+            <p className="visit-muted">
+              Provisional help during the visit — the final Before you leave report checks the full recording.
+            </p>
             {briefItems.length === 0 ? (
               <p className="visit-muted">No items in your brief for this visit.</p>
             ) : (

@@ -1,39 +1,18 @@
-import { mkdirSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import {
+  captureBothWidths,
+  fakeMicArgs,
+  shotsDirectory,
+  syntheticWav,
+} from "./helpers";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "../..");
-const syntheticWav = path.join(root, "fixtures", "audio", "synthetic-visit.wav");
-const shotsDir = path.join(root, "e2e", "screenshots", "visit-journeys");
+const shotsDir = shotsDirectory();
 
 test.use({
   launchOptions: {
-    args: [
-      "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
-      "--autoplay-policy=no-user-gesture-required",
-      `--use-file-for-fake-audio-capture=${syntheticWav}`,
-    ],
+    args: fakeMicArgs(syntheticWav),
   },
 });
-
-test.beforeAll(() => {
-  mkdirSync(shotsDir, { recursive: true });
-});
-
-async function captureBothWidths(page: Page, baseName: string) {
-  for (const vp of [
-    { name: "390", width: 390, height: 844 },
-    { name: "1440", width: 1440, height: 900 },
-  ] as const) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-    expect(fits, `${baseName} at ${vp.name}px overflowed horizontally`).toBe(true);
-    await page.screenshot({ path: path.join(shotsDir, `${baseName}-${vp.name}.png`), fullPage: true });
-  }
-}
 
 test("after the visit is confirmed into memory, and research runs only when the switch is on", async ({ page }) => {
   test.setTimeout(120_000);
@@ -64,7 +43,7 @@ test("after the visit is confirmed into memory, and research runs only when the 
   await page.getByRole("button", { name: "Save to memory" }).click();
   await expect(page.getByTestId("after-saved")).toBeVisible();
   await page.getByRole("button", { name: "Save to memory" }).click();
-  await captureBothWidths(page, "after-visit");
+  await captureBothWidths(page, shotsDir, "after-visit");
 
   await page.reload();
   await expect(page.getByTestId("after-saved")).toBeVisible({ timeout: 15_000 });

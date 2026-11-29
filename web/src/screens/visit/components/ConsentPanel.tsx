@@ -2,6 +2,7 @@ import { Card } from "../../../ui/card";
 
 export interface ConsentPanelProps {
   idPrefix: string;
+  heading?: string;
   consentChecked: boolean;
   consentAt?: string;
   onConsentChange: (checked: boolean) => void;
@@ -13,6 +14,7 @@ export interface ConsentPanelProps {
 
 export function ConsentPanel({
   idPrefix,
+  heading = "Doctor recording consent",
   consentChecked,
   consentAt,
   onConsentChange,
@@ -27,7 +29,7 @@ export function ConsentPanel({
   return (
     <Card>
       <div className="visit-col">
-        <h2 className="visit-card-title">Doctor recording consent</h2>
+        <h2 className="visit-card-title">{heading}</h2>
         <label className="visit-checkbox-row" htmlFor={consentId}>
           <input
             id={consentId}

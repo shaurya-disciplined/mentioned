@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
-import { DEEPSEEK_MODEL, FULL_STT_MODEL, HAIKU_MODEL, readConfig } from "./config";
-import { estimateCallUsd } from "./provider/prices";
+import { DEEPSEEK_MODEL, FULL_STT_MODEL, HAIKU_MODEL, LIVE_STT_MODEL, SPEECH_GATE_MODEL, readConfig } from "./config";
+import { estimateCallUsd, listCostUsd } from "./provider/prices";
 import { FULL_TIMEOUTS, LIVE_TIMEOUTS, REASON_TIMEOUTS, REQUEST_BUDGET_MS } from "./tasks/run";
 import { createClosedLimits, createMemoryLimits, type LimitStore } from "./limits/store";
 import { completeChat, type Completion } from "./provider/rapid";
@@ -526,6 +526,8 @@ describe("task guards", () => {
     new DataView(loud.buffer).setInt16(44, 1000, true);
     const echoed = build({
       completer: answering({
+        speech: true,
+        sample: "The previous reply was unusable.",
         text: "The previous reply was unusable. Return one JSON object with the keys this task asked for.",
       }),
     });
@@ -1035,6 +1037,188 @@ describe("task guards", () => {
     const okRes = await post(ordered.app, "/api/research/lookup", { language: "en", claim: "Can turmeric interact with warfarin?" });
     expect(okRes.status).toBe(200);
     expect(passedAbstracts.indexOf("222")).toBeLessThan(passedAbstracts.indexOf("111"));
+  });
+
+  it("retries visitPrepare with explicit shortfall feedback and uses 3.8-flash for liveStt while keeping gate on flash-lite", async () => {
+    const prepHistory = {
+      entries: [
+        { id: "e-old", at: "2026-10-01T09:00:00.000Z", kind: "symptom" as const, title: "Old tiredness" },
+        { id: "e-1", at: "2026-11-10T09:00:00.000Z", kind: "symptom" as const, title: "Neck stiffness" },
+        { id: "r-1", at: "2026-11-12", kind: "report" as const, title: "TSH blood test" },
+      ],
+      medicines: [{ id: "m1", name: "Telma 40" }],
+      allergies: [],
+      pastVisits: [{ id: "v1", at: "2026-10-15T09:00:00.000Z", title: "Past visit" }],
+      checkIns: [],
+    };
+    const promptsSeen: string[] = [];
+    let attempt = 0;
+    const retried = build({
+      completer: async (args) => {
+        attempt += 1;
+        promptsSeen.push(args.user);
+        if (attempt === 1) {
+          return {
+            text: JSON.stringify({ items: [{ id: "i3", kind: "question", text: "Ask about BP?" }] }),
+            inTokens: 10,
+            outTokens: 10,
+            truncated: false,
+          };
+        }
+        return {
+          text: JSON.stringify({
+            items: [
+              { id: "i1", kind: "say_first", text: "Neck stiffness since last visit." },
+              { id: "i2", kind: "since_last_visit", text: "TSH blood test report." },
+              { id: "i3", kind: "question", text: "Ask about BP?" },
+            ],
+          }),
+          inTokens: 10,
+          outTokens: 15,
+          truncated: false,
+        };
+      },
+    });
+    const prepRes = await post(retried.app, "/api/visit/prepare", {
+      language: "en",
+      history: prepHistory,
+      itemIds: ["i1", "i2", "i3"],
+    });
+    expect(prepRes.status).toBe(200);
+    expect(attempt).toBe(2);
+    expect(promptsSeen[0]).toContain("Neck stiffness");
+    expect(promptsSeen[0]).toContain("TSH blood test");
+    expect(promptsSeen[1]).toContain("only 0");
+    expect(promptsSeen[1]).toContain("short of the 2 required");
+
+    const alwaysShort = build({
+      completer: async () => ({
+        text: JSON.stringify({ items: [{ id: "i3", kind: "question", text: "Ask about BP?" }] }),
+        inTokens: 5,
+        outTokens: 5,
+        truncated: false,
+      }),
+    });
+    const failedPrep = await post(alwaysShort.app, "/api/visit/prepare", {
+      language: "en",
+      history: prepHistory,
+      itemIds: ["i1", "i2", "i3"],
+    });
+    expect(failedPrep.status).toBe(503);
+
+    expect(LIVE_STT_MODEL).toBe("google/gemini-3.8-flash");
+    expect(SPEECH_GATE_MODEL).toBe("google/gemini-3.1-flash-lite");
+    const liveModels: string[] = [];
+    const concurrentSeen: string[] = [];
+    const loud = wav(0.1);
+    new DataView(loud.buffer).setInt16(44, 1000, true);
+    const liveCheck = build({
+      completer: async (args) => {
+        liveModels.push(args.model);
+        concurrentSeen.push(args.model);
+        await Promise.resolve();
+        if (args.model === SPEECH_GATE_MODEL) {
+          expect(concurrentSeen).toContain(LIVE_STT_MODEL);
+          return { text: JSON.stringify({ speech: true, sample: "Hello doctor" }), inTokens: 4, outTokens: 3, truncated: false };
+        }
+        return { text: JSON.stringify({ speech: true, text: "Hello doctor" }), inTokens: 5, outTokens: 3, truncated: false };
+      },
+    });
+    const liveRes = await post(liveCheck.app, "/api/stt/live", {
+      language: "en",
+      format: "wav",
+      audioBase64: Buffer.from(loud).toString("base64"),
+      hints: [],
+    });
+    expect(liveRes.status).toBe(200);
+    expect(await liveRes.json()).toEqual({ text: "Hello doctor" });
+    expect(liveModels).toContain(SPEECH_GATE_MODEL);
+    expect(liveModels).toContain(LIVE_STT_MODEL);
+
+    let sttAbortedWhenGateFalse = false;
+    const discardOnNoise = build({
+      completer: async (args) => {
+        if (args.model === SPEECH_GATE_MODEL) {
+          return { text: JSON.stringify({ speech: false, sample: "" }), inTokens: 3, outTokens: 2, truncated: false };
+        }
+        return await new Promise((resolve, reject) => {
+          const onAbort = () => {
+            sttAbortedWhenGateFalse = true;
+            reject(new DOMException("Aborted", "AbortError"));
+          };
+          if (args.signal.aborted) {
+            onAbort();
+            return;
+          }
+          args.signal.addEventListener("abort", onAbort, { once: true });
+          setTimeout(() => {
+            args.signal.removeEventListener("abort", onAbort);
+            resolve({
+              text: JSON.stringify({ speech: true, text: "Thank you" }),
+              inTokens: 5,
+              outTokens: 3,
+              truncated: false,
+            });
+          }, 50);
+        });
+      },
+    });
+    const discardedRes = await post(discardOnNoise.app, "/api/stt/live", {
+      language: "en",
+      format: "wav",
+      audioBase64: Buffer.from(loud).toString("base64"),
+      hints: [],
+    });
+    expect(discardedRes.status).toBe(200);
+    expect(await discardedRes.json()).toEqual({ text: "" });
+    expect(sttAbortedWhenGateFalse).toBe(true);
+
+    const fullModelsOnNoise: string[] = [];
+    const fullSequentialGate = build({
+      completer: async (args) => {
+        fullModelsOnNoise.push(args.model);
+        return { text: JSON.stringify({ speech: false, sample: "" }), inTokens: 3, outTokens: 2, truncated: false };
+      },
+    });
+    const fullNoiseRes = await post(fullSequentialGate.app, "/api/stt/full", {
+      language: "en",
+      format: "wav",
+      audioBase64: Buffer.from(loud).toString("base64"),
+      hints: [],
+    });
+    expect(fullNoiseRes.status).toBe(200);
+    expect(await fullNoiseRes.json()).toEqual({ segments: [] });
+    expect(fullModelsOnNoise).toEqual([SPEECH_GATE_MODEL]);
+
+    let sttAbortedWhenGateFails = false;
+    const gateFailureAbortsStt = build({
+      completer: async (args) => {
+        if (args.model === SPEECH_GATE_MODEL) {
+          return { text: "not-json", inTokens: 2, outTokens: 2, truncated: false };
+        }
+        return await new Promise((_resolve, reject) => {
+          args.signal.addEventListener(
+            "abort",
+            () => {
+              sttAbortedWhenGateFails = true;
+              reject(new DOMException("Aborted", "AbortError"));
+            },
+            { once: true },
+          );
+        });
+      },
+    });
+    const gateFailRes = await post(gateFailureAbortsStt.app, "/api/stt/live", {
+      language: "en",
+      format: "wav",
+      audioBase64: Buffer.from(loud).toString("base64"),
+      hints: [],
+    });
+    expect(gateFailRes.status).toBe(503);
+    expect(sttAbortedWhenGateFails).toBe(true);
+
+    expect(listCostUsd(LIVE_STT_MODEL, 1_000_000, 0)).toBeCloseTo(0.75, 4);
+    expect(listCostUsd(SPEECH_GATE_MODEL, 1_000_000, 0)).toBeCloseTo(0.25, 4);
   });
 
   it("runs the safety screen beside a tell turn without waiting for it to finish", async () => {

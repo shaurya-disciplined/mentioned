@@ -29,6 +29,7 @@ import {
   type CatchReportRecord,
   type HealthStore,
   type HistoryDigest,
+  type HistoryDigestOptions,
   type HistoryDigestScope,
   type MedicineRecord,
   type MindCheckInRecord,
@@ -590,7 +591,7 @@ export class IndexedDbStore implements HealthStore {
     });
   }
 
-  async getHistoryDigest(scope: HistoryDigestScope): Promise<HistoryDigest> {
+  async getHistoryDigest(scope: HistoryDigestScope, options?: HistoryDigestOptions): Promise<HistoryDigest> {
     return this.runRead(async (db) => {
       const [entries, reports, medicines, allergies, visits, mindCheckIns] = await Promise.all([
         db.entries.toArray(),
@@ -603,6 +604,7 @@ export class IndexedDbStore implements HealthStore {
       return buildHistoryDigest(
         { entries, reports, medicines, allergies, visits, mindCheckIns },
         scope,
+        options,
       );
     });
   }

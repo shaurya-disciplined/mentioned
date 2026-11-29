@@ -12,7 +12,7 @@ import {
   type VisitRecord,
   type VisitUncertainRange,
 } from "@mentioned/core/store";
-import type { FullPassResult, LiveChunkEntry } from "../../../audio";
+import { spanHasLiveActivity, type FullPassResult, type LiveChunkEntry } from "../../../audio";
 import type { MergedTranscriptResult, UncertainRange } from "./types";
 
 function clampMs(value: number, min = 0): number {
@@ -65,159 +65,57 @@ export function enforceTranscriptBounds(
 }
 
 /**
- * Merges full-pass speaker-labelled segments with live-chunk fallback text for any
- * failed full-pass segments (or when the full pass did not run / completely failed).
- * Tracks which parts are uncertain and whether any part was not transcribed at all.
+ * Builds the saved visit transcript strictly from full-pass segments.
+ * Live chunks are draft-only and are never merged into the saved transcript;
+ * overlapping live activity on an empty full-pass span marks that span as
+ * untranscribed so missing speech is flagged rather than treated as silent.
  */
-export function mergeFullPassWithLiveFallback(input: {
+export function buildFullPassTranscript(input: {
   fullPassResult: FullPassResult | null;
   liveChunks: readonly LiveChunkEntry[];
   hasRecordedAudio: boolean;
-  liveFailedCount?: number;
 }): MergedTranscriptResult {
   const { fullPassResult, liveChunks, hasRecordedAudio } = input;
-  const doneLiveChunks = liveChunks
-    .filter((c) => c.status === "done" && c.text.trim().length > 0)
-    .slice()
-    .sort((a, b) => a.index - b.index);
 
-  const liveFailedCount =
-    input.liveFailedCount ?? liveChunks.filter((c) => c.status === "failed").length;
-
-  // Case 1: No full pass result at all (e.g. AI was down, mic died early, or recovery without full pass)
+  // Case 1: Full pass did not produce a result (e.g. encoding failed or no recording run)
   if (!fullPassResult) {
-    const fallbackSegments = enforceTranscriptBounds(
-      doneLiveChunks.map((chunk) => ({
-        speaker: "other" as const,
-        text: chunk.text,
-        startMs: clampMs(chunk.startMs),
-        endMs: Math.max(clampMs(chunk.startMs), clampMs(chunk.endMs)),
-      })),
-    );
-    const hasUntranscribedAudio =
-      hasRecordedAudio && (fallbackSegments.length === 0 || liveFailedCount > 0);
     return {
-      segments: fallbackSegments,
-      plainText: transcriptToPlainText(fallbackSegments),
-      uncertainRanges: [],
-      hasUntranscribedAudio,
-      usedAnyLiveFallback: fallbackSegments.length > 0,
+      segments: [],
+      plainText: "",
+      uncertainRanges: hasRecordedAudio
+        ? [{ segmentIndex: 0, startMs: 0, endMs: 0, reason: apiError("ai_busy") }]
+        : [],
+      hasUntranscribedAudio: hasRecordedAudio,
     };
   }
 
   // Case 2: Full pass ran (complete, partial, empty, or failed segments)
-  const fullSegments = fullPassResult.segments.slice();
-  const missingParts = fullPassResult.missingParts.slice();
-  const maxLiveEndMs = doneLiveChunks.reduce((max, c) => Math.max(max, c.endMs), 0);
-  const emptySpans =
-    fullPassResult.emptySpans !== undefined
-      ? fullPassResult.emptySpans.slice()
-      : fullSegments.length === 0 &&
-          missingParts.length === 0 &&
-          (fullPassResult.durationMs > 0 || maxLiveEndMs > 0)
-        ? [{ segmentIndex: 0, startMs: 0, endMs: Math.max(fullPassResult.durationMs, maxLiveEndMs) }]
-        : [];
-
-  if (missingParts.length === 0 && emptySpans.length === 0) {
-    const bounded = enforceTranscriptBounds(fullSegments);
-    const hasUntranscribedAudio =
-      hasRecordedAudio && fullPassResult.durationMs > 0 && bounded.length === 0 && liveFailedCount > 0;
-    return {
-      segments: bounded,
-      plainText: transcriptToPlainText(bounded),
-      uncertainRanges: [],
-      hasUntranscribedAudio,
-      usedAnyLiveFallback: false,
-    };
-  }
-
-  const uncertainRanges: UncertainRange[] = [];
-  const usedChunkIndices = new Set<number>();
-  const combined: Array<{ seg: TranscriptSegment; sortMs: number; order: number }> = [];
-
-  fullSegments.forEach((seg, idx) => {
-    combined.push({
-      seg,
-      sortMs: seg.startMs ?? idx * 1000,
-      order: idx,
-    });
-  });
-
-  let usedAnyLiveFallback = false;
-  let hasUncoveredGap = false;
-
-  const appendLiveFallbackForSpan = (
-    span: { segmentIndex: number; startMs: number; endMs: number },
-    options: { error?: ApiError; emptyFullPass?: boolean; markUncoveredIfNoLive: boolean },
-  ) => {
-    const overlapping = doneLiveChunks.filter(
-      (chunk) =>
-        !usedChunkIndices.has(chunk.index) &&
-        chunk.endMs > span.startMs &&
-        (span.endMs === 0 || chunk.startMs < span.endMs),
-    );
-
-    if (overlapping.length > 0) {
-      usedAnyLiveFallback = true;
-      for (const chunk of overlapping) {
-        usedChunkIndices.add(chunk.index);
-        const startMs = clampMs(chunk.startMs);
-        const endMs = Math.max(startMs, clampMs(chunk.endMs));
-        combined.push({
-          seg: {
-            speaker: "other",
-            text: chunk.text,
-            startMs,
-            endMs,
-          },
-          sortMs: startMs,
-          order: 10_000 + chunk.index,
-        });
-      }
-      uncertainRanges.push({
-        segmentIndex: span.segmentIndex,
-        startMs: span.startMs,
-        endMs: span.endMs,
-        usedLiveFallback: true,
-        ...(options.error ? { reason: options.error } : {}),
-        ...(options.emptyFullPass ? { emptyFullPass: true } : {}),
-      });
-    } else if (options.markUncoveredIfNoLive) {
-      hasUncoveredGap = true;
-      uncertainRanges.push({
-        segmentIndex: span.segmentIndex,
-        startMs: span.startMs,
-        endMs: span.endMs,
-        usedLiveFallback: false,
-        ...(options.error ? { reason: options.error } : {}),
-        ...(options.emptyFullPass ? { emptyFullPass: true } : {}),
-      });
-    }
-  };
-
-  for (const part of missingParts) {
-    appendLiveFallbackForSpan(part, { error: part.error, markUncoveredIfNoLive: true });
-  }
-
-  for (const span of emptySpans) {
-    appendLiveFallbackForSpan(span, {
+  const bounded = enforceTranscriptBounds(fullPassResult.segments);
+  const failedRanges: UncertainRange[] = fullPassResult.missingParts.map((part) => ({
+    segmentIndex: part.segmentIndex,
+    startMs: part.startMs,
+    endMs: part.endMs,
+    reason: part.error,
+  }));
+  const failedIndices = new Set(failedRanges.map((r) => r.segmentIndex));
+  const emptyWithLiveRanges: UncertainRange[] = (fullPassResult.emptySpans ?? [])
+    .filter((span) => !failedIndices.has(span.segmentIndex) && spanHasLiveActivity(span, liveChunks))
+    .map((span) => ({
+      segmentIndex: span.segmentIndex,
+      startMs: span.startMs,
+      endMs: span.endMs,
       emptyFullPass: true,
-      markUncoveredIfNoLive: liveFailedCount > 0,
-    });
-  }
+    }));
 
-  uncertainRanges.sort((a, b) => a.startMs - b.startMs || a.segmentIndex - b.segmentIndex);
-  combined.sort((a, b) => a.sortMs - b.sortMs || a.order - b.order);
-  const bounded = enforceTranscriptBounds(combined.map((item) => item.seg));
+  const uncertainRanges = [...failedRanges, ...emptyWithLiveRanges].sort(
+    (a, b) => a.startMs - b.startMs || a.segmentIndex - b.segmentIndex,
+  );
 
   return {
     segments: bounded,
     plainText: transcriptToPlainText(bounded),
     uncertainRanges,
-    hasUntranscribedAudio:
-      hasUncoveredGap ||
-      (liveFailedCount > 0 && (missingParts.length > 0 || emptySpans.length > 0)),
-    usedAnyLiveFallback,
+    hasUntranscribedAudio: uncertainRanges.length > 0,
   };
 }
 
@@ -242,7 +140,8 @@ export function toStoredUncertainRanges(ranges: readonly UncertainRange[]): Visi
     segmentIndex: range.segmentIndex,
     startMs: range.startMs,
     endMs: range.endMs,
-    usedLiveFallback: range.usedLiveFallback,
+    // Always false; retained to satisfy stored VisitUncertainRange schema validation.
+    usedLiveFallback: false,
     ...(range.emptyFullPass ? { emptyFullPass: true } : {}),
     ...(range.reason ? { reasonCode: range.reason.code, reasonMessage: range.reason.message } : {}),
     ...(range.reason?.code === "ai_busy" && range.reason.retryAfterSeconds !== undefined
@@ -261,14 +160,13 @@ export function fromStoredUncertainRanges(
       segmentIndex: range.segmentIndex,
       startMs: range.startMs,
       endMs: range.endMs,
-      usedLiveFallback: range.usedLiveFallback,
       ...(range.emptyFullPass ? { emptyFullPass: true } : {}),
       ...(reason ? { reason } : {}),
     };
   });
 }
 
-/** Rebuilds the transcript view from a saved visit, including uncertain parts. */
+/** Rebuilds the transcript view from a saved visit, including untranscribed parts. */
 export function transcriptFromStoredVisit(visit: VisitRecord): MergedTranscriptResult {
   const segments = visit.transcriptSegments;
   return {
@@ -276,7 +174,6 @@ export function transcriptFromStoredVisit(visit: VisitRecord): MergedTranscriptR
     plainText: transcriptToPlainText(segments),
     uncertainRanges: fromStoredUncertainRanges(visit.uncertainRanges),
     hasUntranscribedAudio: visit.hasUntranscribedParts === true,
-    usedAnyLiveFallback: visit.usedLiveFallback === true,
   };
 }
 

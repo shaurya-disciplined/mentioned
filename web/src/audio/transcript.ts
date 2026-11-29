@@ -30,10 +30,26 @@ function sanitizeSegmentText(text: string): string {
   return text.replaceAll("\u0000", "").trim();
 }
 
+/**
+ * Returns true if any overlapping live chunk either recognized speech or failed cleanly
+ * (so an empty full-pass span cannot safely be assumed silent).
+ */
+export function spanHasLiveActivity(
+  span: { startMs: number; endMs: number },
+  liveChunks: readonly Pick<LiveChunkEntry, "startMs" | "endMs" | "status" | "text">[],
+): boolean {
+  return liveChunks.some((chunk) => {
+    const overlaps = chunk.endMs > span.startMs && (span.endMs === 0 || chunk.startMs < span.endMs);
+    if (!overlaps) return false;
+    return (chunk.status === "done" && chunk.text.trim().length > 0) || chunk.status === "failed";
+  });
+}
+
 export interface FullPassSegmentOutcome {
   span: FullPassSegmentSpan;
   segments?: readonly TranscriptSegment[];
   error?: ApiError;
+  confirmedEmpty?: boolean;
 }
 
 /**
@@ -90,7 +106,7 @@ export function assembleFullTranscript(outcomes: readonly FullPassSegmentOutcome
       spanSegmentCount += 1;
     }
 
-    if (spanSegmentCount === 0) {
+    if (spanSegmentCount === 0 && !item.confirmedEmpty) {
       emptySpans.push({
         segmentIndex: item.span.segmentIndex,
         startMs: item.span.startMs,

@@ -3,7 +3,8 @@ export const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
 export const MAX_RATE_LIMIT_PER_MINUTE = 600;
 export const DEFAULT_PROVIDER_BASE = "https://rapidrouter.ai/api/v1";
 
-export const LIVE_STT_MODEL = "google/gemini-3.1-flash-lite";
+export const SPEECH_GATE_MODEL = "google/gemini-3.1-flash-lite";
+export const LIVE_STT_MODEL = "google/gemini-3.8-flash";
 export const FULL_STT_MODEL = "google/gemini-3.8-flash";
 export const HAIKU_MODEL = "anthropic/claude-haiku-5-5";
 export const DEEPSEEK_MODEL = "deepinfra/deepseek-ai/deepseek-v4.1-flash";

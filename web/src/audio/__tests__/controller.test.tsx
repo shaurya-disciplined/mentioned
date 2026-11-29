@@ -946,6 +946,97 @@ describe("createAudioController", () => {
     controller.dispose();
   });
 
+  it("re-runs empty full-pass spans with live activity on retry including after reload, and resolves confirmed-silent spans out of unknown", async () => {
+    const store = createMemoryStore();
+    await store.initialize();
+    let fullCalls = 0;
+    let replyWithSpeechOnRetry = true;
+    const env = makeFakeCaptureEnv({ sampleRate: 16_000 });
+    const api = createApiClient({
+      fetch: async (url) => {
+        if (url === "/api/stt/live") {
+          return new Response(JSON.stringify({ text: "Doctor said take Telma" }), { status: 200 });
+        }
+        if (url === "/api/stt/full") {
+          fullCalls += 1;
+          if (fullCalls === 1) {
+            return new Response(JSON.stringify({ segments: [] }), { status: 200 });
+          }
+          if (replyWithSpeechOnRetry) {
+            return new Response(
+              JSON.stringify({ segments: [{ speaker: "doctor", text: "Continue Telma 40 daily." }] }),
+              { status: 200 },
+            );
+          }
+          return new Response(JSON.stringify({ segments: [] }), { status: 200 });
+        }
+        throw new Error(`Unexpected ${url}`);
+      },
+    });
+
+    const controller1 = createAudioController({
+      api,
+      store,
+      mode: "visit",
+      liveChunking: { minChunkMs: 1_000, targetChunkMs: 1_500, maxChunkMs: 2_000 },
+      mp3Encode: async (samples) => encodePcmToMp3(samples),
+      captureDeps: env.captureDeps,
+    });
+    await controller1.start({ mode: "visit", ownerKind: "visit", ownerId: "vis-empty" });
+    const recId = controller1.getState().recordingId!;
+    env.pushFloat32(makeToneFloat32(16_000, 1.5, 0.35));
+    const firstPass = await controller1.stop();
+    expect(firstPass?.emptySpans).toHaveLength(1);
+    expect(controller1.getState().fullPassStatus).toBe("partial");
+    controller1.dispose();
+
+    // Reload: listRecoverableRecordings still flags it pending and recoverRecording keeps it partial
+    const summaries = await listRecoverableRecordings(store, "vis-empty", "visit");
+    expect(summaries[0]?.hasPendingFullPass).toBe(true);
+
+    const controller2 = createAudioController({
+      api,
+      store,
+      mode: "visit",
+      mp3Encode: async (samples) => encodePcmToMp3(samples),
+    });
+    expect(await controller2.recoverRecording(recId)).toBe(true);
+    expect(controller2.getState().fullPassStatus).toBe("partial");
+    expect(controller2.getState().fullPassResult?.emptySpans).toHaveLength(1);
+
+    // Retry recovers real transcript
+    const recovered = await controller2.retryFullPass();
+    expect(fullCalls).toBe(2);
+    expect(recovered?.segments[0]?.text).toBe("Continue Telma 40 daily.");
+    expect(recovered?.emptySpans).toEqual([]);
+    expect(controller2.getState().fullPassStatus).toBe("done");
+    controller2.dispose();
+
+    // Now test confirmed silent stretch: retry returns [] again -> resolves out of partial/emptySpans
+    fullCalls = 0;
+    replyWithSpeechOnRetry = false;
+    const controller3 = createAudioController({
+      api,
+      store,
+      mode: "visit",
+      liveChunking: { minChunkMs: 1_000, targetChunkMs: 1_500, maxChunkMs: 2_000 },
+      mp3Encode: async (samples) => encodePcmToMp3(samples),
+      captureDeps: env.captureDeps,
+    });
+    await controller3.start({ mode: "visit", ownerKind: "visit", ownerId: "vis-silent-confirm" });
+    env.pushFloat32(makeToneFloat32(16_000, 1.5, 0.35));
+    await controller3.stop();
+    expect(controller3.getState().fullPassStatus).toBe("partial");
+
+    const retriedSilent = await controller3.retryFullPass();
+    expect(fullCalls).toBe(2);
+    expect(retriedSilent?.emptySpans).toEqual([]);
+    expect(controller3.getState().fullPassStatus).toBe("done");
+    const silentSummaries = await listRecoverableRecordings(store, "vis-silent-confirm", "visit");
+    expect(silentSummaries[0]?.hasPendingFullPass).toBe(false);
+    controller3.dispose();
+  });
+
   it("finishes queued live chunks when a recording is resumed", async () => {
     const idbFactory = new IDBFactory();
     const store = createIndexedDbStore({

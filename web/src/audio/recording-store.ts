@@ -11,7 +11,7 @@ import {
   type TranscriptSegment,
 } from "@mentioned/core/store";
 import { msToSamples, samplesToMs, type FullPassSegmentSpan } from "./chunker";
-import { assembleLiveTranscript } from "./transcript";
+import { assembleLiveTranscript, spanHasLiveActivity } from "./transcript";
 import type { CaptureMode, LiveChunkEntry, RecoverableRecordingSummary } from "./types";
 
 /** 15 seconds per persisted PCM page = 480,000 bytes (~469 KB). */
@@ -45,6 +45,7 @@ export interface PersistedFullPassSegmentMeta {
   status: "pending" | "done" | "failed";
   segments?: TranscriptSegment[];
   error?: ApiError;
+  confirmedEmpty?: boolean;
 }
 
 export interface RecordingManifest {
@@ -445,6 +446,15 @@ export async function listRecoverableRecordings(
     const fullPassTotalCount = parsed.fullPassSegments?.length ?? 0;
     const fullPassDoneCount =
       parsed.fullPassSegments?.filter((s) => s.status === "done").length ?? 0;
+    const liveChunks = parsed.liveChunks ?? [];
+    const hasUnconfirmedEmpty =
+      parsed.fullPassSegments?.some(
+        (s) =>
+          s.status === "done" &&
+          (s.segments?.length ?? 0) === 0 &&
+          !s.confirmedEmpty &&
+          spanHasLiveActivity(s.span, liveChunks),
+      ) ?? false;
 
     summaries.push({
       recordingId: parsed.recordingId,
@@ -455,10 +465,11 @@ export async function listRecoverableRecordings(
       durationMs: samplesToMs(parsed.totalSamples),
       createdAt: parsed.createdAt,
       updatedAt: parsed.updatedAt,
-      liveTranscript: assembleLiveTranscript(parsed.liveChunks ?? []),
+      liveTranscript: assembleLiveTranscript(liveChunks),
       fullPassDoneCount,
       fullPassTotalCount,
-      hasPendingFullPass: fullPassTotalCount === 0 || fullPassDoneCount < fullPassTotalCount,
+      hasPendingFullPass:
+        fullPassTotalCount === 0 || fullPassDoneCount < fullPassTotalCount || hasUnconfirmedEmpty,
     });
   }
 

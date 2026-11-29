@@ -25,7 +25,7 @@ import { createMp3WorkerClient, type Mp3EncodeFn, type Mp3WorkerHandle } from ".
 import { BoundedQueue, runWithRetry, type RetryPolicy } from "./queue";
 import { listRecoverableRecordings as listSavedRecordings, RecordingBuffer } from "./recording-store";
 import { resampleChannelsTo16kMono, StreamingResampler } from "./resampler";
-import { assembleFullTranscript, assembleLiveTranscript } from "./transcript";
+import { assembleFullTranscript, assembleLiveTranscript, spanHasLiveActivity } from "./transcript";
 import type {
   AppliedTrackSettings,
   AudioControllerState,
@@ -624,6 +624,7 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
       await buffer.persistManifest().catch(() => undefined);
     }
 
+    const liveChunks = buffer.getLiveChunks();
     const total = persistedMetas.length;
     let completed = persistedMetas.filter((m) => m.status === "done").length;
 
@@ -635,7 +636,13 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
 
     try {
       const tasks = persistedMetas.map((meta, idx) => async () => {
-        if (meta.status === "done" && meta.segments) return;
+        const shouldRetryEmptyWithLive =
+          retryOnlyMissing &&
+          meta.status === "done" &&
+          (meta.segments?.length ?? 0) === 0 &&
+          !meta.confirmedEmpty &&
+          spanHasLiveActivity(meta.span, liveChunks);
+        if (meta.status === "done" && meta.segments && !shouldRetryEmptyWithLive) return;
         if (controller.signal.aborted || epoch !== sessionEpoch) return;
 
         const segmentSamples = await buffer.readRange(meta.span.startSample, meta.span.endSample);
@@ -692,12 +699,18 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
           if (controller.signal.aborted || epoch !== sessionEpoch) return;
 
           if (result.ok) {
+            const confirmedEmpty =
+              retryOnlyMissing &&
+              meta.status === "done" &&
+              (meta.segments?.length ?? 0) === 0 &&
+              result.data.segments.length === 0;
             persistedMetas[idx] = {
               span: meta.span,
               status: "done",
               segments: result.data.segments,
+              ...(confirmedEmpty ? { confirmedEmpty: true } : {}),
             };
-            completed += 1;
+            completed = persistedMetas.filter((m) => m.status === "done").length;
             setState({ fullPassProgress: { completed, total } });
           } else {
             persistedMetas[idx] = {
@@ -719,6 +732,7 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
           span: m.span,
           segments: m.status === "done" ? m.segments : undefined,
           error: m.status === "failed" ? m.error : undefined,
+          confirmedEmpty: m.confirmedEmpty,
         })),
       );
 
@@ -732,10 +746,13 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         durationMs: buffer.getDurationMs(),
       };
 
+      const hasUnconfirmedEmptyWithLive = assembled.emptySpans.some((span) =>
+        spanHasLiveActivity(span, liveChunks),
+      );
       const fullPassStatus =
-        assembled.missingParts.length === 0
+        assembled.missingParts.length === 0 && !hasUnconfirmedEmptyWithLive
           ? "done"
-          : assembled.segments.length > 0
+          : assembled.segments.length > 0 || hasUnconfirmedEmptyWithLive
             ? "partial"
             : "failed";
 
@@ -1303,9 +1320,12 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
               span: m.span,
               segments: m.status === "done" ? m.segments : undefined,
               error: m.status === "failed" ? m.error : undefined,
+              confirmedEmpty: m.confirmedEmpty,
             })),
           )
         : null;
+    const hasUnconfirmedEmptyWithLive =
+      assembled?.emptySpans.some((span) => spanHasLiveActivity(span, liveChunks)) ?? false;
 
     setState({
       ...initialState(loaded.mode),
@@ -1319,9 +1339,9 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
       fullPassStatus:
         assembled === null
           ? "idle"
-          : assembled.missingParts.length === 0
+          : assembled.missingParts.length === 0 && !hasUnconfirmedEmptyWithLive
             ? "done"
-            : assembled.segments.length > 0
+            : assembled.segments.length > 0 || hasUnconfirmedEmptyWithLive
               ? "partial"
               : "failed",
       fullPassProgress: {

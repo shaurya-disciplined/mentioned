@@ -92,6 +92,10 @@
   resize: vertical;
 }
 
+.visit-textarea-compact {
+  min-height: 3.75rem;
+}
+
 .visit-checkbox-row {
   display: flex;
   align-items: flex-start;
@@ -110,14 +114,14 @@
   cursor: pointer;
 }
 
-.button-primary {
+.button.button-primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-text);
   font-weight: var(--weight-strong);
 }
 
-.button-subtle {
+.button.button-subtle {
   background: var(--color-bg);
 }
 

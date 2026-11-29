@@ -4,6 +4,7 @@ import type {
   BodyEntry,
   CatchReportRecord,
   HistoryDigest,
+  HistoryDigestOptions,
   HistoryDigestScope,
   MedicineRecord,
   MindCheckInRecord,
@@ -49,7 +50,7 @@ export interface HealthStore {
   /** Produces a versioned JSON export containing all health records and settings. */
   exportJson(options?: { now?: string }): Promise<StoreExportV1>;
   /** Builds a schema-valid API history digest scoped to either `"body"` or `"mind"`. */
-  getHistoryDigest(scope: HistoryDigestScope): Promise<HistoryDigest>;
+  getHistoryDigest(scope: HistoryDigestScope, options?: HistoryDigestOptions): Promise<HistoryDigest>;
 
   getSettings(): Promise<UserSettings>;
   updateSettings(

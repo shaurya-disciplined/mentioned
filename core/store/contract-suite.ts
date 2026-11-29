@@ -306,6 +306,21 @@ export function defineStoreContractSuite(suiteName: string, createStore: StoreFa
       expect(bodyDigest.pastVisits.some((v) => v.id === "vis-planned")).toBe(false);
       expect(bodyDigest.medicines.some((m) => m.id === "stopped-med")).toBe(false);
 
+      // excludeVisitId & beforeVisitAt exclude the visit being processed and any later completed visits
+      const firstCompletedId = bodyDigest.pastVisits[0]?.id;
+      const midpointAt = bodyDigest.pastVisits[Math.min(1, bodyDigest.pastVisits.length - 1)]?.at;
+      if (firstCompletedId && midpointAt) {
+        const filteredDigest = await store.getHistoryDigest("body", {
+          excludeVisitId: firstCompletedId,
+          beforeVisitAt: midpointAt,
+        });
+        expect(filteredDigest.pastVisits.some((v) => v.id === firstCompletedId)).toBe(false);
+        const cutoffMs = Date.parse(midpointAt);
+        for (const pv of filteredDigest.pastVisits) {
+          expect(Date.parse(pv.at)).toBeLessThanOrEqual(cutoffMs);
+        }
+      }
+
       // All IDs across all 5 collections are unique
       const allBodyIds = [
         ...bodyDigest.entries.map((x) => x.id),

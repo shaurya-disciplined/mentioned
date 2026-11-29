@@ -42,6 +42,7 @@ export {
 export {
   assembleFullTranscript,
   assembleLiveTranscript,
+  spanHasLiveActivity,
   type FullPassSegmentOutcome,
 } from "./transcript";
 export { useAudioController, type UseAudioControllerResult } from "./use-audio-controller";

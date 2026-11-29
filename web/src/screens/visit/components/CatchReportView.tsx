@@ -20,8 +20,14 @@ export interface CatchReportViewProps {
   reconciled: ReconciledCatchReport;
   afterData: VisitAfterData | null;
   afterError?: ApiError | null;
+  untranscribedReason?: string | null;
+  canRetryMissingParts?: boolean;
+  retryingMissingParts?: boolean;
+  retryProgressText?: string | null;
+  onRetryMissingParts?: () => void;
   onRetryReport?: () => void;
   retryingReport?: boolean;
+  reportProgressText?: string | null;
   confirmed?: ConfirmedAfterVisit;
   onConfirmAfter?: (selection: AfterVisitSelection) => Promise<void>;
   activeMedicines?: readonly MedicineRecord[];
@@ -75,8 +81,14 @@ export function CatchReportView({
   reconciled,
   afterData,
   afterError = null,
+  untranscribedReason = null,
+  canRetryMissingParts = false,
+  retryingMissingParts = false,
+  retryProgressText = null,
+  onRetryMissingParts,
   onRetryReport,
   retryingReport = false,
+  reportProgressText = null,
   confirmed,
   onConfirmAfter,
   activeMedicines = [],
@@ -108,21 +120,69 @@ export function CatchReportView({
         </Card>
       ) : null}
 
-      {reconciled.aiFailed ? (
+      {reconciled.hasUntranscribedParts ? (
         <Card>
-          <div className="visit-row-between">
-            <Notice>
-              {reconciled.aiError?.message ?? "AI is busy."} Showing medicine clashes and
-              unmentioned items from your local data.
-            </Notice>
-            {onRetryReport ? (
-              <Button
-                className="button-primary"
-                disabled={retryingReport}
-                onClick={onRetryReport}
-              >
-                {retryingReport ? "Retrying report..." : "Retry report"}
-              </Button>
+          <div className="visit-col" data-testid="untranscribed-top-banner">
+            <div className="visit-row-between">
+              <Notice>
+                {!reconciled.hasTranscript
+                  ? `The recording was not transcribed yet${untranscribedReason ? ` (${untranscribedReason})` : ""}, so mentions and unasked questions could not be checked. Data-backed medicine clashes from your list are still shown below.`
+                  : `Part of this recording was not transcribed${untranscribedReason ? ` (${untranscribedReason})` : ""}, so some mentions and questions could not be checked.`}
+              </Notice>
+              {canRetryMissingParts && onRetryMissingParts ? (
+                <Button
+                  className="button-primary"
+                  disabled={retryingMissingParts}
+                  onClick={onRetryMissingParts}
+                >
+                  {retryingMissingParts ? "Retrying parts..." : "Retry missing parts"}
+                </Button>
+              ) : reconciled.hasTranscript &&
+                (reconciled.aiFailed || reconciled.briefPrepareError) &&
+                onRetryReport ? (
+                <Button
+                  className="button-primary"
+                  disabled={retryingReport}
+                  onClick={onRetryReport}
+                >
+                  {retryingReport ? "Retrying report..." : "Retry report"}
+                </Button>
+              ) : null}
+            </div>
+            {retryingMissingParts && retryProgressText ? (
+              <p className="visit-muted" role="status" data-testid="retry-missing-progress">
+                {retryProgressText}
+              </p>
+            ) : null}
+          </div>
+        </Card>
+      ) : reconciled.hasTranscript && (reconciled.aiFailed || reconciled.briefPrepareError) ? (
+        <Card>
+          <div className="visit-col">
+            <div className="visit-row-between">
+              <Notice>
+                {reconciled.aiFailed
+                  ? `${reconciled.aiError?.message ?? "AI is busy."} Could not check which items or medicines went unmentioned. Data-backed medicine clashes from your list are still shown below.`
+                  : `${reconciled.briefPrepareError?.message ?? "AI is busy."} Could not prepare a visit brief from your history, so ${
+                      reconciled.questionsChecked
+                        ? "logged symptoms and reports were not checked. Your planned questions, active"
+                        : "logged symptoms, reports, and planned questions were not checked. Active"
+                    } medicines and medicine clashes from your list were still checked below.`}
+              </Notice>
+              {onRetryReport ? (
+                <Button
+                  className="button-primary"
+                  disabled={retryingReport}
+                  onClick={onRetryReport}
+                >
+                  {retryingReport ? "Retrying report..." : "Retry report"}
+                </Button>
+              ) : null}
+            </div>
+            {retryingReport && reportProgressText ? (
+              <p className="visit-muted" role="status">
+                {reportProgressText}
+              </p>
             ) : null}
           </div>
         </Card>
@@ -322,31 +382,22 @@ export function CatchReportView({
             <p className="visit-muted" data-testid="logged-items-not-checked">
               {reconciled.briefPrepareError
                 ? `${reconciled.briefPrepareError.message} Logged brief items were not checked.`
-                : reconciled.hasBrief
-                  ? "No logged brief items were in this visit's brief."
-                  : "Not checked — no visit brief was prepared from your history."}
+                : reconciled.hasUntranscribedParts && !reconciled.hasTranscript
+                  ? "Not checked — recording was not transcribed yet."
+                  : reconciled.hasBrief
+                    ? "No logged brief items were in this visit's brief."
+                    : "Not checked — no visit brief was prepared from your history."}
             </p>
-          ) : reconciled.neverMentioned.length === 0 && reconciled.partlyCoveredItems.length === 0 ? (
+          ) : reconciled.neverMentioned.length === 0 ? (
             <p className="visit-muted">
               {reconciled.hasUntranscribedParts
                 ? "Unknown — part of the recording was not transcribed."
-                : "Nothing from your logged brief items appears unmentioned."}
+                : reconciled.aiFailed
+                  ? `Could not check — ${reconciled.aiError?.message ?? "AI is busy."} Use Retry report above.`
+                  : "Nothing from your logged brief items appears unmentioned."}
             </p>
           ) : (
             <ul className="visit-list" data-testid="never-mentioned-list">
-              {reconciled.partlyCoveredItems.map((item) => (
-                <li key={`partly-${item.id}`} className="visit-item">
-                  <div className="visit-row-between">
-                    <strong>Partly covered. Check you said all of it</strong>
-                    <span className="visit-badge">Partly covered</span>
-                  </div>
-                  <p style={{ margin: "var(--space-1) 0 0" }}>Ask your doctor about: {item.text}</p>
-                  {item.heardQuote ? (
-                    <blockquote className="visit-quote">{item.heardQuote}</blockquote>
-                  ) : null}
-                  <p className="visit-source">Source: {item.sourceLabel}</p>
-                </li>
-              ))}
               {reconciled.neverMentioned.map((item) => (
                 <li key={item.id} className="visit-item">
                   <p style={{ margin: 0 }}>Ask your doctor about: {item.text}</p>
@@ -368,32 +419,22 @@ export function CatchReportView({
             <p className="visit-muted" data-testid="questions-not-checked">
               {reconciled.briefPrepareError
                 ? `${reconciled.briefPrepareError.message} Planned questions were not checked.`
-                : reconciled.hasBrief
-                  ? "No planned questions were in this visit's brief."
-                  : "Not checked — no visit brief was prepared for this visit."}
+                : reconciled.hasUntranscribedParts && !reconciled.hasTranscript
+                  ? "Not checked — recording was not transcribed yet."
+                  : reconciled.hasBrief
+                    ? "No planned questions were in this visit's brief."
+                    : "Not checked — no visit brief was prepared for this visit."}
             </p>
-          ) : reconciled.questionsUnasked.length === 0 &&
-            reconciled.partlyCoveredQuestions.length === 0 ? (
+          ) : reconciled.questionsUnasked.length === 0 ? (
             <p className="visit-muted">
               {reconciled.hasUntranscribedParts
                 ? "Unknown — part of the recording was not transcribed."
-                : "No planned questions were left unasked."}
+                : reconciled.aiFailed
+                  ? `Could not check — ${reconciled.aiError?.message ?? "AI is busy."} Use Retry report above.`
+                  : "No planned questions were left unasked."}
             </p>
           ) : (
             <ul className="visit-list" data-testid="questions-unasked-list">
-              {reconciled.partlyCoveredQuestions.map((item) => (
-                <li key={`partly-${item.id}`} className="visit-item">
-                  <div className="visit-row-between">
-                    <strong>Partly covered. Check you said all of it</strong>
-                    <span className="visit-badge">Partly covered</span>
-                  </div>
-                  <p style={{ margin: "var(--space-1) 0 0" }}>Ask your doctor: {item.text}</p>
-                  {item.heardQuote ? (
-                    <blockquote className="visit-quote">{item.heardQuote}</blockquote>
-                  ) : null}
-                  <p className="visit-source">Source: {item.sourceLabel}</p>
-                </li>
-              ))}
               {reconciled.questionsUnasked.map((item) => (
                 <li key={item.id} className="visit-item">
                   <p style={{ margin: 0 }}>Ask your doctor: {item.text}</p>
@@ -427,7 +468,9 @@ export function CatchReportView({
                 ? "No speech was heard, so no unmentioned claim is made."
                 : reconciled.hasUntranscribedParts
                   ? "Unknown — part of the recording was not transcribed."
-                  : "No active medicines appear unmentioned."}
+                  : reconciled.aiFailed
+                    ? `Could not check — ${reconciled.aiError?.message ?? "AI is busy."} Use Retry report above.`
+                    : "No active medicines appear unmentioned."}
             </p>
           ) : (
             <ul className="visit-list" data-testid="meds-never-mentioned-list">

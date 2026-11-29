@@ -87,14 +87,52 @@ function stubBody(system: string, user: string): unknown {
     return { candidates: [{ generics: ["example"], confidence: 0.2 }] };
   }
   if (task === "visitPrepare") {
-    const ids = Array.isArray(data.itemIds) ? data.itemIds : [];
-    return {
-      items: ids.filter((id): id is string => typeof id === "string").map((id) => ({
-        id,
-        kind: "question",
-        text: "Ask your doctor about this.",
-      })),
+    const ids = Array.isArray(data.itemIds)
+      ? data.itemIds.filter((id): id is string => typeof id === "string")
+      : [];
+    const history = row(data.history);
+    const entries = Array.isArray(history?.entries)
+      ? history.entries.map(row).filter((e): e is Row => e !== null)
+      : [];
+    const pastVisits = Array.isArray(history?.pastVisits)
+      ? history.pastVisits.map(row).filter((v): v is Row => v !== null)
+      : [];
+    const medicines = Array.isArray(history?.medicines)
+      ? history.medicines.map(row).filter((m): m is Row => m !== null)
+      : [];
+    let newestVisitMs = Number.NEGATIVE_INFINITY;
+    for (const visit of pastVisits) {
+      const ms = typeof visit.at === "string" ? Date.parse(visit.at) : Number.NaN;
+      if (Number.isFinite(ms) && ms > newestVisitMs) newestVisitMs = ms;
+    }
+    const isRecent = (at: unknown): boolean => {
+      if (typeof at !== "string") return false;
+      if (!Number.isFinite(newestVisitMs)) return true;
+      const ms = Date.parse(at);
+      return Number.isFinite(ms) ? ms > newestVisitMs : false;
     };
+    const recent = [
+      ...entries.filter((e) => e.kind === "symptom" && isRecent(e.at)),
+      ...entries.filter((e) => e.kind === "report" && isRecent(e.at)),
+    ];
+    const items: Array<{ id: string; kind: string; text: string }> = [];
+    let idx = 0;
+    for (const fact of recent) {
+      const id = ids[idx];
+      if (!id) break;
+      idx += 1;
+      items.push({ id, kind: "since_last_visit", text: String(fact.title ?? "Logged item") });
+    }
+    for (const med of medicines) {
+      const id = ids[idx];
+      if (!id) break;
+      idx += 1;
+      items.push({ id, kind: "current_medicine", text: String(med.name ?? "Medicine") });
+    }
+    for (; idx < ids.length; idx += 1) {
+      items.push({ id: ids[idx]!, kind: "question", text: "Ask your doctor about this." });
+    }
+    return { items };
   }
   if (task === "visitChecklist") {
     const items = Array.isArray(data.items) ? data.items : [];

@@ -16,6 +16,7 @@ import {
   type BodyEntry,
   type CatchReportRecord,
   type HistoryDigest,
+  type HistoryDigestOptions,
   type HistoryDigestScope,
   type MedicineRecord,
   type MindCheckInRecord,
@@ -363,7 +364,7 @@ export class MemoryStore implements HealthStore {
     };
   }
 
-  async getHistoryDigest(scope: HistoryDigestScope): Promise<HistoryDigest> {
+  async getHistoryDigest(scope: HistoryDigestScope, options?: HistoryDigestOptions): Promise<HistoryDigest> {
     return buildHistoryDigest(
       {
         entries: Array.from(this.state.entries.values()),
@@ -374,6 +375,7 @@ export class MemoryStore implements HealthStore {
         mindCheckIns: Array.from(this.state.mindCheckIns.values()),
       },
       scope,
+      options,
     );
   }
 

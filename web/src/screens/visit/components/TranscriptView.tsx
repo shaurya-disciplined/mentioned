@@ -8,7 +8,6 @@ export interface TranscriptViewProps {
   segments: readonly TranscriptSegment[];
   uncertainRanges: readonly UncertainRange[];
   hasUntranscribedAudio: boolean;
-  usedAnyLiveFallback: boolean;
   canRetryMissingParts: boolean;
   retrying?: boolean;
   onRetryMissingParts?: () => void;
@@ -24,7 +23,6 @@ export function TranscriptView({
   segments,
   uncertainRanges,
   hasUntranscribedAudio,
-  usedAnyLiveFallback,
   canRetryMissingParts,
   retrying = false,
   onRetryMissingParts,
@@ -48,26 +46,24 @@ export function TranscriptView({
         {uncertainRanges.length > 0 || hasUntranscribedAudio ? (
           <div className="visit-callout">
             <Notice>
-              {usedAnyLiveFallback
-                ? uncertainRanges.every((r) => r.emptyFullPass)
-                  ? "Full pass did not detect speech for part of this recording. Live transcript is shown for those times and speaker labels may be approximate."
-                  : "Some parts could not finish full transcription. Live text is shown for those times and speaker labels may be approximate."
-                : uncertainRanges.find((r) => r.reason)?.reason?.message
-                  ? `Part of this recording could not be transcribed. ${uncertainRanges.find((r) => r.reason)?.reason?.message}`
-                  : "Part of this recording could not be transcribed."}
+              {uncertainRanges.find((r) => r.reason)?.reason?.message
+                ? `Part of this recording could not be transcribed. ${uncertainRanges.find((r) => r.reason)?.reason?.message} Your recording is kept — tap Retry missing parts to try again.`
+                : uncertainRanges.some((r) => r.emptyFullPass)
+                  ? "Part of this recording had speech that was not transcribed. Your recording is kept — tap Retry missing parts to try again."
+                  : "Part of this recording could not be transcribed. Your recording is kept — tap Retry missing parts to try again."}
             </Notice>
             {uncertainRanges.length > 0 ? (
               <ul className="visit-list" style={{ marginTop: "var(--space-2)" }}>
                 {uncertainRanges.map((range) => (
                   <li key={`${range.segmentIndex}-${range.startMs}`} className="visit-muted">
-                    {formatDurationMs(range.startMs)} – {formatDurationMs(range.endMs)}:{" "}
+                    {range.endMs > range.startMs
+                      ? `${formatDurationMs(range.startMs)} – ${formatDurationMs(range.endMs)}: `
+                      : ""}
+                    Not transcribed (
                     {range.emptyFullPass
-                      ? range.usedLiveFallback
-                        ? "Full pass heard no speech; using live transcript (uncertain speaker/wording)"
-                        : "Full pass heard no speech (uncertain — live audio could not transcribe)"
-                      : range.usedLiveFallback
-                        ? `Using live transcript (uncertain speaker/wording${range.reason ? ` — ${range.reason.message}` : ""})`
-                        : `Not transcribed (${range.reason?.message ?? "unknown what was said"})`}
+                      ? "speech was heard in draft, retry missing parts to transcribe"
+                      : (range.reason?.message ?? "retry missing parts to transcribe")}
+                    )
                   </li>
                 ))}
               </ul>
@@ -76,7 +72,11 @@ export function TranscriptView({
         ) : null}
 
         {segments.length === 0 ? (
-          <p className="visit-muted">No speech was heard in this recording.</p>
+          <p className="visit-muted">
+            {hasUntranscribedAudio
+              ? "No transcript yet — your recording is kept. Tap Retry missing parts to transcribe it."
+              : "No speech was heard in this recording."}
+          </p>
         ) : (
           <div className="visit-transcript-box" aria-label="Transcript segments">
             {segments.map((seg, index) => (

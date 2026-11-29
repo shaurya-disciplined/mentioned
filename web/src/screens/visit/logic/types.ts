@@ -35,7 +35,6 @@ export interface UncertainRange {
   segmentIndex: number;
   startMs: number;
   endMs: number;
-  usedLiveFallback: boolean;
   reason?: ApiError;
   emptyFullPass?: boolean;
 }
@@ -45,7 +44,6 @@ export interface MergedTranscriptResult {
   plainText: string;
   uncertainRanges: UncertainRange[];
   hasUntranscribedAudio: boolean;
-  usedAnyLiveFallback: boolean;
 }
 
 export interface VisitClashSummary {
@@ -78,8 +76,6 @@ export interface ReconciledBriefGapItem {
   kind: BriefItem["kind"];
   text: string;
   sourceLabel: string;
-  partlyCovered?: boolean;
-  heardQuote?: string;
 }
 
 export interface ReconciledMedicineGapItem {
@@ -116,9 +112,7 @@ export interface ReconciledCatchReport {
   unresolvedMedicines: ResolvedMedicine[];
   checkedNoneCount: number;
   neverMentioned: ReconciledBriefGapItem[];
-  partlyCoveredItems: ReconciledBriefGapItem[];
   questionsUnasked: ReconciledBriefGapItem[];
-  partlyCoveredQuestions: ReconciledBriefGapItem[];
   medicinesNeverMentioned: ReconciledMedicineGapItem[];
   possiblyMentionedMedicines: AmbiguousMedicineMention[];
   unknownItems: ReconciledBriefGapItem[];
@@ -128,6 +122,7 @@ export interface ReconciledCatchReport {
   loggedItemsChecked: boolean;
   questionsChecked: boolean;
   briefPrepareError?: ApiError;
+  hasTranscript: boolean;
   hasUntranscribedParts: boolean;
   noSpeechHeard: boolean;
   aiFailed: boolean;

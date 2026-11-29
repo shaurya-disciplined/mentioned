@@ -229,8 +229,17 @@ export function PreparePanel({
 
               {briefNotice ? <Notice>{briefNotice}</Notice> : null}
               {briefError ? (
-                <div className="visit-callout">
-                  <Notice>{briefError.message}</Notice>
+                <div className="visit-callout" role="alert">
+                  <div className="visit-row-between">
+                    <Notice>{briefError.message}</Notice>
+                    <Button
+                      className="button-subtle"
+                      disabled={loadingBrief}
+                      onClick={() => void onGenerateBrief(briefItems.length > 0)}
+                    >
+                      Try again
+                    </Button>
+                  </div>
                 </div>
               ) : null}
 

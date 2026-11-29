@@ -39,8 +39,8 @@ import {
   LatestRequestGuard,
   LiveSafetyMonitor,
   loadSavedVisitOutcome,
+  buildFullPassTranscript,
   mergeBriefOnRefresh,
-  mergeFullPassWithLiveFallback,
   mergeMentionedItems,
   reconcileCatchReport,
   runVisitClashCheck,
@@ -211,8 +211,8 @@ describe("checklist logic", () => {
   });
 });
 
-describe("transcript merge & fallback", () => {
-  it("uses live-chunk text for failed full-pass segments and marks uncertain ranges", () => {
+describe("transcript full-pass only", () => {
+  it("never merges live-chunk text into saved transcript when full-pass segments fail and marks untranscribed ranges", () => {
     const fullPassResult: FullPassResult = {
       recordingId: "aud-1",
       transcript: {
@@ -233,22 +233,19 @@ describe("transcript merge & fallback", () => {
       { index: 2, startMs: 12000, endMs: 18000, status: "failed", text: "", attempts: 2, error: apiError("ai_busy") },
     ];
 
-    const merged = mergeFullPassWithLiveFallback({
+    const merged = buildFullPassTranscript({
       fullPassResult,
       liveChunks,
       hasRecordedAudio: true,
-      liveFailedCount: 1,
     });
 
-    expect(merged.segments).toHaveLength(2);
+    expect(merged.segments).toHaveLength(1);
     expect(merged.segments[0]?.speaker).toBe("doctor");
-    expect(merged.segments[1]?.text).toBe("I took Combiflam at night");
-    expect(merged.segments[1]?.speaker).toBe("other");
-    expect(merged.usedAnyLiveFallback).toBe(true);
+    expect(merged.plainText).not.toContain("Combiflam");
     expect(merged.hasUntranscribedAudio).toBe(true);
     expect(merged.uncertainRanges).toHaveLength(2);
-    expect(merged.uncertainRanges[0]?.usedLiveFallback).toBe(true);
-    expect(merged.uncertainRanges[1]?.usedLiveFallback).toBe(false);
+    expect(merged.uncertainRanges[0]?.emptyFullPass).toBeUndefined();
+    expect(merged.uncertainRanges[1]?.emptyFullPass).toBeUndefined();
   });
 });
 
@@ -1062,14 +1059,14 @@ describe("X3 review fixes", () => {
     expect(reconciled.possiblyMentionedMedicines[0]?.matchedText).toBe("Telma AM");
   });
 
-  it("handles empty full pass with live text, empty full pass without live text, and one empty part among full ones", async () => {
-    // 1. Empty full pass WITH live text -> uses live text and marks span uncertain
+  it("ignores live text when full pass is empty or partial, and shows no-speech / clashes honestly", async () => {
+    // 1. Empty full pass WITH live text -> does NOT merge live text, marks span untranscribed & withholds never-mentioned claims
     const assembledEmpty = assembleFullTranscript([
       { span: { segmentIndex: 0, startMs: 0, endMs: 8000, startSample: 0, endSample: 128_000 }, segments: [] },
     ]);
     expect(assembledEmpty.emptySpans).toEqual([{ segmentIndex: 0, startMs: 0, endMs: 8000 }]);
 
-    const mergedWithLive = mergeFullPassWithLiveFallback({
+    const mergedWithLive = buildFullPassTranscript({
       fullPassResult: {
         recordingId: "aud-empty-live",
         transcript: assembledEmpty.transcript,
@@ -1084,18 +1081,31 @@ describe("X3 review fixes", () => {
       ],
       hasRecordedAudio: true,
     });
-    expect(mergedWithLive.segments).toHaveLength(1);
-    expect(mergedWithLive.segments[0]?.speaker).toBe("other");
-    expect(mergedWithLive.segments[0]?.text).toBe("I take Telma 40 every morning.");
-    expect(mergedWithLive.usedAnyLiveFallback).toBe(true);
+    expect(mergedWithLive.segments).toEqual([]);
+    expect(mergedWithLive.hasUntranscribedAudio).toBe(true);
     expect(mergedWithLive.uncertainRanges).toEqual([
-      {
-        segmentIndex: 0,
-        startMs: 0,
-        endMs: 8000,
-        usedLiveFallback: true,
-        emptyFullPass: true,
+      { segmentIndex: 0, startMs: 0, endMs: 8000, emptyFullPass: true },
+    ]);
+
+    // And when the span also had a failed live chunk -> still flagged untranscribed
+    const mergedWithFailedLive = buildFullPassTranscript({
+      fullPassResult: {
+        recordingId: "aud-empty-live-failed",
+        transcript: assembledEmpty.transcript,
+        segments: assembledEmpty.segments,
+        missingParts: assembledEmpty.missingParts,
+        emptySpans: assembledEmpty.emptySpans,
+        partial: false,
+        durationMs: 8000,
       },
+      liveChunks: [
+        { index: 0, startMs: 0, endMs: 7500, status: "failed", text: "", attempts: 2, error: apiError("ai_busy") },
+      ],
+      hasRecordedAudio: true,
+    });
+    expect(mergedWithFailedLive.hasUntranscribedAudio).toBe(true);
+    expect(mergedWithFailedLive.uncertainRanges).toEqual([
+      { segmentIndex: 0, startMs: 0, endMs: 8000, emptyFullPass: true },
     ]);
 
     // 2. Empty full pass WITHOUT live text -> says plainly no speech was heard, no false unmentioned/unasked claims, clashes still show
@@ -1151,7 +1161,7 @@ describe("X3 review fixes", () => {
     expect(reloadedNoSpeech.reconciled.neverMentioned).toEqual([]);
     expect(reloadedNoSpeech.reconciled.clashes.length).toBeGreaterThanOrEqual(1);
 
-    // 3. One empty part among full ones -> fills only the empty span from live text and marks only that span uncertain
+    // 3. One empty part among full ones with overlapping live speech -> keeps only full-pass segments AND flags span untranscribed
     const assembledMixed = assembleFullTranscript([
       {
         span: { segmentIndex: 0, startMs: 0, endMs: 10_000, startSample: 0, endSample: 160_000 },
@@ -1164,7 +1174,7 @@ describe("X3 review fixes", () => {
     ]);
     expect(assembledMixed.emptySpans).toEqual([{ segmentIndex: 1, startMs: 10_000, endMs: 20_000 }]);
 
-    const mergedMixed = mergeFullPassWithLiveFallback({
+    const mergedMixed = buildFullPassTranscript({
       fullPassResult: {
         recordingId: "aud-mixed",
         transcript: assembledMixed.transcript,
@@ -1180,18 +1190,66 @@ describe("X3 review fixes", () => {
       ],
       hasRecordedAudio: true,
     });
-    expect(mergedMixed.segments.map((s) => s.text)).toEqual(["BP is normal.", "I take Combiflam at night"]);
+    expect(mergedMixed.segments.map((s) => s.text)).toEqual(["BP is normal."]);
     expect(mergedMixed.segments[0]?.speaker).toBe("doctor");
-    expect(mergedMixed.segments[1]?.speaker).toBe("other");
+    expect(mergedMixed.hasUntranscribedAudio).toBe(true);
     expect(mergedMixed.uncertainRanges).toEqual([
-      {
-        segmentIndex: 1,
-        startMs: 10_000,
-        endMs: 20_000,
-        usedLiveFallback: true,
-        emptyFullPass: true,
-      },
+      { segmentIndex: 1, startMs: 10_000, endMs: 20_000, emptyFullPass: true },
     ]);
+
+    // And completing the visit with that empty span withholds neverMentioned / questionsUnasked / medicinesNeverMentioned
+    const mixedCatchOutcome = await completeVisitAndGenerateCatch({
+      store,
+      api: createApiClient({
+        fetch: async (url) => {
+          if (url === "/api/safety/screen") {
+            return new Response(JSON.stringify({ crisis: false }), { status: 200 });
+          }
+          if (url === "/api/visit/catch") {
+            return new Response(
+              JSON.stringify({
+                neverMentioned: [{ id: brief.items[0]!.id }],
+                medicinesNeverMentioned: [],
+                clashes: [],
+                questionsUnasked: [],
+                betterAnswers: [],
+              }),
+              { status: 200 },
+            );
+          }
+          if (url === "/api/visit/after") {
+            return new Response(JSON.stringify({ heardPrescriptions: [], heardInstructions: [] }), { status: 200 });
+          }
+          throw new Error(`Unexpected ${url}`);
+        },
+      }),
+      visit: { ...upcoming, consentGiven: true, consentAt: NOW },
+      brief,
+      settings,
+      language: "hinglish",
+      fullPassResult: {
+        recordingId: "aud-mixed",
+        transcript: assembledMixed.transcript,
+        segments: assembledMixed.segments,
+        missingParts: assembledMixed.missingParts,
+        emptySpans: assembledMixed.emptySpans,
+        partial: false,
+        durationMs: 20_000,
+      },
+      liveChunks: [
+        { index: 0, startMs: 0, endMs: 9000, status: "done", text: "BP normal", attempts: 1 },
+        { index: 1, startMs: 10_500, endMs: 18_000, status: "done", text: "I take Combiflam at night", attempts: 1 },
+      ],
+      hasRecordedAudio: true,
+      recordingId: "aud-mixed",
+      now: NOW,
+    });
+    expect(mixedCatchOutcome.visit.hasUntranscribedParts).toBe(true);
+    expect(mixedCatchOutcome.reconciled.hasUntranscribedParts).toBe(true);
+    expect(mixedCatchOutcome.reconciled.neverMentioned).toEqual([]);
+    expect(mixedCatchOutcome.reconciled.questionsUnasked).toEqual([]);
+    expect(mixedCatchOutcome.reconciled.medicinesNeverMentioned).toEqual([]);
+    expect(mixedCatchOutcome.reconciled.unknownItems.length).toBeGreaterThan(0);
   });
 });
 
@@ -1224,7 +1282,7 @@ describe("X3 round 3 regressions", () => {
     expect(dicloTelma).toHaveLength(1);
   });
 
-  it("never drops a ticked item when the report says neverMentioned; marks it partly covered with its quote", () => {
+  it("never lets live checklist ticks decide, soften, or hide items in Catch, and never substitutes live ticks when Catch AI fails", () => {
     const brief: VisitBriefRecord = {
       id: "brf-bundled",
       visitId: "vis-1",
@@ -1262,12 +1320,34 @@ describe("X3 round 3 regressions", () => {
       crisisDetected: false,
     });
 
-    expect(reconciled.neverMentioned).toEqual([]);
-    expect(reconciled.partlyCoveredItems).toHaveLength(1);
-    expect(reconciled.partlyCoveredItems[0]?.partlyCovered).toBe(true);
-    expect(reconciled.partlyCoveredItems[0]?.heardQuote).toBe("morning dizziness twice this week");
-    expect(reconciled.partlyCoveredQuestions).toHaveLength(1);
-    expect(reconciled.partlyCoveredQuestions[0]?.heardQuote).toBe("my TSH was 4.8");
+    expect(reconciled.neverMentioned.map((i) => i.id)).toEqual(["bi-sym"]);
+    expect(reconciled.questionsUnasked.map((i) => i.id)).toEqual(["bi-q"]);
+
+    // When Catch AI fails, live ticks are never substituted
+    const failed = reconcileCatchReport({
+      brief,
+      history: {
+        entries: [],
+        medicines: [{ id: "med-telma", name: "Telma 40" }],
+        allergies: [],
+        pastVisits: [],
+        checkIns: [],
+      },
+      transcriptSegments: [{ speaker: "patient", text: "I had morning dizziness twice this week." }],
+      clashSummary: runVisitClashCheck({
+        settings: makeSettings(),
+        activeMedicines: [],
+        transcriptSegments: [],
+      }),
+      aiCatch: null,
+      aiError: apiError("ai_busy"),
+      hasUntranscribedParts: false,
+      crisisDetected: false,
+    });
+    expect(failed.aiFailed).toBe(true);
+    expect(failed.neverMentioned).toEqual([]);
+    expect(failed.questionsUnasked).toEqual([]);
+    expect(failed.medicinesNeverMentioned).toEqual([]);
   });
 
   it("auto-prepares and saves a brief when missing before Catch, and marks sections not checked if prepare fails or history is empty", async () => {
@@ -1579,5 +1659,177 @@ describe("X3 round 3 regressions", () => {
     expect(researchClaim(["Walk ten minutes after lunch."])).toBe("Walk ten minutes after lunch.");
     expect(researchClaim(["Walk ten minutes after lunch."])).not.toContain(transcript);
     expect(researchClaim(["Glycomet", "500", "with breakfast"])).toBe("Glycomet 500 with breakfast");
+  });
+});
+
+describe("X5a round 2 regressions", () => {
+  it("never counts the current or later completed visits as pastVisits in visitPrepare, visitCatch, retry, or reopen with sample profile", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const laterVisit = await store.putVisit({
+      id: "vis-later",
+      status: "completed",
+      at: "2026-12-05T10:00:00.000Z",
+      title: "Future completed checkup",
+      consentGiven: true,
+      consentAt: "2026-12-05T10:00:00.000Z",
+      transcriptSegments: [{ speaker: "doctor", text: "All good." }],
+      createdAt: "2026-12-05T10:00:00.000Z",
+      updatedAt: "2026-12-05T10:00:00.000Z",
+    });
+    const newUploadedVisit = await store.putVisit({
+      id: "vis-upload-new",
+      status: "in_progress",
+      at: NOW,
+      title: "Uploaded clinic recording",
+      consentGiven: true,
+      consentAt: NOW,
+      transcriptSegments: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+
+    const historiesSeenInPrepare: { pastVisitIds: string[]; entryTitles: string[] }[] = [];
+    const historiesSeenInCatch: { pastVisitIds: string[]; entryTitles: string[] }[] = [];
+    const api = createApiClient({
+      fetch: async (url, init) => {
+        const body = init?.body ? JSON.parse(String(init.body)) : {};
+        if (url === "/api/visit/prepare") {
+          const hist = body.history as { pastVisits: { id: string }[]; entries: { title: string }[] };
+          historiesSeenInPrepare.push({
+            pastVisitIds: hist.pastVisits.map((v) => v.id),
+            entryTitles: hist.entries.map((e) => e.title),
+          });
+          return new Response(
+            JSON.stringify({
+              items: [
+                { id: body.itemIds[0], kind: "since_last_visit", text: "Left fingers tingling and recent labs" },
+                { id: body.itemIds[1], kind: "question", text: "Ask about morning dizziness" },
+              ],
+            }),
+            { status: 200 },
+          );
+        }
+        if (url === "/api/safety/screen") {
+          return new Response(JSON.stringify({ crisis: false }), { status: 200 });
+        }
+        if (url === "/api/visit/after") {
+          return new Response(JSON.stringify({ heardPrescriptions: [], heardInstructions: [] }), { status: 200 });
+        }
+        if (url === "/api/visit/catch") {
+          const hist = body.history as { pastVisits: { id: string }[]; entries: { title: string }[] };
+          historiesSeenInCatch.push({
+            pastVisitIds: hist.pastVisits.map((v) => v.id),
+            entryTitles: hist.entries.map((e) => e.title),
+          });
+          return new Response(
+            JSON.stringify({
+              neverMentioned: [{ id: body.brief[0].id }],
+              medicinesNeverMentioned: [],
+              clashes: [],
+              questionsUnasked: [],
+              betterAnswers: [],
+            }),
+            { status: 200 },
+          );
+        }
+        throw new Error(`Unexpected ${url}`);
+      },
+    });
+
+    const outcome = await completeVisitAndGenerateCatch({
+      store,
+      api,
+      visit: newUploadedVisit,
+      brief: null,
+      settings: makeSettings(),
+      language: "en",
+      fullPassResult: {
+        recordingId: "aud-new-upload",
+        transcript: { segments: [{ speaker: "doctor", text: "How is your neck today?", startMs: 0, endMs: 3000 }] },
+        segments: [{ speaker: "doctor", text: "How is your neck today?", startMs: 0, endMs: 3000 }],
+        missingParts: [],
+        partial: false,
+        durationMs: 3000,
+      },
+      liveChunks: [],
+      hasRecordedAudio: true,
+      recordingId: "aud-new-upload",
+      now: NOW,
+      keywordCheck: () => false,
+    });
+
+    expect(historiesSeenInPrepare).toHaveLength(1);
+    expect(historiesSeenInPrepare[0]?.pastVisitIds).not.toContain(newUploadedVisit.id);
+    expect(historiesSeenInPrepare[0]?.pastVisitIds).not.toContain(laterVisit.id);
+    expect(historiesSeenInPrepare[0]?.pastVisitIds.length).toBe(1);
+    expect(historiesSeenInPrepare[0]?.entryTitles.some((t) => /tingling|jhunjhuni/i.test(t))).toBe(true);
+    expect(historiesSeenInPrepare[0]?.entryTitles.some((t) => /blood panel/i.test(t))).toBe(true);
+
+    expect(historiesSeenInCatch).toHaveLength(1);
+    expect(historiesSeenInCatch[0]?.pastVisitIds).not.toContain(newUploadedVisit.id);
+    expect(historiesSeenInCatch[0]?.pastVisitIds).not.toContain(laterVisit.id);
+    expect(outcome.reconciled.neverMentioned.length).toBeGreaterThan(0);
+
+    // Retry report keeps excluding current and later visits
+    await completeVisitAndGenerateCatch({
+      store,
+      api,
+      visit: outcome.visit,
+      brief: outcome.brief,
+      settings: makeSettings(),
+      language: "en",
+      fullPassResult: null,
+      liveChunks: [],
+      hasRecordedAudio: true,
+      reuseStoredTranscript: true,
+      now: NOW,
+      keywordCheck: () => false,
+    });
+    expect(historiesSeenInCatch).toHaveLength(2);
+    expect(historiesSeenInCatch[1]?.pastVisitIds).not.toContain(newUploadedVisit.id);
+    expect(historiesSeenInCatch[1]?.pastVisitIds).not.toContain(laterVisit.id);
+
+    // Reopen saved outcome does not misclassify or fail
+    const reopened = await loadSavedVisitOutcome({
+      store,
+      visit: outcome.visit,
+      brief: outcome.brief,
+      settings: makeSettings(),
+      catchReport: outcome.catchReport,
+    });
+    expect(reopened.reconciled.neverMentioned.length).toBeGreaterThan(0);
+  });
+
+  it("sets hasTranscript=false and aiFailed=false when recording is completely untranscribed, and deduplicates current medicines in Could not verify", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const upcoming = (await store.listVisits({ status: "planned" }))[0]!;
+    const brief = (await store.listVisitBriefs(upcoming.id))[0]!;
+    const digest = await store.getHistoryDigest("body", { excludeVisitId: upcoming.id, beforeVisitAt: upcoming.at });
+
+    const clashSummary = runVisitClashCheck({
+      settings: makeSettings(),
+      activeMedicines: await store.listMedicines({ activeOnly: true }),
+      transcriptSegments: [],
+    });
+
+    const untranscribed = reconcileCatchReport({
+      brief,
+      history: digest,
+      transcriptSegments: [],
+      clashSummary,
+      aiCatch: null,
+      hasUntranscribedParts: true,
+      crisisDetected: false,
+    });
+
+    expect(untranscribed.hasTranscript).toBe(false);
+    expect(untranscribed.aiFailed).toBe(false);
+    expect(untranscribed.noSpeechHeard).toBe(false);
+    // Current medicines stay in unknownMedicines once each and are not duplicated inside unknownItems
+    expect(untranscribed.unknownMedicines.length).toBeGreaterThanOrEqual(3);
+    expect(untranscribed.unknownItems.some((item) => item.kind === "current_medicine")).toBe(false);
+    expect(untranscribed.unknownItems.length).toBeGreaterThan(0);
   });
 });

@@ -25,8 +25,8 @@ import {
 import { runVisitClashCheck } from "./clash";
 import { reconcileCatchReport } from "./catch";
 import {
+  buildFullPassTranscript,
   enforceTranscriptBounds,
-  mergeFullPassWithLiveFallback,
   toStoredUncertainRanges,
   transcriptFromStoredVisit,
 } from "./transcript";
@@ -103,7 +103,6 @@ export async function completeVisitAndGenerateCatch(input: {
   fullPassResult: FullPassResult | null;
   liveChunks: readonly LiveChunkEntry[];
   hasRecordedAudio: boolean;
-  liveFailedCount?: number;
   recordingId?: string | null;
   now?: string;
   /** Keep the saved transcript and its uncertain parts. Used when retrying the report after reload. */
@@ -117,11 +116,10 @@ export async function completeVisitAndGenerateCatch(input: {
   const keywordCheck = input.keywordCheck ?? crisisKeywords;
   const mergedTranscript = input.reuseStoredTranscript
     ? transcriptFromStoredVisit(input.visit)
-    : mergeFullPassWithLiveFallback({
+    : buildFullPassTranscript({
         fullPassResult: input.fullPassResult,
         liveChunks: input.liveChunks,
         hasRecordedAudio: input.hasRecordedAudio,
-        liveFailedCount: input.liveFailedCount,
       });
 
   const boundedSegments = enforceTranscriptBounds(mergedTranscript.segments);
@@ -142,16 +140,18 @@ export async function completeVisitAndGenerateCatch(input: {
     transcriptSegments: boundedSegments,
     uncertainRanges: toStoredUncertainRanges(mergedTranscript.uncertainRanges),
     hasUntranscribedParts: mergedTranscript.hasUntranscribedAudio,
-    usedLiveFallback: mergedTranscript.usedAnyLiveFallback,
     crisisDetected,
     ...(input.recordingId ? { audioId: input.recordingId } : {}),
     updatedAt: now,
   };
   await input.store.putVisit(savedVisit);
 
-  // 2. Load body-scoped history + active medicines + existing catch report + open questions
+  // 2. Load body-scoped history (excluding the current visit or any later visits) + active medicines + existing catch report + open questions
   const [history, activeMedicines, existingCatchReports, visitQuestions] = await Promise.all([
-    input.store.getHistoryDigest("body"),
+    input.store.getHistoryDigest("body", {
+      excludeVisitId: savedVisit.id,
+      beforeVisitAt: savedVisit.at,
+    }),
     input.store.listMedicines({ activeOnly: true }),
     input.store.listCatchReports(savedVisit.id),
     input.store.listVisitQuestions(savedVisit.id),
@@ -340,7 +340,10 @@ export async function loadSavedVisitOutcome(input: {
   catchReport: CatchReportRecord | null;
 }): Promise<Omit<CompleteVisitOutcome, "afterError">> {
   const [history, activeMedicines] = await Promise.all([
-    input.store.getHistoryDigest("body"),
+    input.store.getHistoryDigest("body", {
+      excludeVisitId: input.visit.id,
+      beforeVisitAt: input.visit.at,
+    }),
     input.store.listMedicines({ activeOnly: true }),
   ]);
 

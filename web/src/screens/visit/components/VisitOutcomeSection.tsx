@@ -9,6 +9,8 @@ export interface VisitOutcomeSectionProps {
   outcome: Omit<CompleteVisitOutcome, "afterError"> & { afterError?: ApiError | null };
   canRetryMissingParts: boolean;
   retryingMissingParts?: boolean;
+  retryProgressText?: string | null;
+  reportProgressText?: string | null;
   onRetryMissingParts?: () => void;
   onRetryReport?: () => void;
   retryingReport?: boolean;
@@ -26,6 +28,8 @@ export function VisitOutcomeSection({
   outcome,
   canRetryMissingParts,
   retryingMissingParts = false,
+  retryProgressText = null,
+  reportProgressText = null,
   onRetryMissingParts,
   onRetryReport,
   retryingReport = false,
@@ -45,8 +49,16 @@ export function VisitOutcomeSection({
         reconciled={outcome.reconciled}
         afterData={outcome.afterData}
         afterError={outcome.afterError ?? null}
+        untranscribedReason={
+          outcome.mergedTranscript.uncertainRanges.find((r) => r.reason)?.reason?.message ?? null
+        }
+        canRetryMissingParts={canRetryMissingParts}
+        retryingMissingParts={retryingMissingParts}
+        retryProgressText={retryProgressText}
+        onRetryMissingParts={onRetryMissingParts}
         onRetryReport={onRetryReport}
         retryingReport={retryingReport}
+        reportProgressText={reportProgressText}
         confirmed={outcome.visit.afterConfirmed}
         onConfirmAfter={onConfirmAfter}
         activeMedicines={activeMedicines ?? outcome.activeMedicines}
@@ -60,7 +72,6 @@ export function VisitOutcomeSection({
         segments={outcome.mergedTranscript.segments}
         uncertainRanges={outcome.mergedTranscript.uncertainRanges}
         hasUntranscribedAudio={outcome.mergedTranscript.hasUntranscribedAudio}
-        usedAnyLiveFallback={outcome.mergedTranscript.usedAnyLiveFallback}
         canRetryMissingParts={canRetryMissingParts}
         retrying={retryingMissingParts}
         onRetryMissingParts={onRetryMissingParts}

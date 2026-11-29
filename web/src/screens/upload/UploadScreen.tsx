@@ -138,7 +138,7 @@ export function UploadScreen({
     const created: VisitRecord = {
       id: visitId,
       status: "in_progress",
-      at: newVisitDate || consentTime.slice(0, 10),
+      at: newVisitDate && newVisitDate !== consentTime.slice(0, 10) ? newVisitDate : consentTime,
       scheduledAt: newVisitDate || consentTime.slice(0, 10),
       title: newVisitTitle.trim() || "Uploaded visit recording",
       consentGiven: true,
@@ -172,6 +172,14 @@ export function UploadScreen({
 
         const latestAudioState = controller.getState();
         if (!fullPassResult) {
+          if (latestAudioState.recordingId) {
+            await store.putVisit({
+              ...targetVisit,
+              audioId: latestAudioState.recordingId,
+              hasUntranscribedParts: true,
+              updatedAt: new Date().toISOString(),
+            });
+          }
           setUploadErrorMessage(
             latestAudioState.error?.message ?? "Could not transcribe this audio file.",
           );
@@ -210,6 +218,7 @@ export function UploadScreen({
   const handleRetryMissingParts = async () => {
     if (!outcome || !data || retryingMissingParts) return;
     setRetryingMissingParts(true);
+    setProcessingStep(null);
     try {
       const retried = await controller.retryFullPass();
       if (!retried) return;
@@ -225,16 +234,20 @@ export function UploadScreen({
         liveChunks: [],
         hasRecordedAudio: true,
         recordingId: controller.getState().recordingId ?? outcome.visit.audioId,
+        onStep: setProcessingStep,
       });
       setOutcome(completed);
+      reload();
     } finally {
       setRetryingMissingParts(false);
+      setProcessingStep(null);
     }
   };
 
   const handleRetryReport = async () => {
     if (!outcome || !data || retryingReport) return;
     setRetryingReport(true);
+    setProcessingStep(null);
     try {
       const briefs = await store.listVisitBriefs(outcome.visit.id);
       const completed = await completeVisitAndGenerateCatch({
@@ -249,10 +262,12 @@ export function UploadScreen({
         hasRecordedAudio: true,
         recordingId: controller.getState().recordingId ?? outcome.visit.audioId,
         reuseStoredTranscript: !controller.getState().fullPassResult,
+        onStep: setProcessingStep,
       });
       setOutcome(completed);
     } finally {
       setRetryingReport(false);
+      setProcessingStep(null);
     }
   };
 
@@ -298,7 +313,11 @@ export function UploadScreen({
     !processing;
 
   const progressText =
-    processing || audioState.fullPassStatus === "encoding" || audioState.fullPassStatus === "transcribing"
+    processing ||
+    retryingMissingParts ||
+    retryingReport ||
+    audioState.fullPassStatus === "encoding" ||
+    audioState.fullPassStatus === "transcribing"
       ? describeVisitProcessingStep({
           fullPassStatus: audioState.fullPassStatus,
           fullPassProgress: audioState.fullPassProgress,
@@ -358,6 +377,7 @@ export function UploadScreen({
 
           <ConsentPanel
             idPrefix="upload"
+            heading="2. Doctor recording consent"
             consentChecked={consentChecked}
             consentAt={consentAt}
             onConsentChange={handleConsentChange}
@@ -366,7 +386,7 @@ export function UploadScreen({
 
           <Card>
             <div className="visit-col">
-              <h2 className="visit-card-title">2. Choose which visit this belongs to</h2>
+              <h2 className="visit-card-title">3. Choose which visit this belongs to</h2>
               <label className="visit-label" htmlFor="upload-visit-choice">
                 Visit
                 <select
@@ -455,10 +475,11 @@ export function UploadScreen({
                 canRetryMissingParts={
                   audioState.fullPassStatus === "partial" ||
                   audioState.fullPassStatus === "failed" ||
-                  outcome.mergedTranscript.uncertainRanges.some((r) => !r.emptyFullPass) ||
                   outcome.mergedTranscript.hasUntranscribedAudio
                 }
                 retryingMissingParts={retryingMissingParts}
+                retryProgressText={retryingMissingParts ? (progressText ?? "Retrying missing parts...") : null}
+                reportProgressText={retryingReport ? (progressText ?? "Retrying report...") : null}
                 onRetryMissingParts={() => void handleRetryMissingParts()}
                 onRetryReport={() => void handleRetryReport()}
                 retryingReport={retryingReport}

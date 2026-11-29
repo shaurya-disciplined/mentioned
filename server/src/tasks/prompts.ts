@@ -147,8 +147,53 @@ export function dataMessage(value: unknown, instruction: string): string {
   return `${instruction}\n<data>\n${JSON.stringify(value)}\n</data>`;
 }
 
+export type RecentVisitFact = {
+  id: string;
+  kind: "symptom" | "report";
+  at: string;
+  title: string;
+};
+
+/** Returns symptoms (first) then reports logged since the newest past visit. */
+export function recentVisitFacts(history: {
+  entries: readonly { id: string; at: string; kind: string; title: string }[];
+  pastVisits: readonly { at: string }[];
+}): RecentVisitFact[] {
+  let newestVisitMs = Number.NEGATIVE_INFINITY;
+  for (const visit of history.pastVisits) {
+    const ms = Date.parse(visit.at);
+    if (Number.isFinite(ms) && ms > newestVisitMs) newestVisitMs = ms;
+  }
+  const isRecent = (at: string): boolean => {
+    if (!Number.isFinite(newestVisitMs)) return true;
+    const ms = Date.parse(at);
+    return Number.isFinite(ms) ? ms > newestVisitMs : false;
+  };
+  const symptoms: RecentVisitFact[] = [];
+  const reports: RecentVisitFact[] = [];
+  for (const entry of history.entries) {
+    if ((entry.kind !== "symptom" && entry.kind !== "report") || !isRecent(entry.at)) continue;
+    const fact: RecentVisitFact = { id: entry.id, kind: entry.kind, at: entry.at, title: entry.title };
+    if (entry.kind === "symptom") symptoms.push(fact);
+    else reports.push(fact);
+  }
+  return [...symptoms, ...reports];
+}
+
 /** User-message instruction for visit prepare. Cards still come only from the model. */
-export function visitPrepareUserInstruction(itemIds: readonly string[]): string {
+export function visitPrepareUserInstruction(
+  itemIds: readonly string[],
+  recentFacts?: readonly RecentVisitFact[],
+): string {
   const ids = itemIds.join(", ");
-  return `Reply from the data only. Every card id must be one of: ${ids}. Write one card for every symptom logged since the last visit, one card for every report logged since the last visit, and one card for every current medicine, one fact on each card. Then write at least one question if an id is still free. Use only these ids. Do not invent a card.`;
+  const base = `Reply from the data only. Every card id must be one of: ${ids}. Write one card for every symptom logged since the last visit, one card for every report logged since the last visit, and one card for every current medicine, one fact on each card. Then write at least one question if an id is still free. Use only these ids. Do not invent a card.`;
+  if (!recentFacts) return base;
+  const required = Math.min(recentFacts.length, new Set(itemIds).size);
+  if (required === 0) {
+    return `${base} There are 0 symptoms or reports logged since the last visit.`;
+  }
+  const list = recentFacts
+    .map((fact, index) => `${index + 1}. ${fact.kind} (${fact.at}): ${JSON.stringify(fact.title)}`)
+    .join("; ");
+  return `${base} Symptoms and reports logged since the last visit (${required} card(s) required across since_last_visit or say_first, one fact per card): ${list}.`;
 }

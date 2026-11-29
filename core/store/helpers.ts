@@ -21,6 +21,7 @@ import type {
   AllergyRecord,
   BodyEntry,
   HistoryDigest,
+  HistoryDigestOptions,
   HistoryDigestScope,
   MedicineRecord,
   MindCheckInRecord,
@@ -254,6 +255,7 @@ export function confirmedVisitNotes(visit: VisitRecord): string | undefined {
 export function buildHistoryDigest(
   source: DigestSourceData,
   scope: HistoryDigestScope,
+  options?: HistoryDigestOptions,
   fallbackIso = "2026-01-01",
 ): HistoryDigest {
   if (scope !== "body" && scope !== "mind") {
@@ -348,9 +350,18 @@ export function buildHistoryDigest(
         })
     : [];
 
+  const cutoffMs = options?.beforeVisitAt ? Date.parse(options.beforeVisitAt) : Number.NaN;
   const pastVisits = includeBody
     ? source.visits
-        .filter((v) => v.status === "completed")
+        .filter((v) => {
+          if (v.status !== "completed") return false;
+          if (options?.excludeVisitId && v.id === options.excludeVisitId) return false;
+          if (Number.isFinite(cutoffMs)) {
+            const visitMs = Date.parse(v.at);
+            if (Number.isFinite(visitMs) && visitMs > cutoffMs) return false;
+          }
+          return true;
+        })
         .slice()
         .sort((a, b) => compareNewestFirst(a.at, b.at, a.id, b.id))
         .slice(0, HISTORY_VISIT_MAX)

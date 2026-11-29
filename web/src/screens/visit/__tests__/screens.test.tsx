@@ -14,6 +14,7 @@ import { UploadScreen } from "../../upload/UploadScreen";
 import { VisitScreen } from "../VisitScreen";
 import { AfterVisitSection } from "../components/AfterVisitSection";
 import { CatchReportView } from "../components/CatchReportView";
+import { TranscriptView } from "../components/TranscriptView";
 import { RESEARCH_INTRO, reconcileCatchReport, runVisitClashCheck } from "../logic";
 
 const NOW = "2026-11-29T12:00:00.000Z";
@@ -275,7 +276,11 @@ describe("VisitScreen & UploadScreen", () => {
 
     render(
       <MemoryRouter initialEntries={["/visit"]}>
-        <VisitScreen store={store} api={api} />
+        <VisitScreen
+          store={store}
+          api={api}
+          mp3Encode={async (samples, sr, kbps) => encodePcmToMp3(samples, sr, kbps)}
+        />
       </MemoryRouter>,
     );
 
@@ -284,12 +289,15 @@ describe("VisitScreen & UploadScreen", () => {
     });
     await user.click(screen.getByRole("button", { name: "Finish saved recording" }));
 
-    await waitFor(() => {
-      expect(screen.getByTestId("catch-report")).toBeInTheDocument();
-      expect(screen.getByTestId("catch-report")).toHaveTextContent(/AI is busy/i);
-      expect(screen.getByTestId("clash-list")).toHaveTextContent(/Telmisartan/i);
-      expect(screen.getByRole("button", { name: "Retry report" })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId("catch-report")).toBeInTheDocument();
+        expect(screen.getByTestId("catch-report")).toHaveTextContent(/AI is busy/i);
+        expect(screen.getByTestId("clash-list")).toHaveTextContent(/Telmisartan/i);
+        expect(screen.getAllByRole("button", { name: "Retry missing parts" }).length).toBeGreaterThanOrEqual(1);
+      },
+      { timeout: 10_000 },
+    );
   }, 15_000);
 
   it("recovers an interrupted recording on mount and surfaces Crisis card when safety flags crisis", async () => {
@@ -382,7 +390,11 @@ describe("VisitScreen & UploadScreen", () => {
     // Verify recovery automatically lands on Live stage with recovered transcript!
     render(
       <MemoryRouter initialEntries={["/visit"]}>
-        <VisitScreen store={store} api={api} />
+        <VisitScreen
+          store={store}
+          api={api}
+          mp3Encode={async (samples, sr, kbps) => encodePcmToMp3(samples, sr, kbps)}
+        />
       </MemoryRouter>,
     );
 
@@ -605,7 +617,7 @@ describe("VisitScreen & UploadScreen", () => {
     });
   }, 15_000);
 
-  it("renders single-clash card without duplicate severity badges, shows partly-covered items with quotes, and marks already-listed prescriptions", async () => {
+  it("renders single-clash card without duplicate severity badges, keeps full-pass unmentioned items untampered by live ticks, and marks already-listed prescriptions", async () => {
     const store = createMemoryStore();
     await store.initialize({ now: NOW });
     const [history, activeMedicines, settings] = await Promise.all([
@@ -663,14 +675,179 @@ describe("VisitScreen & UploadScreen", () => {
     expect(within(firstCard).getAllByText("Moderate")).toHaveLength(1);
 
     const neverList = screen.getByTestId("never-mentioned-list");
-    expect(neverList).toHaveTextContent(/Partly covered\. Check you said all of it/i);
-    expect(neverList).toHaveTextContent("morning dizziness");
+    expect(neverList).toHaveTextContent(firstItem.text);
+    expect(neverList).not.toHaveTextContent(/Partly covered/i);
 
     const rxList = screen.getByTestId("heard-prescriptions-list");
     expect(rxList).toHaveTextContent(/Already in your list/i);
     expect(screen.getByRole("button", { name: "Save to memory" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Look this up" })).not.toBeInTheDocument();
   });
+
+  it("retries failed full-pass parts after reload and rebuilds Catch report from the full pass", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const user = userEvent.setup();
+    const upcoming = (await store.listVisits({ status: "planned" }))[0]!;
+
+    const buf = new RecordingBuffer({
+      ownerKind: "visit",
+      ownerId: upcoming.id,
+      mode: "visit",
+      language: "hinglish",
+      store,
+    });
+    buf.append(new Int16Array(16_000));
+    buf.setLiveChunks([
+      {
+        index: 0,
+        startMs: 0,
+        endMs: 1000,
+        status: "done",
+        text: "Draft live text only.",
+        attempts: 1,
+      },
+    ]);
+    buf.setFullPassSegments([
+      {
+        span: { segmentIndex: 0, startMs: 0, endMs: 1000, startSample: 0, endSample: 16_000 },
+        status: "failed",
+        error: { code: "ai_busy", message: "AI is busy. Try again in a moment." },
+      },
+    ]);
+    await buf.flush();
+
+    await store.putVisit({
+      ...upcoming,
+      status: "completed",
+      consentGiven: true,
+      consentAt: NOW,
+      audioId: buf.recordingId,
+      transcriptSegments: [],
+      hasUntranscribedParts: true,
+      uncertainRanges: [
+        {
+          segmentIndex: 0,
+          startMs: 0,
+          endMs: 1000,
+          usedLiveFallback: false,
+          reasonCode: "ai_busy",
+          reasonMessage: "AI is busy. Try again in a moment.",
+        },
+      ],
+    });
+
+    const api = createApiClient({
+      fetch: async (url) => {
+        if (url === "/api/stt/full") {
+          return new Response(
+            JSON.stringify({
+              segments: [{ speaker: "doctor", text: "Take Voveran SR 100 once a day." }],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url === "/api/visit/after") {
+          return new Response(
+            JSON.stringify({
+              heardPrescriptions: [
+                { name: "Voveran SR", doseAsSaid: "100", timingAsSaid: "once a day", quote: "Take Voveran SR 100 once a day." },
+              ],
+              heardInstructions: [],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (url === "/api/safety/screen") {
+          return new Response(JSON.stringify({ crisis: false }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        if (url === "/api/visit/catch") {
+          return new Response(
+            JSON.stringify({
+              neverMentioned: [],
+              medicinesNeverMentioned: [],
+              clashes: [],
+              questionsUnasked: [],
+              betterAnswers: [],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected ${url}`);
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={[`/visit?id=${upcoming.id}`]}>
+        <VisitScreen
+          store={store}
+          api={api}
+          mp3Encode={async (samples, sr, kbps) => encodePcmToMp3(samples, sr, kbps)}
+        />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      const topBanner = screen.getByTestId("untranscribed-top-banner");
+      expect(within(topBanner).getByRole("button", { name: "Retry missing parts" })).toBeInTheDocument();
+      expect(screen.queryByText("Draft live text only.")).not.toBeInTheDocument();
+    });
+
+    await user.click(
+      within(screen.getByTestId("untranscribed-top-banner")).getByRole("button", {
+        name: "Retry missing parts",
+      }),
+    );
+
+    await waitFor(
+      () => {
+        expect(screen.getByLabelText("Transcript segments")).toHaveTextContent(
+          "Take Voveran SR 100 once a day.",
+        );
+        expect(screen.getByTestId("heard-prescriptions-list")).toHaveTextContent("Voveran SR");
+        expect(screen.queryByRole("button", { name: "Retry missing parts" })).not.toBeInTheDocument();
+      },
+      { timeout: 10_000 },
+    );
+  }, 15_000);
+
+  it("keeps existing brief when refresh fails and shows honest retry", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const user = userEvent.setup();
+    const api = createApiClient({
+      fetch: async (url) => {
+        if (url === "/api/visit/prepare") {
+          return new Response(
+            JSON.stringify({ error: { code: "ai_busy", message: "AI is busy. Try again in a moment." } }),
+            { status: 503, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected ${url}`);
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/visit"]}>
+        <VisitScreen store={store} api={api} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Brief tingling in left fingers/i)).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("AI is busy. Try again in a moment.");
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+      expect(screen.getByText(/Brief tingling in left fingers/i)).toBeInTheDocument();
+    });
+  }, 15_000);
 
   it("shows a medicine this visit just saved as saved, and leaves an older row already in the list", async () => {
     const store = createMemoryStore();
@@ -812,5 +989,123 @@ describe("VisitScreen & UploadScreen", () => {
       "href",
       "https://pubmed.ncbi.nlm.nih.gov/12345678/",
     );
+  });
+
+  it("explains briefPrepareError accurately without claiming missed-items check failed when visitCatch succeeded, and labels emptyFullPass ranges in TranscriptView", () => {
+    const clashSummary = runVisitClashCheck({
+      settings: { clashCheckEnabled: true },
+      activeMedicines: [],
+      transcriptSegments: [{ speaker: "doctor", text: "Continue Telma 40." }],
+    });
+
+    const briefErrorOnly = reconcileCatchReport({
+      brief: null,
+      history: { entries: [], medicines: [], allergies: [], pastVisits: [], checkIns: [] },
+      transcriptSegments: [{ speaker: "doctor", text: "Continue Telma 40." }],
+      clashSummary,
+      aiCatch: {
+        neverMentioned: [],
+        medicinesNeverMentioned: [],
+        clashes: [],
+        questionsUnasked: [],
+        betterAnswers: [],
+      },
+      briefPrepareError: { code: "ai_busy", message: "AI is busy. Try again in a moment." },
+      hasUntranscribedParts: false,
+      crisisDetected: false,
+    });
+
+    render(
+      <MemoryRouter>
+        <CatchReportView reconciled={briefErrorOnly} afterData={null} onRetryReport={() => undefined} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(/Could not run the missed-items check/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Could not prepare a visit brief from your history/i)).toBeInTheDocument();
+    expect(screen.getByText(/Active medicines and medicine clashes from your list were still checked/i)).toBeInTheDocument();
+
+    render(
+      <TranscriptView
+        segments={[]}
+        uncertainRanges={[{ segmentIndex: 0, startMs: 0, endMs: 8000, emptyFullPass: true }]}
+        hasUntranscribedAudio
+        canRetryMissingParts
+        onRetryMissingParts={() => undefined}
+      />,
+    );
+    expect(screen.getByText(/speech was heard in draft, retry missing parts to transcribe/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry missing parts" })).toBeInTheDocument();
+  });
+
+  it("offers Retry missing parts with progress at top (without bogus Retry report or failure message) when recording is untranscribed and avoids duplicates in Could not verify", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const upcoming = (await store.listVisits({ status: "planned" }))[0]!;
+    const brief = (await store.listVisitBriefs(upcoming.id))[0]!;
+    const activeMeds = await store.listMedicines({ activeOnly: true });
+    const digest = await store.getHistoryDigest("body", { excludeVisitId: upcoming.id, beforeVisitAt: upcoming.at });
+    const clashSummary = runVisitClashCheck({
+      settings: { clashCheckEnabled: true },
+      activeMedicines: activeMeds,
+      transcriptSegments: [],
+    });
+    const untranscribedReport = reconcileCatchReport({
+      brief,
+      history: digest,
+      transcriptSegments: [],
+      clashSummary,
+      aiCatch: null,
+      hasUntranscribedParts: true,
+      crisisDetected: false,
+    });
+
+    const onRetryMissing = vi.fn();
+    const { rerender } = render(
+      <MemoryRouter>
+        <CatchReportView
+          reconciled={untranscribedReport}
+          afterData={null}
+          canRetryMissingParts
+          onRetryMissingParts={onRetryMissing}
+          onRetryReport={() => undefined}
+        />
+      </MemoryRouter>,
+    );
+
+    const topBanner = screen.getByTestId("untranscribed-top-banner");
+    expect(within(topBanner).getByText(/The recording was not transcribed yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry report" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Could not check which items or medicines went unmentioned/i)).not.toBeInTheDocument();
+
+    const topBtn = within(topBanner).getByRole("button", { name: "Retry missing parts" });
+    await userEvent.click(topBtn);
+    expect(onRetryMissing).toHaveBeenCalledTimes(1);
+
+    // Every active medicine appears at most once in Could not verify (no duplicate brief card + Current medicines row)
+    const unknownSection = screen.getByTestId("unknown-mention-section");
+    const unknownRows = within(unknownSection).getAllByRole("listitem");
+    expect(unknownRows.some((li) => /Visit brief — Current medicines/i.test(li.textContent ?? ""))).toBe(false);
+    expect(unknownRows.filter((li) => /Current medicines.*Telma 40/i.test(li.textContent ?? ""))).toHaveLength(1);
+    expect(unknownRows.filter((li) => /Current medicines.*Combiflam/i.test(li.textContent ?? ""))).toHaveLength(1);
+    expect(unknownRows.filter((li) => /Current medicines.*Thyronorm/i.test(li.textContent ?? ""))).toHaveLength(1);
+
+    // Retrying shows progress right inside the top card
+    rerender(
+      <MemoryRouter>
+        <CatchReportView
+          reconciled={untranscribedReport}
+          afterData={null}
+          canRetryMissingParts
+          retryingMissingParts
+          retryProgressText="Transcribing audio (0 of 1 parts)..."
+          onRetryMissingParts={onRetryMissing}
+          onRetryReport={() => undefined}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("retry-missing-progress")).toHaveTextContent(
+      "Transcribing audio (0 of 1 parts)...",
+    );
+    expect(within(screen.getByTestId("untranscribed-top-banner")).getByRole("button", { name: "Retrying parts..." })).toBeDisabled();
   });
 });

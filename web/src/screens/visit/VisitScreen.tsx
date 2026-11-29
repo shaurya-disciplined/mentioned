@@ -232,10 +232,10 @@ export function VisitScreen({
     let cancelled = false;
 
     void (async () => {
-      const saved = await controller.listRecoverableRecordings(
-        selectedVisitIdForRecovery,
-        "visit",
-      );
+      const [saved, visit] = await Promise.all([
+        controller.listRecoverableRecordings(selectedVisitIdForRecovery, "visit"),
+        store.getVisit(selectedVisitIdForRecovery),
+      ]);
       if (cancelled) return;
       recoveredVisitRef.current = selectedVisitIdForRecovery;
 
@@ -243,7 +243,9 @@ export function VisitScreen({
       if (!latest) return;
 
       const shouldRecover =
-        selectedVisitStatusForRecovery === "in_progress" || latest.hasPendingFullPass;
+        selectedVisitStatusForRecovery === "in_progress" ||
+        latest.hasPendingFullPass ||
+        visit?.hasUntranscribedParts === true;
       if (!shouldRecover) return;
 
       const ok = await controller.recoverRecording(latest.recordingId);
@@ -260,6 +262,7 @@ export function VisitScreen({
     selectedVisitIdForRecovery,
     selectedVisitStatusForRecovery,
     controller,
+    store,
     setStage,
   ]);
 
@@ -391,7 +394,10 @@ export function VisitScreen({
       setBriefNotice(null);
 
       try {
-        const history = await store.getHistoryDigest("body");
+        const history = await store.getHistoryDigest("body", {
+          excludeVisitId: visit.id,
+          beforeVisitAt: visit.at,
+        });
         const itemIds = createBriefCandidateIds(20);
         const res = await api.visitPrepare({
           language,
@@ -622,6 +628,11 @@ export function VisitScreen({
           audioState.fullPassStatus === "idle"
         ) {
           fullPassResult = await controller.runFullPass();
+        } else if (
+          audioState.hasRecordedAudio &&
+          (audioState.fullPassStatus === "partial" || audioState.fullPassStatus === "failed")
+        ) {
+          fullPassResult = await controller.retryFullPass();
         }
 
         const snapshotState = controller.getState();
@@ -640,7 +651,6 @@ export function VisitScreen({
           fullPassResult,
           liveChunks: snapshotState.liveChunks,
           hasRecordedAudio: snapshotState.hasRecordedAudio,
-          liveFailedCount: snapshotState.liveFailedCount,
           recordingId: snapshotState.recordingId ?? latestVisit.audioId,
           onStep: (step) => {
             if (requestGuardRef.current.isLatest(token)) setProcessingStep(step);
@@ -665,6 +675,7 @@ export function VisitScreen({
   const handleRetryMissingParts = async () => {
     if (!selectedVisit || !data || retryingMissingParts) return;
     setRetryingMissingParts(true);
+    setProcessingStep(null);
     try {
       let retried = await controller.retryFullPass();
       if (!retried) {
@@ -690,18 +701,21 @@ export function VisitScreen({
         fullPassResult: retried,
         liveChunks: snapshotState.liveChunks,
         hasRecordedAudio: snapshotState.hasRecordedAudio,
-        liveFailedCount: snapshotState.liveFailedCount,
         recordingId: snapshotState.recordingId ?? latestVisit.audioId,
+        onStep: setProcessingStep,
       });
       setLiveOutcome(outcome);
+      reload();
     } finally {
       setRetryingMissingParts(false);
+      setProcessingStep(null);
     }
   };
 
   const handleRetryReport = async () => {
     if (!selectedVisit || !data || retryingReport) return;
     setRetryingReport(true);
+    setProcessingStep(null);
     try {
       const snapshotState = controller.getState();
       const latestVisit = (await store.getVisit(selectedVisit.id)) ?? selectedVisit;
@@ -717,13 +731,14 @@ export function VisitScreen({
         fullPassResult: captured,
         liveChunks: snapshotState.liveChunks,
         hasRecordedAudio: snapshotState.hasRecordedAudio || latestVisit.transcriptSegments.length > 0,
-        liveFailedCount: snapshotState.liveFailedCount,
         recordingId: snapshotState.recordingId ?? latestVisit.audioId,
         reuseStoredTranscript: !captured,
+        onStep: setProcessingStep,
       });
       setLiveOutcome(outcome);
     } finally {
       setRetryingReport(false);
+      setProcessingStep(null);
     }
   };
 
@@ -774,7 +789,6 @@ export function VisitScreen({
   const canRetryMissingParts =
     audioState.fullPassStatus === "partial" ||
     audioState.fullPassStatus === "failed" ||
-    (displayedOutcome?.mergedTranscript.uncertainRanges.some((r) => !r.emptyFullPass) ?? false) ||
     displayedOutcome?.mergedTranscript.hasUntranscribedAudio === true;
 
   const showLiveCrisis =
@@ -785,7 +799,11 @@ export function VisitScreen({
       crisisKeywords(selectedVisit.transcriptSegments.map((s) => s.text).join(" ")));
 
   const processingStepText =
-    endingVisit || audioState.status === "stopping" || audioState.status === "processing"
+    endingVisit ||
+    retryingMissingParts ||
+    retryingReport ||
+    audioState.status === "stopping" ||
+    audioState.status === "processing"
       ? describeVisitProcessingStep({
           fullPassStatus: audioState.fullPassStatus,
           fullPassProgress: audioState.fullPassProgress,
@@ -928,6 +946,8 @@ export function VisitScreen({
               outcome={displayedOutcome}
               canRetryMissingParts={canRetryMissingParts}
               retryingMissingParts={retryingMissingParts}
+              retryProgressText={retryingMissingParts ? (processingStepText ?? "Retrying missing parts...") : null}
+              reportProgressText={retryingReport ? (processingStepText ?? "Retrying report...") : null}
               onRetryMissingParts={() => void handleRetryMissingParts()}
               onRetryReport={() => void handleRetryReport()}
               retryingReport={retryingReport}

@@ -128,6 +128,7 @@ export interface VisitUncertainRange {
   segmentIndex: number;
   startMs: number;
   endMs: number;
+  /** Retained for loading/validating stored IndexedDB records from older builds; always written false. */
   usedLiveFallback: boolean;
   reasonCode?: ApiErrorCode;
   reasonMessage?: string;
@@ -148,6 +149,7 @@ export interface VisitRecord {
   transcriptSegments: TranscriptSegment[];
   uncertainRanges?: VisitUncertainRange[];
   hasUntranscribedParts?: boolean;
+  /** Retained for loading/validating stored IndexedDB records from older builds. */
   usedLiveFallback?: boolean;
   crisisDetected?: boolean;
   afterNotes?: string;
@@ -266,6 +268,13 @@ export interface UserSettings {
   researchModeEnabled: boolean;
   voiceEnabled: boolean;
   updatedAt: string;
+}
+
+export interface HistoryDigestOptions {
+  /** Exclude this visit id (the visit being prepared/caught/reopened) from pastVisits. */
+  excludeVisitId?: string;
+  /** Exclude visits dated strictly after this ISO timestamp from pastVisits. */
+  beforeVisitAt?: string;
 }
 
 export interface StoreDataPayload {

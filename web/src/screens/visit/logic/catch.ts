@@ -17,7 +17,6 @@ import type {
   VisitCatchData,
 } from "@mentioned/core/store";
 import { BRIEF_KIND_LABELS } from "./brief";
-import type { MentionedItem } from "./checklist";
 import { transcriptToPlainText } from "./transcript";
 import type {
   AmbiguousMedicineMention,
@@ -273,10 +272,20 @@ function describeBriefSource(item: BriefItem): string {
   return `Visit brief — ${BRIEF_KIND_LABELS[item.kind]}`;
 }
 
+function currentMedCardCoversMedicine(cardText: string, medicineName: string): boolean {
+  const cardMentions = findMentions(cardText);
+  if (findBestMedicineMatch(medicineName, cardMentions) !== null) return true;
+  const fold = (value: string) =>
+    normalizeDevanagariDigits(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const hay = fold(cardText);
+  const needle = fold(medicineName);
+  return needle.length > 0 && hay.includes(needle);
+}
+
 /**
- * Reconciles AI Catch output (or local fallback when AI fails) against local `core/meds`
- * truth, live checklist ticks, and transcript completeness so the UI NEVER makes false
- * "never mentioned" claims and ALWAYS shows data-backed clashes first.
+ * Reconciles AI Catch output against local `core/meds` truth and full-pass transcript
+ * completeness. Live checklist ticks are provisional and never decide, soften, or hide
+ * anything in the report; when Catch AI fails, it never substitutes live ticks.
  */
 export function reconcileCatchReport(input: {
   brief: VisitBriefRecord | null;
@@ -294,9 +303,6 @@ export function reconcileCatchReport(input: {
   const localMentions = findMentions(plainText);
   const briefItems = input.brief?.items ?? [];
   const briefById = new Map(briefItems.map((i) => [i.id, i]));
-  const tickedById = new Map(
-    (input.brief?.mentionedItems ?? ([] as MentionedItem[])).map((m) => [m.id, m.quote]),
-  );
   const hasBrief = briefItems.length > 0;
   const loggedItemsChecked = briefItems.some((item) => item.kind !== "question");
   const questionsChecked = briefItems.some((item) => item.kind === "question");
@@ -328,9 +334,7 @@ export function reconcileCatchReport(input: {
       unresolvedMedicines: input.clashSummary.unresolvedMedicines,
       checkedNoneCount: input.clashSummary.checkedNoneCount,
       neverMentioned: [],
-      partlyCoveredItems: [],
       questionsUnasked: [],
-      partlyCoveredQuestions: [],
       medicinesNeverMentioned: [],
       possiblyMentionedMedicines: [],
       unknownItems: [],
@@ -340,84 +344,24 @@ export function reconcileCatchReport(input: {
       loggedItemsChecked,
       questionsChecked,
       ...(input.briefPrepareError ? { briefPrepareError: input.briefPrepareError } : {}),
+      hasTranscript: false,
       hasUntranscribedParts: false,
       noSpeechHeard: true,
-      aiFailed: input.aiError !== undefined,
+      aiFailed: false,
       aiError: input.aiError,
       crisisDetected: input.crisisDetected,
     };
   }
 
-  // 2. Determine candidate unmentioned brief items & unasked questions
-  const rawNeverIds = input.aiCatch
-    ? input.aiCatch.neverMentioned.map((x) => x.id)
-    : briefItems.filter((i) => i.kind !== "question" && !tickedById.has(i.id)).map((i) => i.id);
+  const hasTranscript = plainText.length > 0;
 
-  const rawUnaskedIds = input.aiCatch
-    ? input.aiCatch.questionsUnasked.map((x) => x.id)
-    : briefItems.filter((i) => i.kind === "question" && !tickedById.has(i.id)).map((i) => i.id);
-
-  const neverMentioned: ReconciledBriefGapItem[] = [];
-  const partlyCoveredItems: ReconciledBriefGapItem[] = [];
-  const questionsUnasked: ReconciledBriefGapItem[] = [];
-  const partlyCoveredQuestions: ReconciledBriefGapItem[] = [];
-  const unknownItems: ReconciledBriefGapItem[] = [];
-
-  for (const id of rawNeverIds) {
-    const item = briefById.get(id);
-    if (!item || item.kind === "question") continue;
-
-    // Guard current_medicine brief items against local mention finder
-    if (item.kind === "current_medicine") {
-      const itemMeds = findMentions(item.text);
-      const anyExactFound = itemMeds.some(
-        (im) => findBestMedicineMatch(im.matchedText, localMentions)?.kind === "mentioned",
-      );
-      if (anyExactFound) continue;
-    }
-
-    const heardQuote = tickedById.get(id);
-    const gap: ReconciledBriefGapItem = {
-      id: item.id,
-      kind: item.kind,
-      text: item.text,
-      sourceLabel: describeBriefSource(item),
-      ...(heardQuote !== undefined ? { partlyCovered: true, heardQuote } : {}),
-    };
-    if (input.hasUntranscribedParts) {
-      unknownItems.push(gap);
-    } else if (heardQuote !== undefined) {
-      partlyCoveredItems.push(gap);
-    } else {
-      neverMentioned.push(gap);
-    }
-  }
-
-  for (const id of rawUnaskedIds) {
-    const item = briefById.get(id);
-    if (!item || item.kind !== "question") continue;
-    const heardQuote = tickedById.get(id);
-    const gap: ReconciledBriefGapItem = {
-      id: item.id,
-      kind: item.kind,
-      text: item.text,
-      sourceLabel: describeBriefSource(item),
-      ...(heardQuote !== undefined ? { partlyCovered: true, heardQuote } : {}),
-    };
-    if (input.hasUntranscribedParts) {
-      unknownItems.push(gap);
-    } else if (heardQuote !== undefined) {
-      partlyCoveredQuestions.push(gap);
-    } else {
-      questionsUnasked.push(gap);
-    }
-  }
-
-  // 3. Medicines never mentioned (strict no-false-claims guard)
+  // 2. Medicines never mentioned (strict no-false-claims guard; no live-tick substitution)
   const historyMedById = new Map(input.history.medicines.map((m) => [m.id, m]));
   const candidateMedIds = input.aiCatch
     ? input.aiCatch.medicinesNeverMentioned.map((m) => m.id)
-    : input.history.medicines.map((m) => m.id);
+    : input.hasUntranscribedParts
+      ? input.history.medicines.map((m) => m.id)
+      : [];
 
   const medicinesNeverMentioned: ReconciledMedicineGapItem[] = [];
   const possiblyMentionedMedicines: AmbiguousMedicineMention[] = [];
@@ -455,6 +399,70 @@ export function reconcileCatchReport(input: {
     }
   }
 
+  // 3. Brief logged items and planned questions (never decided or softened by live ticks)
+  const neverMentioned: ReconciledBriefGapItem[] = [];
+  const questionsUnasked: ReconciledBriefGapItem[] = [];
+  const unknownItems: ReconciledBriefGapItem[] = [];
+
+  if (input.hasUntranscribedParts) {
+    const candidateIds = input.aiCatch
+      ? [...input.aiCatch.neverMentioned.map((x) => x.id), ...input.aiCatch.questionsUnasked.map((x) => x.id)]
+      : briefItems.map((i) => i.id);
+    const seenIds = new Set<string>();
+    for (const id of candidateIds) {
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      const item = briefById.get(id);
+      if (!item) continue;
+      if (item.kind === "current_medicine") {
+        const itemMeds = findMentions(item.text);
+        const anyExactFound = itemMeds.some(
+          (im) => findBestMedicineMatch(im.matchedText, localMentions)?.kind === "mentioned",
+        );
+        if (anyExactFound) continue;
+        // Avoid listing the same current medicine twice (brief card + Current medicines entry)
+        if (unknownMedicines.some((med) => currentMedCardCoversMedicine(item.text, med.name))) {
+          continue;
+        }
+      }
+      unknownItems.push({
+        id: item.id,
+        kind: item.kind,
+        text: item.text,
+        sourceLabel: describeBriefSource(item),
+      });
+    }
+  } else if (input.aiCatch) {
+    for (const { id } of input.aiCatch.neverMentioned) {
+      const item = briefById.get(id);
+      if (!item || item.kind === "question") continue;
+      if (item.kind === "current_medicine") {
+        const itemMeds = findMentions(item.text);
+        const anyExactFound = itemMeds.some(
+          (im) => findBestMedicineMatch(im.matchedText, localMentions)?.kind === "mentioned",
+        );
+        if (anyExactFound) continue;
+      }
+      neverMentioned.push({
+        id: item.id,
+        kind: item.kind,
+        text: item.text,
+        sourceLabel: describeBriefSource(item),
+      });
+    }
+
+    for (const { id } of input.aiCatch.questionsUnasked) {
+      const item = briefById.get(id);
+      if (!item || item.kind !== "question") continue;
+      questionsUnasked.push({
+        id: item.id,
+        kind: item.kind,
+        text: item.text,
+        sourceLabel: describeBriefSource(item),
+      });
+    }
+  }
+
   // 4. Better answers tied to question + history source
   const betterAnswers: ReconciledBetterAnswer[] = [];
   for (const ans of input.aiCatch?.betterAnswers ?? []) {
@@ -479,9 +487,7 @@ export function reconcileCatchReport(input: {
     unresolvedMedicines: input.clashSummary.unresolvedMedicines,
     checkedNoneCount: input.clashSummary.checkedNoneCount,
     neverMentioned,
-    partlyCoveredItems,
     questionsUnasked,
-    partlyCoveredQuestions,
     medicinesNeverMentioned,
     possiblyMentionedMedicines,
     unknownItems,
@@ -491,9 +497,10 @@ export function reconcileCatchReport(input: {
     loggedItemsChecked,
     questionsChecked,
     ...(input.briefPrepareError ? { briefPrepareError: input.briefPrepareError } : {}),
+    hasTranscript,
     hasUntranscribedParts: input.hasUntranscribedParts,
     noSpeechHeard: false,
-    aiFailed: input.aiCatch === null,
+    aiFailed: input.aiError !== undefined || (hasTranscript && input.aiCatch === null),
     aiError: input.aiError,
     crisisDetected: input.crisisDetected,
   };

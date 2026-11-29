@@ -15,15 +15,16 @@ import {
 } from "@mentioned/core/contract";
 import { extractJson } from "../provider/json";
 import {
+  echoedInstruction,
   claimsSafe,
   clashSentence,
-  echoedInstruction,
   foldText,
-  thinSpeech,
   looseFold,
   quoteInSegments,
   textHas,
+  thinSpeech,
 } from "./ground";
+import { recentVisitFacts } from "./prompts";
 
 export type AcceptContext = {
   audioDurationMs?: number;
@@ -265,7 +266,7 @@ function labelled(ids: ReadonlySet<string>, seen: Set<string>, value: unknown) {
   return items;
 }
 
-function prepare(request: TaskRequestOf<"visitPrepare">, raw: unknown): TaskResponseOf<"visitPrepare"> | null {
+function prepareItems(request: TaskRequestOf<"visitPrepare">, raw: unknown): TaskResponseOf<"visitPrepare"> | null {
   const itemsIn = asArray(payload(raw)?.items);
   if (!itemsIn) return null;
   const allowed = new Set(request.itemIds);
@@ -282,6 +283,36 @@ function prepare(request: TaskRequestOf<"visitPrepare">, raw: unknown): TaskResp
     items.push({ id, kind, text });
   }
   return fit("visitPrepare", request, { items });
+}
+
+/** Returns a retry prompt explaining any shortfall in recent symptom/report cards. */
+export function visitPrepareShortfallNote(request: TaskRequestOf<"visitPrepare">, raw: unknown): string | null {
+  const recent = recentVisitFacts(request.history);
+  const required = Math.min(recent.length, new Set(request.itemIds).size);
+  if (required === 0) return null;
+  const parsed = prepareItems(request, raw);
+  if (!parsed) return null;
+  const got = parsed.items.filter(
+    (item) => item.kind === "since_last_visit" || item.kind === "say_first",
+  ).length;
+  if (got >= required) return null;
+  const list = recent
+    .map((fact, index) => `${index + 1}. ${fact.kind} (${fact.at}): ${JSON.stringify(fact.title)}`)
+    .join("; ");
+  return `Your previous reply returned only ${got} since_last_visit or say_first card(s), which is short of the ${required} required. Write one separate since_last_visit or say_first card for each of these facts logged since the last visit (use given itemIds, do not skip or merge): ${list}.`;
+}
+
+function prepare(request: TaskRequestOf<"visitPrepare">, raw: unknown): TaskResponseOf<"visitPrepare"> | null {
+  const fitted = prepareItems(request, raw);
+  if (!fitted) return null;
+  const required = Math.min(recentVisitFacts(request.history).length, new Set(request.itemIds).size);
+  if (required > 0) {
+    const recentCount = fitted.items.filter(
+      (item) => item.kind === "since_last_visit" || item.kind === "say_first",
+    ).length;
+    if (recentCount < required) return null;
+  }
+  return fitted;
 }
 
 function checklist(
@@ -388,6 +419,25 @@ function visitCatch(request: TaskRequestOf<"visitCatch">, raw: unknown): TaskRes
 }
 
 const QUESTION_END = /[?？؟]["'“”‘’)\]]*$/u;
+const NON_BREAK_ABBR = new Set([
+  "dr",
+  "mr",
+  "mrs",
+  "ms",
+  "prof",
+  "tab",
+  "cap",
+  "syp",
+  "inj",
+  "sr",
+  "jr",
+  "vs",
+  "etc",
+  "approx",
+  "no",
+  "ref",
+  "st",
+]);
 
 function unwrapQuote(value: string): string {
   return value
@@ -397,38 +447,204 @@ function unwrapQuote(value: string): string {
     .trim();
 }
 
-function quoteSentences(quote: string): string[] {
-  const text = unwrapQuote(quote).replace(/\s+/g, " ").trim();
+function isAbbreviationBeforeDot(text: string, dotIndex: number): boolean {
+  const before = text.slice(0, dotIndex);
+  const match = /([A-Za-z.]+)$/.exec(before);
+  if (!match) return false;
+  const token = match[1]!.toLowerCase();
+  if (token.length === 1) return true;
+  if (/^(?:[a-z]\.)+[a-z]$/.test(token)) return true;
+  return NON_BREAK_ABBR.has(token.replace(/\.+$/, ""));
+}
+
+/** Splits transcript or quote text into sentences without breaking common abbreviations or decimals. */
+export function splitTranscriptSentences(raw: string): string[] {
+  const text = unwrapQuote(raw).replace(/\s+/g, " ").trim();
   if (!text) return [];
-  const parts = text
-    .split(/(?<=[?？؟।!])\s+|(?<=\.)\s+(?=\p{Lu}|\p{Script=Devanagari})/u)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+  const parts: string[] = [];
+  let start = 0;
+  const boundary = /([?？؟।!.])\s+/gu;
+  for (const match of text.matchAll(boundary)) {
+    const idx = match.index ?? 0;
+    const punct = match[1]!;
+    if (punct === "." && isAbbreviationBeforeDot(text, idx)) continue;
+    const end = idx + punct.length;
+    const slice = text.slice(start, end).trim();
+    if (slice) parts.push(slice);
+    start = idx + match[0].length;
+  }
+  const tail = text.slice(start).trim();
+  if (tail) parts.push(tail);
   return parts.length > 0 ? parts : [text];
 }
 
-function sentenceIsQuestion(sentence: string): boolean {
+function stripConversationalLead(sentence: string): string {
+  return unwrapQuote(sentence)
+    .replace(
+      /^(?:(?:doctor|patient|d|p)\s*:\s*|(?:okay|ok|alright|so|well|and|acha|accha|achha|haan|ha|ji|theek hai|thik hai|dekho|dekhiye|batao|bataiye|suno|suniye)[,:\s]+)+/iu,
+      "",
+    )
+    .trim();
+}
+
+function hasEnglishInstructionCue(text: string): boolean {
+  return /\b(?:take|start|continue|stop|avoid|repeat|keep|come\s+back|follow\s+up|apply|use|check|get|drink|eat|walk|reduce|limit|increase|don'?t\s+take|do\s+not\s+take|i\s+am\s+writing|i['’]?m\s+writing|i\s+am\s+prescribing|i['’]?ll\s+prescribe|we\s+will\s+keep|we['’]?ll\s+keep|let['’]?s\s+start|you\s+can\s+take|you\s+should\s+take|you\s+need\s+to)\b/iu.test(
+    text,
+  );
+}
+
+function hasHinglishInstructionCue(text: string): boolean {
+  return /\b(?:lijiye|le\s+lijiye|lenge|kijiye|kar\s+dijiye|rakhiye|chalu\s+rakhiye|band\s+kijiye|band\s+karo|band\s+kar\s+do|shuru\s+kijiye|shuru\s+karo|jaari\s+rakhiye|khaiye|lagaiye|aaiye|lena\s+hai|leni\s+hai|lena\s+hoga|chalu\s+karo)\b/iu.test(
+    text,
+  );
+}
+
+function hasHindiInstructionCue(text: string): boolean {
+  return /(?:लीजिए|ले\s*लीजिए|लें|करें|करो|कीजिए|रखिए|रखना|रखें|खाइए|लगाइए|बंद\s+कर\s+दीजिए|बंद\s+कीजिए|शुरू\s+कीजिए|शुरू\s+करें|जारी\s+रखिए|आइए|आना)/u.test(
+    text,
+  );
+}
+
+export function sentenceIsQuestion(sentence: string): boolean {
   const text = unwrapQuote(sentence);
   if (!text) return false;
   if (QUESTION_END.test(text) || /[?？؟]$/u.test(text)) return true;
-  // Hindi and Hinglish sometimes close a question with a full stop instead of "?".
-  if (/^(?:क्या(?:\s|$)|kya\b)/iu.test(text) && /[।.]$/u.test(text)) {
-    if (
-      /(?:लीजिए|लें|करें|करो|रखिए|रखना|शुरू|जारी)/u.test(text) ||
-      /\b(?:lo|lena|leni|continue|start|band|chhod)\b/iu.test(text)
-    ) {
-      return false;
-    }
+
+  const body = stripConversationalLead(text);
+  const core = body.replace(/[.।!]+$/u, "").trim();
+  if (!core) return false;
+
+  // English auxiliary-subject inversion & Wh-questions (even when STT uses a full stop)
+  if (/^(?:are|were|have|had|do|did|does)\s+(?:you|u|they|we)\b/iu.test(core)) return true;
+  if (/^(?:can|could|will|would)\s+(?:you|u)\b/iu.test(core)) return true;
+  if (/^(?:should)\s+(?:we|i)\b/iu.test(core)) return true;
+  if (/^(?:should)\s+(?:you|u)\b/iu.test(core) && !/,/.test(core) && !hasEnglishInstructionCue(core)) {
     return true;
   }
+  if (/^(?:is|was)\s+(?:it|there|this|that)\b/iu.test(core) && !hasEnglishInstructionCue(core)) return true;
+  if (
+    /^(?:what|when|where|why|how|which|who)(?:\s+(?:long|often|many|much|old|far))?\s+(?:do|did|does|are|is|was|were|have|had|can|could|will|would|should)\b/iu.test(
+      core,
+    )
+  ) {
+    return true;
+  }
+  if (/^(?:any|still\s+taking|taking\s+any)\b/iu.test(core) && !/,/.test(core) && !hasEnglishInstructionCue(core)) {
+    return true;
+  }
+  if (/,\s*(?:right|isn'?t\s+it|aren'?t\s+you|haven'?t\s+you|don'?t\s+you|did\s+you|didn'?t\s+you)$/iu.test(core)) {
+    return true;
+  }
+
+  // Hindi (Devanagari) questions written with a danda or full stop
+  const hindiImperative = hasHindiInstructionCue(core);
+  const hindiCore = core.replace(/\s+(?:या\s+नहीं?|कि\s+नहीं?)$/u, "").trim();
+  if (/^क्या(?:\s|$)/u.test(hindiCore) && !hindiImperative) return true;
+  if (/(?:^|\s)क्या$/u.test(hindiCore)) return true;
+  if (/\s+(?:या\s+नहीं?|कि\s+नहीं?)$/u.test(core) && !hindiImperative) return true;
+  if (/,\s*(?:ना|है\s+ना)$/u.test(core)) return true;
+  if (/^(?:कब\s+से|कौन\s+सी|कौन\s+सा)\b/u.test(hindiCore) && !hindiImperative) return true;
+  if (
+    /(?:ले\s+रहे\s+हैं|ले\s+रही\s+हैं|ले\s+रहे\s+हो|ले\s+रही\s+हो|खा\s+रहे\s+हैं|खा\s+रही\s+हैं|खा\s+रहे\s+हो|लेते\s+हैं|लेती\s+हैं|लेते\s+हो|कर\s+रहे\s+हैं|कर\s+रहे\s+हो|चल\s+रही\s+है|चल\s+रहा\s+है)$/u.test(
+      hindiCore,
+    ) &&
+    !hindiImperative
+  ) {
+    return true;
+  }
+
+  // Hinglish questions written with a full stop
+  const hinglishImperative = hasHinglishInstructionCue(core) || hasEnglishInstructionCue(core);
+  const hinglishCore = core.replace(/\s+(?:ya\s+nahi(?:n)?|ki\s+nahi(?:n)?)$/iu, "").trim();
+  if (/^kya\b/iu.test(hinglishCore) && !hinglishImperative) return true;
+  if (/(?:^|\s)kya$/iu.test(hinglishCore)) return true;
+  if (/\s+(?:ya\s+nahi(?:n)?|ki\s+nahi(?:n)?)$/iu.test(core) && !hinglishImperative) return true;
+  if (/,\s*(?:na|hai\s+na|haina)$/iu.test(core)) return true;
+  if (/^(?:kab\s+se|kitne\s+din\s+se|kaun\s+si|kaun\s+sa)\b/iu.test(hinglishCore) && !hinglishImperative) return true;
+  if (
+    /\b(?:le\s+rahe|le\s+rahi|kha\s+rahe|kha\s+rahi|kar\s+rahe|kar\s+rahi|lete|leti|khate|khati|chal\s+rahi|chal\s+raha)\s+(?:hain|ho|hai)$/iu.test(
+      hinglishCore,
+    ) &&
+    !hinglishImperative
+  ) {
+    return true;
+  }
+
   return false;
 }
 
 /** True when the quote is itself a question, including Hindi and Hinglish punctuation. */
 export function quoteIsQuestion(quote: string): boolean {
-  const parts = quoteSentences(quote);
+  const parts = splitTranscriptSentences(quote);
   if (parts.length === 0) return false;
   return parts.every(sentenceIsQuestion);
+}
+
+/** Coalesce consecutive same-speaker non-patient segments so broken sentences are judged whole. */
+function coalesceNonPatientTurns(segments: readonly { speaker: string; text: string }[]): { text: string }[] {
+  const turns: { text: string }[] = [];
+  let prevSpeaker: string | null = null;
+  for (const segment of segments) {
+    const trimmed = segment.text.trim();
+    if (segment.speaker === "patient") {
+      prevSpeaker = "patient";
+      continue;
+    }
+    if (!trimmed) continue;
+    if (prevSpeaker === segment.speaker && turns.length > 0) {
+      const last = turns[turns.length - 1]!;
+      last.text = `${last.text} ${trimmed}`;
+    } else {
+      turns.push({ text: trimmed });
+    }
+    prevSpeaker = segment.speaker;
+  }
+  return turns;
+}
+
+function quoteGroundedInDoctorStatement(
+  turns: readonly { text: string }[],
+  quote: string,
+  medicineName?: string,
+): boolean {
+  if (quoteIsQuestion(quote)) return false;
+  const needle = looseFold(quote);
+  if (needle.length === 0) return false;
+
+  for (const turn of turns) {
+    if (!looseFold(turn.text).includes(needle)) continue;
+    const sentences = splitTranscriptSentences(turn.text);
+
+    // 1. Single sentence containing the quote must not be a question.
+    for (const sentence of sentences) {
+      if (looseFold(sentence).includes(needle) && !sentenceIsQuestion(sentence)) {
+        return true;
+      }
+    }
+
+    // 2. If the quote spans multiple sentences in the same segment, require at least one
+    // non-question sentence inside a minimal spanning window (and containing the medicine if named).
+    for (let start = 0; start < sentences.length; start += 1) {
+      for (let end = start + 1; end < sentences.length; end += 1) {
+        const prefix = sentences.slice(start, end).join(" ");
+        if (looseFold(prefix).includes(needle)) break;
+        const span = sentences.slice(start, end + 1);
+        const joined = span.join(" ");
+        if (!looseFold(joined).includes(needle)) continue;
+        const inner = sentences.slice(start + 1, end + 1).join(" ");
+        if (looseFold(inner).includes(needle)) break;
+        const nonQuestion = span.filter((sentence) => !sentenceIsQuestion(sentence));
+        if (nonQuestion.length === 0) break;
+        if (medicineName && textHas(joined, medicineName)) {
+          if (nonQuestion.some((sentence) => textHas(sentence, medicineName))) return true;
+        } else {
+          return true;
+        }
+        break;
+      }
+    }
+  }
+  return false;
 }
 
 function heardQuote(
@@ -446,17 +662,17 @@ function heardQuote(
 function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskResponseOf<"visitAfter"> | null {
   const record = payload(raw);
   if (!record || !Array.isArray(record.heardPrescriptions) || !Array.isArray(record.heardInstructions)) return null;
-  const segments = request.transcript.segments;
-  const corpus = segments.map((segment) => segment.text).join("\n");
+  const nonPatientTurns = coalesceNonPatientTurns(request.transcript.segments);
+  const doctorCorpus = nonPatientTurns.map((turn) => turn.text).join("\n");
   const heardPrescriptions = [];
   for (const item of record.heardPrescriptions) {
     const medicine = row(item);
     const name = clipped(medicine?.name, TITLE_MAX_CHARS);
     const quote = clipped(medicine?.quote, QUOTE_MAX_CHARS);
-    if (!name || !quote || echoedInstruction(name) || echoedInstruction(quote) || quoteIsQuestion(quote)) continue;
-    if (!quoteInSegments(segments, quote) || !textHas(corpus, name)) continue;
-    const doseAsSaid = grounded(corpus, medicine?.doseAsSaid, SHORT_TEXT_MAX_CHARS);
-    const timingAsSaid = grounded(corpus, medicine?.timingAsSaid, SHORT_TEXT_MAX_CHARS);
+    if (!name || !quote || echoedInstruction(name) || echoedInstruction(quote)) continue;
+    if (!quoteGroundedInDoctorStatement(nonPatientTurns, quote, name) || !textHas(doctorCorpus, name)) continue;
+    const doseAsSaid = grounded(doctorCorpus, medicine?.doseAsSaid, SHORT_TEXT_MAX_CHARS);
+    const timingAsSaid = grounded(doctorCorpus, medicine?.timingAsSaid, SHORT_TEXT_MAX_CHARS);
     heardPrescriptions.push({
       name,
       quote,
@@ -465,8 +681,8 @@ function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskRes
     });
   }
   const heardInstructions = record.heardInstructions.flatMap((item) => {
-    const heard = heardQuote(segments, item);
-    return heard && !quoteIsQuestion(heard.quote) ? [heard] : [];
+    const heard = heardQuote(nonPatientTurns, item);
+    return heard && quoteGroundedInDoctorStatement(nonPatientTurns, heard.quote) ? [heard] : [];
   });
   const follow = row(record.followUp);
   const whenAsSaid = clipped(follow?.whenAsSaid, SHORT_TEXT_MAX_CHARS);
@@ -474,11 +690,10 @@ function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskRes
   const followUp =
     whenAsSaid &&
     followQuote &&
-    quoteInSegments(segments, followQuote) &&
-    textHas(corpus, whenAsSaid) &&
+    quoteGroundedInDoctorStatement(nonPatientTurns, followQuote) &&
+    textHas(doctorCorpus, whenAsSaid) &&
     !echoedInstruction(whenAsSaid) &&
-    !echoedInstruction(followQuote) &&
-    !quoteIsQuestion(followQuote)
+    !echoedInstruction(followQuote)
       ? { whenAsSaid, quote: followQuote }
       : undefined;
   return fit("visitAfter", request, {
