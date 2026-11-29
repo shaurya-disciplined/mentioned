@@ -1,5 +1,5 @@
-import { UnbuiltScreen } from "../../ui/screen";
 import type { ScreenRoute } from "../types";
+import { SettingsScreen } from "./settings";
 
 export const settingsRoutes: ScreenRoute[] = [
   {
@@ -7,6 +7,6 @@ export const settingsRoutes: ScreenRoute[] = [
     title: "Settings",
     label: "Settings",
     nav: true,
-    element: <UnbuiltScreen title="Settings" />,
+    element: <SettingsScreen />,
   },
 ];

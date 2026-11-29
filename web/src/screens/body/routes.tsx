@@ -1,15 +1,17 @@
-import { UnbuiltScreen } from "../../ui/screen";
 import type { ScreenRoute } from "../types";
+import { MedicinesScreen } from "./medicines";
+import { MemoryScreen } from "./memory";
+import { TellScreen } from "./tell";
 
 export const bodyRoutes: ScreenRoute[] = [
-  { path: "/tell", title: "Tell", label: "Tell", section: "body", nav: true, element: <UnbuiltScreen title="Tell" /> },
+  { path: "/tell", title: "Tell", label: "Tell", section: "body", nav: true, element: <TellScreen /> },
   {
     path: "/memory",
     title: "Memory",
     label: "Memory",
     section: "body",
     nav: true,
-    element: <UnbuiltScreen title="Memory" />,
+    element: <MemoryScreen />,
   },
   {
     path: "/medicines",
@@ -17,6 +19,6 @@ export const bodyRoutes: ScreenRoute[] = [
     label: "Medicines",
     section: "body",
     nav: true,
-    element: <UnbuiltScreen title="Medicines" />,
+    element: <MedicinesScreen />,
   },
 ];

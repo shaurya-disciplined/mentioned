@@ -28,8 +28,9 @@ for (const viewport of [
       await expect(page.getByRole("button", { name: "Mind" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Tell" })).toBeVisible();
       await page.getByRole("button", { name: "Mind" }).click();
-      await expect(page.getByRole("link", { name: "Mind check-in" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Patterns" })).toBeVisible();
+      const primary = page.getByRole("navigation", { name: "Primary" });
+      await expect(primary.getByRole("link", { name: "Mind check-in" })).toBeVisible();
+      await expect(primary.getByRole("link", { name: "Patterns" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Tell" })).toHaveCount(0);
       const fits = await page.evaluate(() => {
         const root = document.documentElement;

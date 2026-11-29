@@ -58,17 +58,13 @@ export default defineConfig({
           reuseExistingServer: false,
           timeout: 60_000,
         },
-        ...(journeys.length > 0
-          ? [
-              {
-                command: "node server/dist/test-server.js",
-                cwd: root,
-                url: "http://127.0.0.1:3100/api/health",
-                reuseExistingServer: false,
-                timeout: 60_000,
-              },
-            ]
-          : []),
+        {
+          command: "node server/dist/test-server.js",
+          cwd: root,
+          url: "http://127.0.0.1:3100/api/health",
+          reuseExistingServer: false,
+          timeout: 60_000,
+        },
       ],
   projects: [
     {
@@ -81,6 +77,15 @@ export default defineConfig({
       testMatch: "fake-mic.spec.ts",
       use: {
         ...devices["Desktop Chrome"],
+        launchOptions: { args: fakeMicArgs },
+      },
+    },
+    {
+      name: "tell",
+      testMatch: "tell.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: "http://127.0.0.1:3100",
         launchOptions: { args: fakeMicArgs },
       },
     },

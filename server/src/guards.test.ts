@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
-import { DEEPSEEK_MODEL, FULL_STT_MODEL, readConfig } from "./config";
+import { DEEPSEEK_MODEL, FULL_STT_MODEL, HAIKU_MODEL, readConfig } from "./config";
 import { estimateCallUsd } from "./provider/prices";
 import { FULL_TIMEOUTS, LIVE_TIMEOUTS, REASON_TIMEOUTS, REQUEST_BUDGET_MS } from "./tasks/run";
 import { createClosedLimits, createMemoryLimits, type LimitStore } from "./limits/store";
@@ -157,6 +157,7 @@ describe("task guards", () => {
     const models: string[] = [];
     const { app } = build({
       completer: async (args) => {
+        if (!args.system.startsWith("Task: mindTurn")) return answering({ crisis: false })(args);
         models.push(args.model);
         if (models.length === 1) return { text: "{}", inTokens: 2, outTokens: 1, truncated: false };
         return answering({
@@ -170,7 +171,8 @@ describe("task guards", () => {
       turns: [{ role: "user", text: "I slept badly on Monday." }],
     });
     expect(response.status).toBe(200);
-    expect(models[1]).toBe(DEEPSEEK_MODEL);
+    expect(models[0]).toBe(DEEPSEEK_MODEL);
+    expect(models[1]).toBe(HAIKU_MODEL);
     expect(await response.json()).toEqual({
       safety: { crisis: false },
       outcome: { done: false, question: "What got in the way of sleep?" },
@@ -180,8 +182,8 @@ describe("task guards", () => {
   it("retries truncated output and returns ai_busy if still truncated", async () => {
     let calls = 0;
     const { app } = build({
-      completer: async () => {
-        calls += 1;
+      completer: async (args) => {
+        if (args.system.startsWith("Task: mindTurn")) calls += 1;
         return { text: '{"safety":{"crisis":false}}', inTokens: 2, outTokens: 2, truncated: true };
       },
     });
@@ -216,7 +218,7 @@ describe("task guards", () => {
     let calls = 0;
     const { app } = build({
       completer: async (args) => {
-        calls += 1;
+        if (args.system.startsWith("Task: tellTurn")) calls += 1;
         return answering({ safety: { crisis: false }, outcome: { done: false, question: "And then?" } })(args);
       },
     });
@@ -558,10 +560,12 @@ describe("task guards", () => {
   });
 
   it("uses at most two model calls and stays inside the client timeout", async () => {
-    let calls = 0;
+    let turnCalls = 0;
+    let screenCalls = 0;
     const { app } = build({
-      completer: async () => {
-        calls += 1;
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) screenCalls += 1;
+        else turnCalls += 1;
         throw new Error("down");
       },
     });
@@ -570,7 +574,8 @@ describe("task guards", () => {
       turns: [{ role: "user", text: "I slept badly on Monday." }],
     });
     expect(response.status).toBe(503);
-    expect(calls).toBe(2);
+    expect(turnCalls).toBe(2);
+    expect(screenCalls).toBe(2);
     expect(REQUEST_BUDGET_MS).toBeLessThan(90_000);
     expect(REASON_TIMEOUTS[0] + REASON_TIMEOUTS[1]).toBeLessThanOrEqual(REQUEST_BUDGET_MS);
     expect(FULL_TIMEOUTS[0] + FULL_TIMEOUTS[1]).toBeLessThanOrEqual(REQUEST_BUDGET_MS);
@@ -809,7 +814,7 @@ describe("task guards", () => {
     let calls = 0;
     const { app } = build({
       completer: async (args) => {
-        calls += 1;
+        if (args.system.startsWith("Task: mindTurn")) calls += 1;
         return answering({
           safety: { crisis: false },
           outcome: { done: false, checkIn: { summary: "Thakaan aur neend." } },
@@ -1030,6 +1035,150 @@ describe("task guards", () => {
     const okRes = await post(ordered.app, "/api/research/lookup", { language: "en", claim: "Can turmeric interact with warfarin?" });
     expect(okRes.status).toBe(200);
     expect(passedAbstracts.indexOf("222")).toBeLessThan(passedAbstracts.indexOf("111"));
+  });
+
+  it("runs the safety screen beside a tell turn without waiting for it to finish", async () => {
+    let turnStarted = false;
+    let screenStarted = false;
+    let turnModel = "";
+    let screenModel = "";
+    const { app } = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: tellTurn")) {
+          turnStarted = true;
+          turnModel = args.model;
+          const began = Date.now();
+          while (!screenStarted && Date.now() - began < 1500) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+          return answering({
+            safety: { crisis: false },
+            outcome: { done: false, question: "When did the stomach pain start?" },
+          })(args);
+        }
+        if (args.system.startsWith("Task: safetyScreen")) {
+          screenStarted = true;
+          screenModel = args.model;
+          const began = Date.now();
+          while (!turnStarted && Date.now() - began < 1500) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+          return answering({ crisis: true })(args);
+        }
+        return answering({ crisis: false })(args);
+      },
+    });
+    const began = Date.now();
+    const response = await post(app, "/api/tell/turn", {
+      language: "en",
+      turns: [{ role: "user", text: "Pet mein dard hai subah se." }],
+      knownMedicineNames: [],
+    });
+    expect(response.status).toBe(200);
+    expect((await readJson(response)).safety?.crisis).toBe(true);
+    expect(turnStarted).toBe(true);
+    expect(screenStarted).toBe(true);
+    expect(turnModel).toBe(DEEPSEEK_MODEL);
+    expect(screenModel).toBe(HAIKU_MODEL);
+    expect(Date.now() - began).toBeLessThan(1000);
+  });
+
+  it("keeps a tell turn when the safety screen fails and does not clear crisis", async () => {
+    const kept = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) throw new Error("screen down");
+        return answering({
+          safety: { crisis: true },
+          outcome: { done: false, question: "When did it start?" },
+        })(args);
+      },
+    });
+    const crisis = await post(kept.app, "/api/tell/turn", {
+      language: "en",
+      turns: [{ role: "user", text: "My stomach has hurt since morning." }],
+      knownMedicineNames: [],
+    });
+    expect(crisis.status).toBe(200);
+    expect((await readJson(crisis)).safety?.crisis).toBe(true);
+
+    const ordinary = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) return { text: "not json", inTokens: 1, outTokens: 1, truncated: false };
+        return answering({
+          safety: { crisis: false },
+          outcome: { done: false, question: "When did the stomach pain start?" },
+        })(args);
+      },
+    });
+    const calm = await post(ordinary.app, "/api/tell/turn", {
+      language: "en",
+      turns: [{ role: "user", text: "My stomach has hurt since morning." }],
+      knownMedicineNames: [],
+    });
+    expect(calm.status).toBe(200);
+    expect(await calm.json()).toEqual({
+      safety: { crisis: false },
+      outcome: { done: false, question: "When did the stomach pain start?" },
+    });
+  });
+
+  it("rejects a helpline question and asks the backup model instead", async () => {
+    const models: string[] = [];
+    const leaked = "Agar yeh bahut zyada ho to screen par di gayi emergency 112 ya Tele-MANAS 14416 par turant contact karein.";
+    const { app } = build({
+      completer: async (args) => {
+        if (!args.system.startsWith("Task: tellTurn")) return answering({ crisis: false })(args);
+        models.push(args.model);
+        if (models.length === 1) {
+          return answering({ safety: { crisis: false }, outcome: { done: false, question: leaked } })(args);
+        }
+        return answering({
+          safety: { crisis: false },
+          outcome: { done: false, question: "Kab se pet mein dard hai?" },
+        })(args);
+      },
+    });
+    const response = await post(app, "/api/tell/turn", {
+      language: "hinglish",
+      turns: [{ role: "user", text: "Pet mein dard hai subah se." }],
+      knownMedicineNames: [],
+    });
+    expect(response.status).toBe(200);
+    expect(models[0]).toBe(DEEPSEEK_MODEL);
+    expect(models[1]).toBe(HAIKU_MODEL);
+    expect(await response.json()).toEqual({
+      safety: { crisis: false },
+      outcome: { done: false, question: "Kab se pet mein dard hai?" },
+    });
+  });
+
+  it("counts the safety screen against the budget", async () => {
+    const limits = createMemoryLimits();
+    let reserves = 0;
+    const counting: LimitStore = {
+      ...limits,
+      reserve: (usd, budget, now) => {
+        reserves += 1;
+        return limits.reserve(usd, budget, now);
+      },
+    };
+    const { app } = build({
+      limits: counting,
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) return answering({ crisis: false })(args);
+        return answering({
+          safety: { crisis: false },
+          outcome: { done: false, question: "When did the stomach pain start?" },
+        })(args);
+      },
+    });
+    const response = await post(app, "/api/tell/turn", {
+      language: "en",
+      turns: [{ role: "user", text: "My stomach has hurt since morning." }],
+      knownMedicineNames: [],
+    });
+    expect(response.status).toBe(200);
+    expect(reserves).toBeGreaterThanOrEqual(2);
   });
 });
 

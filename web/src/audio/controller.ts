@@ -13,6 +13,7 @@ import { createApiClient, type ApiClient } from "../api/client";
 import captureWorkletUrl from "./capture-worklet?worker&url";
 import {
   LiveChunker,
+  msToSamples,
   planFullPassSegments,
   type LiveChunkData,
   type LiveChunkerOptions,
@@ -92,6 +93,11 @@ export interface AudioControllerOptions {
   captureDeps?: CaptureDependencies;
 }
 
+export interface RecoverRecordingOptions {
+  /** Send chunks that were still waiting when the screen was left. A chunk that already failed stays failed. */
+  resumePending?: boolean;
+}
+
 export interface AudioController {
   getState(): AudioControllerState;
   subscribe(listener: () => void): () => void;
@@ -110,7 +116,7 @@ export interface AudioController {
     ownerId?: string,
     ownerKind?: AudioRecord["ownerKind"],
   ): Promise<RecoverableRecordingSummary[]>;
-  recoverRecording(recordingId: string): Promise<boolean>;
+  recoverRecording(recordingId: string, options?: RecoverRecordingOptions): Promise<boolean>;
   transcribeUpload(file: Blob & { name?: string }, options?: UploadTranscribeOptions): Promise<FullPassResult | null>;
   dispose(): void;
 }
@@ -1210,7 +1216,65 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
     return listSavedRecordings(store, ownerId, ownerKind);
   };
 
-  const recoverRecording = async (recordingId: string): Promise<boolean> => {
+  const rehydrateFailedChunks = (
+    buffer: RecordingBuffer,
+    chunks: LiveChunkEntry[],
+    resumePending = false,
+  ): LiveChunkEntry[] => {
+    const next = chunks.map((chunk) => {
+      if (
+        !resumePending &&
+        (chunk.status === "queued" || chunk.status === "sending") &&
+        chunk.text.trim() === ""
+      ) {
+        return { ...chunk, status: "failed" as const, error: chunk.error ?? apiError("ai_busy") };
+      }
+      return chunk;
+    });
+    for (const chunk of next) {
+      const waiting = chunk.status === "queued" || chunk.status === "sending";
+      if (chunk.status !== "failed" && !waiting) continue;
+      if (chunk.text.trim() || liveAudioByIndex.has(chunk.index)) continue;
+      let samples: Int16Array;
+      try {
+        samples = buffer.readRangeSync(msToSamples(chunk.startMs), msToSamples(chunk.endMs));
+      } catch {
+        continue;
+      }
+      if (samples.length === 0) continue;
+      const wavBytes = encodeWav16kMono(samples);
+      if (wavBytes.byteLength === 0 || wavBytes.byteLength > LIVE_CHUNK_MAX_BYTES || !wavMagic(wavBytes)) continue;
+      liveAudioByIndex.set(chunk.index, wavBytes);
+    }
+    return next;
+  };
+
+  const transcribePendingChunks = async (epoch: number): Promise<void> => {
+    const pending = state.liveChunks.filter(
+      (chunk) => (chunk.status === "queued" || chunk.status === "sending") && chunk.text.trim() === "",
+    );
+    if (pending.length === 0) return;
+    if (!liveAbortController || liveAbortController.signal.aborted) {
+      liveAbortController = new AbortController();
+    }
+    setState({ status: "processing" });
+    await Promise.all(
+      pending.map(async (chunk) => {
+        const wav = liveAudioByIndex.get(chunk.index);
+        if (!wav) {
+          updateLiveChunk(chunk.index, { status: "failed", error: apiError("ai_busy") });
+          return;
+        }
+        await sendLiveChunkWithAudio(chunk.index, wav, epoch);
+      }),
+    );
+    if (epoch === sessionEpoch) setState({ status: "ready" });
+  };
+
+  const recoverRecording = async (
+    recordingId: string,
+    options?: RecoverRecordingOptions,
+  ): Promise<boolean> => {
     if (!store) return false;
     if (isBusy()) {
       setState({
@@ -1224,10 +1288,13 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
     const loaded = await RecordingBuffer.loadFromStore(store, recordingId);
     if (!loaded) return false;
     sessionEpoch += 1;
+    const epoch = sessionEpoch;
+    const resumePending = options?.resumePending === true;
     recordingBuffer = loaded;
     activeLanguage = loaded.language;
     activeHints = await loadUserMedicineHints(undefined, undefined);
-    const liveChunks = loaded.getLiveChunks();
+    liveAudioByIndex.clear();
+    const liveChunks = rehydrateFailedChunks(loaded, loaded.getLiveChunks(), resumePending);
     const persistedSegs = loaded.getFullPassSegments();
     const assembled =
       persistedSegs.length > 0
@@ -1272,7 +1339,9 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
             durationMs: loaded.getDurationMs(),
           }
         : null,
+      livePendingCount: liveChunks.filter((chunk) => chunk.status === "queued" || chunk.status === "sending").length,
     });
+    if (resumePending) await transcribePendingChunks(epoch);
     return true;
   };
 

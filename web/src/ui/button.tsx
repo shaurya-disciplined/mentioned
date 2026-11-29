@@ -1,8 +1,6 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
-
-export function Button({ className, type = "button", ...props }: ButtonProps) {
+export function Button({ className, type = "button", ...props }: ComponentProps<"button">) {
   const classes = className ? `button ${className}` : "button";
   return <button type={type} className={classes} {...props} />;
 }

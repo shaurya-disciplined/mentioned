@@ -28,16 +28,15 @@ function renderAt(path: string) {
   );
 }
 
-const builtPaths = new Set(["/visit", "/upload"]);
+const built = new Set(["/", "/tell", "/memory", "/medicines", "/settings", "/visit", "/upload"]);
 
 describe("app shell", () => {
   for (const route of routes) {
     it(`renders ${route.title}`, () => {
       renderAt(route.path);
       expect(screen.getByRole("heading", { level: 1, name: route.title })).toBeInTheDocument();
-      if (!builtPaths.has(route.path)) {
-        expect(screen.getByText(NOT_BUILT)).toBeInTheDocument();
-      }
+      if (built.has(route.path)) expect(screen.queryByText(NOT_BUILT)).not.toBeInTheDocument();
+      else expect(screen.getByText(NOT_BUILT)).toBeInTheDocument();
     });
   }
 
@@ -56,9 +55,9 @@ describe("app shell", () => {
     expect(screen.queryByRole("link", { name: "Patterns" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Mind" }));
-    expect(screen.getByRole("link", { name: "Mind check-in" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Patterns" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Therapy session" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Mind check-in" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Patterns" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Therapy session" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Tell" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();

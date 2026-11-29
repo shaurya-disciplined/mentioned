@@ -9,12 +9,15 @@ import type { ScreenRoute, Section } from "../screens/types";
 import { uploadRoutes } from "../screens/upload/routes";
 import { visitRoutes } from "../screens/visit/routes";
 import { Card } from "../ui/card";
+import { CrisisProvider } from "../ui/crisis";
 import { Navigation } from "../ui/navigation";
 import { Notice } from "../ui/notice";
 import { Screen } from "../ui/screen";
 import { SegmentedSwitch } from "../ui/switch";
+import { SectionContext } from "./section";
 import "../ui/tokens.css";
 import "../ui/ui.css";
+import "../ui/screens.css";
 
 const routes: ScreenRoute[] = [
   ...homeRoutes,
@@ -47,7 +50,7 @@ export function AppShell() {
     .map((route) => ({ to: route.path, label: route.label }));
 
   return (
-    <>
+    <SectionContext.Provider value={section}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -71,14 +74,16 @@ export function AppShell() {
         </header>
         <Navigation links={links} />
         <main id="main">
-          <Routes>
-            {routes.map((route) => (
-              <Route key={route.path} path={route.path} element={route.element} />
-            ))}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <CrisisProvider>
+            <Routes>
+              {routes.map((route) => (
+                <Route key={route.path} path={route.path} element={route.element} />
+              ))}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </CrisisProvider>
         </main>
       </div>
-    </>
+    </SectionContext.Provider>
   );
 }

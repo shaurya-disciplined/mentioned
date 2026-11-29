@@ -162,6 +162,13 @@ function full(
   return fit("fullStt", request, { segments });
 }
 
+function namesHelpline(text: string): boolean {
+  if (/tele[-\s]?manas/i.test(text)) return true;
+  if (text.includes("14416")) return true;
+  if (/\b112\b/.test(text)) return true;
+  return /help on the screen|on-screen help|help already shown/i.test(text);
+}
+
 function tell(
   request: TaskRequestOf<"tellTurn">,
   raw: unknown,
@@ -175,7 +182,7 @@ function tell(
   if (outcome.done === false) {
     if (context.mustFinish) return null;
     const question = openQuestion(outcome.question);
-    if (!question) return null;
+    if (!question || (!crisis && namesHelpline(question))) return null;
     return fit("tellTurn", request, { safety: { crisis }, outcome: { done: false, question } });
   }
   if (outcome.done !== true) return null;
@@ -198,6 +205,7 @@ function tell(
   const severityAsSaid = grounded(corpus, entry.severityAsSaid, SHORT_TEXT_MAX_CHARS);
   const betterWorseAsSaid = grounded(corpus, entry.betterWorseAsSaid, TEXT_MAX_CHARS);
   const notes = grounded(corpus, entry.notes, TEXT_MAX_CHARS);
+  if (!crisis && (namesHelpline(titled) || (notes ? namesHelpline(notes) : false))) return null;
   return fit("tellTurn", request, {
     safety: { crisis },
     outcome: {
@@ -493,7 +501,7 @@ function mind(
   if (outcome.done === false) {
     if (context.mustFinish) return null;
     const question = openQuestion(outcome.question);
-    if (!question) return null;
+    if (!question || (!crisis && namesHelpline(question))) return null;
     return fit("mindTurn", request, { safety: { crisis }, outcome: { done: false, question } });
   }
   if (outcome.done !== true) return null;
@@ -512,6 +520,7 @@ function mind(
   const energy = written(checkIn.energy, SHORT_TEXT_MAX_CHARS);
   const stress = written(checkIn.stress, SHORT_TEXT_MAX_CHARS);
   const whatHappened = written(checkIn.whatHappened, TEXT_MAX_CHARS);
+  if (!crisis && (namesHelpline(summary) || (whatHappened ? namesHelpline(whatHappened) : false))) return null;
   return fit("mindTurn", request, {
     safety: { crisis },
     outcome: {

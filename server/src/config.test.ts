@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DAILY_BUDGET_USD, DEFAULT_PROVIDER_BASE, HAIKU_MODEL, readConfig } from "./config";
+import { DEEPSEEK_MODEL, DEFAULT_DAILY_BUDGET_USD, DEFAULT_PROVIDER_BASE, HAIKU_MODEL, modelsForTask, readConfig } from "./config";
 
 describe("configuration", () => {
   it("treats an empty env, empty strings, and placeholders as no provider", () => {
@@ -46,6 +46,20 @@ describe("configuration", () => {
     expect(config.budgetUsd).toBe(0);
     expect(config.primaryModel).toContain("deepseek");
     expect(config.backupModel).toBe(HAIKU_MODEL);
+  });
+
+  it("uses DeepSeek first for tell and mind, and Haiku first otherwise, unless a provider is named", () => {
+    const table = readConfig({}, true);
+    expect(table.reasoning).toBe("table");
+    expect(modelsForTask(table.reasoning, "tellTurn")).toEqual({ primary: DEEPSEEK_MODEL, backup: HAIKU_MODEL });
+    expect(modelsForTask(table.reasoning, "mindTurn").primary).toBe(DEEPSEEK_MODEL);
+    expect(modelsForTask(table.reasoning, "safetyScreen").primary).toBe(HAIKU_MODEL);
+    expect(modelsForTask(table.reasoning, "visitCatch").backup).toBe(DEEPSEEK_MODEL);
+    expect(modelsForTask(table.reasoning, "medicineNormalise").primary).toBe(HAIKU_MODEL);
+    const haiku = readConfig({ AI_REASONING_PROVIDER: "haiku" }, true);
+    expect(modelsForTask(haiku.reasoning, "tellTurn").primary).toBe(HAIKU_MODEL);
+    const deepseek = readConfig({ AI_REASONING_PROVIDER: "deepseek" }, true);
+    expect(modelsForTask(deepseek.reasoning, "visitAfter").primary).toBe(DEEPSEEK_MODEL);
   });
 
   it("relays only when allowed and the hosted URL is a real https origin", () => {

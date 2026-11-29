@@ -358,6 +358,58 @@ describe("model output is not completed in code", () => {
     ).toBeNull();
   });
 
+  it("rejects a normal question that names a helpline and keeps the model's words when crisis is true", () => {
+    const leaked = "Agar yeh bahut zyada ho to screen par di gayi emergency 112 ya Tele-MANAS 14416 par turant contact karein.";
+    const request: TaskRequestOf<"tellTurn"> = {
+      language: "hinglish",
+      turns: [{ role: "user", text: "Pet mein dard hai subah se." }],
+      knownMedicineNames: [],
+    };
+    expect(
+      acceptModel("tellTurn", request, {
+        safety: { crisis: false },
+        outcome: { done: false, question: leaked },
+      }),
+    ).toBeNull();
+    expect(
+      acceptModel("tellTurn", request, {
+        safety: { crisis: false },
+        outcome: { done: false, question: "Kab se pet mein dard hai?" },
+      }),
+    ).toEqual({
+      safety: { crisis: false },
+      outcome: { done: false, question: "Kab se pet mein dard hai?" },
+    });
+    expect(
+      acceptModel("tellTurn", request, {
+        safety: { crisis: true },
+        outcome: { done: false, question: leaked },
+      }),
+    ).toEqual({
+      safety: { crisis: true },
+      outcome: { done: false, question: leaked },
+    });
+    const mind: TaskRequestOf<"mindTurn"> = {
+      language: "en",
+      turns: [{ role: "user", text: "I feel low today." }],
+    };
+    expect(
+      acceptModel("mindTurn", mind, {
+        safety: { crisis: false },
+        outcome: { done: false, question: "Please use the help on the screen." },
+      }),
+    ).toBeNull();
+    expect(
+      acceptModel("mindTurn", mind, {
+        safety: { crisis: true },
+        outcome: { done: false, question: "Please use the help on the screen." },
+      }),
+    ).toEqual({
+      safety: { crisis: true },
+      outcome: { done: false, question: "Please use the help on the screen." },
+    });
+  });
+
   it("does not invent a check-in question or a pasted summary", () => {
     const request: TaskRequestOf<"mindTurn"> = {
       language: "hi",

@@ -945,4 +945,56 @@ describe("createAudioController", () => {
     expect(controller.getState().liveChunks[1]?.status).toBe("done");
     controller.dispose();
   });
+
+  it("finishes queued live chunks when a recording is resumed", async () => {
+    const idbFactory = new IDBFactory();
+    const store = createIndexedDbStore({
+      dbName: "audio-resume-pending",
+      indexedDB: idbFactory,
+      IDBKeyRange,
+    });
+    await store.initialize();
+    const env = makeFakeCaptureEnv({ sampleRate: 16_000 });
+    const gate: { open: ((response: Response) => void) | null } = { open: null };
+    const { api } = createContractCheckingApi({
+      liveStt: async (_req, idx) => {
+        if (idx === 0) {
+          return new Promise((resolve) => {
+            gate.open = resolve;
+          });
+        }
+        return new Response(JSON.stringify({ text: "Finished after return" }), { status: 200 });
+      },
+    });
+    const controller1 = createAudioController({
+      api,
+      store,
+      mode: "tell",
+      liveChunking: { minChunkMs: 500, targetChunkMs: 800, maxChunkMs: 1_000 },
+      retryPolicy: { maxRetries: 0, sleep: async () => undefined },
+      captureDeps: env.captureDeps,
+    });
+    await controller1.start({ mode: "tell", enableFullPass: false, ownerKind: "tell", ownerId: "tell-1" });
+    const recordingId = controller1.getState().recordingId;
+    expect(recordingId).toBeTruthy();
+    env.pushFloat32(makeToneFloat32(16_000, 1.2, 0.35));
+    for (let i = 0; i < 30 && gate.open === null; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(gate.open).not.toBeNull();
+    await controller1.teardown();
+
+    const controller2 = createAudioController({
+      api,
+      store,
+      mode: "tell",
+      retryPolicy: { maxRetries: 0, sleep: async () => undefined },
+    });
+    expect(await controller2.recoverRecording(recordingId ?? "", { resumePending: true })).toBe(true);
+    expect(controller2.getState().liveTranscript).toContain("Finished after return");
+    expect(controller2.getState().liveFailedCount).toBe(0);
+    gate.open?.(new Response(JSON.stringify({ text: "late" }), { status: 200 }));
+    controller1.dispose();
+    controller2.dispose();
+  });
 });

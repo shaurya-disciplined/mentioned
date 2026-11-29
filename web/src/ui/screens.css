@@ -1,0 +1,150 @@
+.screen {
+  overflow-wrap: anywhere;
+}
+
+.screen h2,
+.screen h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: 1.3;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.stack p,
+.card p,
+.facts p {
+  margin: 0;
+}
+
+.card .stack {
+  gap: var(--space-3);
+}
+
+.stack > .button,
+.stack > a.button {
+  align-self: flex-start;
+}
+
+a:not(.button):not(.nav-link):not(.brand-name) {
+  color: var(--color-accent);
+}
+
+.compact {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.disclosure {
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.disclosure summary {
+  min-height: var(--size-target);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  max-width: 40rem;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.checks {
+  margin: 0;
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.checks legend {
+  padding: 0 var(--space-2);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+}
+
+.mic-link {
+  width: 100%;
+  min-height: 5.5rem;
+  font-size: var(--text-lg);
+}
+
+.crisis {
+  border-color: var(--color-accent);
+  margin-bottom: var(--space-5);
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts div {
+  margin-top: var(--space-3);
+}
+
+.facts dt {
+  color: var(--color-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+audio {
+  width: 100%;
+  max-width: 40rem;
+}

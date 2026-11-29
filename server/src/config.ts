@@ -26,10 +26,13 @@ const PLACEHOLDERS = new Set([
 
 export type EnvLike = Record<string, string | undefined>;
 
+export type ReasoningChoice = "table" | "haiku" | "deepseek";
+
 export type AppConfig = {
   mode: "direct" | "relay" | "off";
   apiKey?: string;
   baseUrl: string;
+  reasoning: ReasoningChoice;
   primaryModel: string;
   backupModel: string;
   hosted?: URL;
@@ -90,9 +93,18 @@ function parseRate(raw: string | undefined): number {
   return Math.min(rate, MAX_RATE_LIMIT_PER_MINUTE);
 }
 
-function reasoningModels(raw: string | undefined): { primary: string; backup: string } {
+export function reasoningChoice(raw: string | undefined): ReasoningChoice {
   const value = configuredValue(raw)?.toLowerCase();
-  if (value === "deepseek" || value === DEEPSEEK_MODEL) {
+  if (!value) return "table";
+  if (value === "deepseek" || value === DEEPSEEK_MODEL.toLowerCase()) return "deepseek";
+  if (value === "haiku" || value === HAIKU_MODEL.toLowerCase()) return "haiku";
+  return "haiku";
+}
+
+/** Empty provider uses DeepSeek first for tell and mind, and Haiku first for every other task. */
+export function modelsForTask(choice: ReasoningChoice, task: string): { primary: string; backup: string } {
+  const interview = task === "tellTurn" || task === "mindTurn";
+  if (choice === "deepseek" || (choice === "table" && interview)) {
     return { primary: DEEPSEEK_MODEL, backup: HAIKU_MODEL };
   }
   return { primary: HAIKU_MODEL, backup: DEEPSEEK_MODEL };
@@ -102,7 +114,8 @@ export function readConfig(env: EnvLike, allowRelay: boolean): AppConfig {
   const apiKey = configuredValue(env.RAPIDROUTER_API_KEY);
   const base = parseHttpUrl(env.AI_PROVIDER_BASE_URL, true) ?? new URL(DEFAULT_PROVIDER_BASE);
   const hosted = allowRelay ? parseHttpUrl(env.HOSTED_API_URL, true) : undefined;
-  const models = reasoningModels(env.AI_REASONING_PROVIDER);
+  const reasoning = reasoningChoice(env.AI_REASONING_PROVIDER);
+  const models = modelsForTask(reasoning, "visitCatch");
   const voiceKey = configuredValue(env.SARVAM_API_KEY);
   let mode: AppConfig["mode"] = "off";
   if (apiKey) mode = "direct";
@@ -111,6 +124,7 @@ export function readConfig(env: EnvLike, allowRelay: boolean): AppConfig {
     mode,
     ...(apiKey ? { apiKey } : {}),
     baseUrl: base.toString().replace(/\/$/, ""),
+    reasoning,
     primaryModel: models.primary,
     backupModel: models.backup,
     ...(hosted ? { hosted } : {}),
