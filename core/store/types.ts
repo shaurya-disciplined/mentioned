@@ -25,6 +25,27 @@ export type WireClash = z.infer<typeof clashSchema>;
 export type TranscriptSegment = TaskResponseOf<"fullStt">["segments"][number];
 export type VisitAfterData = TaskResponseOf<"visitAfter">;
 export type VisitCatchData = TaskResponseOf<"visitCatch">;
+export type ResearchLookupData = TaskResponseOf<"researchLookup">;
+
+/** What the person confirmed from a visit. Follow-up stays in their words. */
+export interface ConfirmedAfterVisit {
+  medicines: Array<{
+    name: string;
+    doseAsSaid?: string;
+    timingAsSaid?: string;
+    quote: string;
+    medicineId: string;
+    /** True when this save created the medicine row. An existing list row is left alone. */
+    created: boolean;
+  }>;
+  instructions: Array<{ text: string; quote: string }>;
+  followUp?: { whenAsSaid: string; quote: string };
+}
+
+export interface VisitResearchResult {
+  claim: string;
+  result: ResearchLookupData;
+}
 export type SessionAfterData = TaskResponseOf<"sessionAfter">;
 
 export type StoreLifecycle = "uninitialized" | "seeded" | "cleared";
@@ -131,6 +152,8 @@ export interface VisitRecord {
   crisisDetected?: boolean;
   afterNotes?: string;
   afterExtracted?: VisitAfterData;
+  afterConfirmed?: ConfirmedAfterVisit;
+  researchResults?: VisitResearchResult[];
   audioId?: string;
   createdAt: string;
   updatedAt: string;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TaskRequestOf } from "@mentioned/core/contract";
-import { acceptModel } from "./accept";
+import { acceptModel, quoteIsQuestion } from "./accept";
+import { taskNote, visitPrepareUserInstruction } from "./prompts";
 
 const history = {
   entries: [{ id: "e1", at: "2026-11-20", kind: "symptom" as const, title: "Knee swelling" }],
@@ -52,6 +53,117 @@ describe("model output is not completed in code", () => {
       ],
       heardInstructions: [],
     });
+  });
+
+  it("drops a quote that is itself a question and keeps the instruction in the next sentence", () => {
+    const request: TaskRequestOf<"visitAfter"> = {
+      language: "en",
+      transcript: {
+        segments: [
+          { speaker: "doctor", text: "Are you still taking Cetirizine every morning?" },
+          { speaker: "doctor", text: "Take Cetirizine one tablet at night." },
+        ],
+      },
+    };
+    expect(
+      acceptModel("visitAfter", request, {
+        heardPrescriptions: [
+          {
+            name: "Cetirizine",
+            quote: "Are you still taking Cetirizine every morning?",
+            timingAsSaid: "every morning",
+          },
+          {
+            name: "Cetirizine",
+            quote: "Take Cetirizine one tablet at night.",
+            doseAsSaid: "one tablet",
+            timingAsSaid: "at night",
+          },
+        ],
+        heardInstructions: [{ text: "Was that every morning?", quote: "Are you still taking Cetirizine every morning?" }],
+        followUp: { whenAsSaid: "every morning", quote: "Are you still taking Cetirizine every morning?" },
+      }),
+    ).toEqual({
+      heardPrescriptions: [
+        {
+          name: "Cetirizine",
+          quote: "Take Cetirizine one tablet at night.",
+          doseAsSaid: "one tablet",
+          timingAsSaid: "at night",
+        },
+      ],
+      heardInstructions: [],
+    });
+  });
+
+  it("drops Hindi and Hinglish question quotes, including a full stop, and keeps a later instruction", () => {
+    const hindiQuestion = "क्या आप अभी भी तेलमा हर सुबह ले रहे हैं?";
+    const hindiDanda = "क्या आप अभी भी तेलमा हर सुबह ले रहे हैं।";
+    const hinglishQuestion = "Aap abhi bhi Telma har subah le rahe ho?";
+    const hinglishStop = "Kya aap abhi bhi Telma le rahe ho.";
+    const instruction = "थायरोनॉर्म पचास हर सुबह जारी रखिए।";
+    const request: TaskRequestOf<"visitAfter"> = {
+      language: "hi",
+      transcript: {
+        segments: [
+          { speaker: "doctor", text: hindiQuestion },
+          { speaker: "doctor", text: hindiDanda },
+          { speaker: "doctor", text: hinglishQuestion },
+          { speaker: "doctor", text: hinglishStop },
+          { speaker: "doctor", text: instruction },
+        ],
+      },
+    };
+    expect(quoteIsQuestion(hindiQuestion)).toBe(true);
+    expect(quoteIsQuestion(hindiDanda)).toBe(true);
+    expect(quoteIsQuestion(hinglishQuestion)).toBe(true);
+    expect(quoteIsQuestion(hinglishStop)).toBe(true);
+    expect(quoteIsQuestion(instruction)).toBe(false);
+    expect(quoteIsQuestion(`${hindiQuestion} ${instruction}`)).toBe(false);
+    expect(
+      acceptModel("visitAfter", request, {
+        heardPrescriptions: [
+          { name: "तेलमा", quote: hindiQuestion },
+          { name: "तेलमा", quote: hindiDanda },
+          { name: "Telma", quote: hinglishQuestion },
+          { name: "Telma", quote: hinglishStop },
+          { name: "थायरोनॉर्म", quote: instruction },
+        ],
+        heardInstructions: [],
+      }),
+    ).toEqual({
+      heardPrescriptions: [{ name: "थायरोनॉर्म", quote: instruction }],
+      heardInstructions: [],
+    });
+  });
+
+  it("tells visit-after to ignore questions, recap, and history without naming one visit", () => {
+    const note = taskNote("visitAfter");
+    expect(note).toContain("Leave out a question");
+    expect(note).toContain("recap");
+    expect(note).toContain("history");
+    expect(note.toLowerCase()).not.toContain("thyronorm");
+    expect(note.toLowerCase()).not.toContain("telma");
+    expect(note).not.toContain("Are you still taking");
+  });
+
+  it("tells visit-prepare to card every recent symptom, report, and current medicine, then a question if an id is free", () => {
+    const note = taskNote("visitPrepare");
+    expect(note).toContain("one card for every symptom logged since the last visit");
+    expect(note).toContain("one card for every report logged since the last visit");
+    expect(note).toContain("kind is report");
+    expect(note).toContain("one card for every current medicine");
+    expect(note).toContain("Each card states one fact");
+    expect(note).toContain("at least one question if an id is still free");
+    expect(note.toLowerCase()).not.toContain("tsh");
+    const user = visitPrepareUserInstruction(["i1", "i2"]);
+    expect(user).toContain("one card for every symptom logged since the last visit");
+    expect(user).toContain("one card for every report logged since the last visit");
+    expect(user).toContain("one card for every current medicine");
+    expect(user).toContain("one fact on each card");
+    expect(user).toContain("at least one question if an id is still free");
+    expect(user).toContain("i1, i2");
+    expect(user).toContain("Do not invent a card");
   });
 
   it("does not paste check-ins into therapy cards", () => {

@@ -1,7 +1,8 @@
 import type { ApiError } from "@mentioned/core/contract";
-import type { MedicineRecord, VisitAfterData } from "@mentioned/core/store";
-import type { CompleteVisitOutcome } from "../logic";
+import type { MedicineRecord, VisitResearchResult } from "@mentioned/core/store";
+import type { AfterVisitSelection, CompleteVisitOutcome } from "../logic";
 import { CatchReportView } from "./CatchReportView";
+import { ResearchModeSwitch } from "./ResearchNote";
 import { TranscriptView } from "./TranscriptView";
 
 export interface VisitOutcomeSectionProps {
@@ -11,8 +12,14 @@ export interface VisitOutcomeSectionProps {
   onRetryMissingParts?: () => void;
   onRetryReport?: () => void;
   retryingReport?: boolean;
-  onSaveHeardPrescriptions?: (items: VisitAfterData["heardPrescriptions"]) => Promise<void>;
+  onConfirmAfter?: (selection: AfterVisitSelection) => Promise<void>;
   activeMedicines?: readonly MedicineRecord[];
+  researchMode?: boolean;
+  onResearchMode?: (enabled: boolean) => void;
+  researchResults?: readonly VisitResearchResult[];
+  pendingClaim?: string | null;
+  researchError?: { claim: string; error: ApiError } | null;
+  onResearch?: (claim: string) => Promise<void>;
 }
 
 export function VisitOutcomeSection({
@@ -22,19 +29,32 @@ export function VisitOutcomeSection({
   onRetryMissingParts,
   onRetryReport,
   retryingReport = false,
-  onSaveHeardPrescriptions,
+  onConfirmAfter,
   activeMedicines,
+  researchMode = false,
+  onResearchMode,
+  researchResults,
+  pendingClaim = null,
+  researchError = null,
+  onResearch,
 }: VisitOutcomeSectionProps) {
   return (
     <div className="visit-stack">
+      {onResearchMode ? <ResearchModeSwitch enabled={researchMode} onChange={onResearchMode} /> : null}
       <CatchReportView
         reconciled={outcome.reconciled}
         afterData={outcome.afterData}
         afterError={outcome.afterError ?? null}
         onRetryReport={onRetryReport}
         retryingReport={retryingReport}
-        onSaveHeardPrescriptions={onSaveHeardPrescriptions}
+        confirmed={outcome.visit.afterConfirmed}
+        onConfirmAfter={onConfirmAfter}
         activeMedicines={activeMedicines ?? outcome.activeMedicines}
+        researchMode={researchMode}
+        researchResults={researchResults ?? outcome.visit.researchResults ?? []}
+        pendingClaim={pendingClaim}
+        researchError={researchError}
+        onResearch={onResearch}
       />
       <TranscriptView
         segments={outcome.mergedTranscript.segments}

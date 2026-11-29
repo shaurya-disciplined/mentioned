@@ -21,7 +21,7 @@ import { askModels, type AskFail, type Runtime } from "../runtime";
 import { speak } from "../voice/sarvam";
 import { acceptModel, type AcceptContext } from "./accept";
 import { echoedInstruction, INTERVIEW_MAX_USER_TURNS, thinSpeech } from "./ground";
-import { dataMessage, systemPrompt, taskNote } from "./prompts";
+import { dataMessage, systemPrompt, taskNote, visitPrepareUserInstruction } from "./prompts";
 
 export type HandlerResult =
   | { ok: true; data: unknown; inTokens: number; outTokens: number }
@@ -358,8 +358,7 @@ function reasonInstruction(name: TaskName, request: Exclude<TaskRequestOf<TaskNa
     return `Reply from the data only. Every card id must be one of these item ids: ${ids}. Do not use a check-in id.`;
   }
   if (name === "visitPrepare") {
-    const ids = (request as TaskRequestOf<"visitPrepare">).itemIds.join(", ");
-    return `Reply from the data only. Every card id must be one of: ${ids}. When the history has a complaint, a change, a medicine, and something to ask, use say_first, since_last_visit, current_medicine, and question.`;
+    return visitPrepareUserInstruction((request as TaskRequestOf<"visitPrepare">).itemIds);
   }
   if (name === "visitCatch" || name === "sessionAfter") {
     return 'Reply from the data only. Each id list uses ids from the data, as strings or as {"id":"..."} objects.';

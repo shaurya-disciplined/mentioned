@@ -46,12 +46,28 @@ function said(haystack: string, needle: string): boolean {
 function stubBody(system: string, user: string): unknown {
   if (user.startsWith("Are any words spoken")) return { speech: true, sample: "Headache since Monday." };
   if (user.startsWith("Derive search terms")) return { terms: ["headache", "example"] };
-  if (user.startsWith("Say whether")) return { relevant: false };
+  if (user.startsWith("Say whether")) {
+    return {
+      relevant: true,
+      summary: "One example abstract mentions this claim.",
+      pmids: ["12345678"],
+    };
+  }
   const task = taskOf(system);
   const data = readData(user);
   const line = phrase(data.language);
   if (task === "liveStt") return { text: line };
-  if (task === "fullStt") return { segments: [{ speaker: "patient", text: line }] };
+  if (task === "fullStt") {
+    return {
+      segments: [
+        { speaker: "patient", text: line },
+        {
+          speaker: "doctor",
+          text: "Take Glycomet 500 with breakfast. Walk ten minutes after lunch. Come back after two weeks.",
+        },
+      ],
+    };
+  }
   if (task === "tellTurn" || task === "mindTurn") {
     const turns = Array.isArray(data.turns) ? data.turns : [];
     const last = [...turns].reverse().find((turn) => row(turn)?.role === "user");
@@ -127,7 +143,22 @@ function stubBody(system: string, user: string): unknown {
       betterAnswers: [],
     };
   }
-  if (task === "visitAfter") return { heardPrescriptions: [], heardInstructions: [] };
+  if (task === "visitAfter") {
+    return {
+      heardPrescriptions: [
+        {
+          name: "Glycomet",
+          doseAsSaid: "500",
+          timingAsSaid: "with breakfast",
+          quote: "Take Glycomet 500 with breakfast.",
+        },
+      ],
+      heardInstructions: [
+        { text: "Walk ten minutes after lunch.", quote: "Walk ten minutes after lunch." },
+      ],
+      followUp: { whenAsSaid: "after two weeks", quote: "Come back after two weeks." },
+    };
+  }
   if (task === "mindPatterns") {
     const checkIns = Array.isArray(data.checkIns) ? data.checkIns : [];
     const first = row(checkIns[0]);

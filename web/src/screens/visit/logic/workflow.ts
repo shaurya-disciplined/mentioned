@@ -1,8 +1,4 @@
-import {
-  TEXT_MAX_CHARS,
-  TRANSCRIPT_MAX_CHARS,
-  type ApiError,
-} from "@mentioned/core/contract";
+import { TRANSCRIPT_MAX_CHARS, type ApiError } from "@mentioned/core/contract";
 import { crisisKeywords } from "@mentioned/core/safety";
 import {
   createMedicineRecord,
@@ -233,21 +229,9 @@ export async function completeVisitAndGenerateCatch(input: {
 
     if (afterRes.ok) {
       afterData = afterRes.data;
-      const summaryLines: string[] = [];
-      for (const inst of afterData.heardInstructions) {
-        summaryLines.push(inst.text);
-      }
-      if (afterData.followUp) {
-        summaryLines.push(`Follow-up: ${afterData.followUp.whenAsSaid}`);
-      }
-      const nextAfterNotes =
-        summaryLines.length > 0
-          ? truncateSafe(summaryLines.join(" | "), TEXT_MAX_CHARS)
-          : savedVisit.afterNotes;
       savedVisit = {
         ...savedVisit,
         afterExtracted: afterData,
-        ...(nextAfterNotes ? { afterNotes: nextAfterNotes } : {}),
         updatedAt: new Date().toISOString(),
       };
       await input.store.putVisit(savedVisit);

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { createMemoryStore, type AudioRecord } from "@mentioned/core/store";
+import { createMedicineRecord, createMemoryStore, type AudioRecord } from "@mentioned/core/store";
 import { createApiClient, type FetchLike } from "../../../api/client";
 import {
   encodePcmToMp3,
@@ -12,8 +12,9 @@ import {
 } from "../../../audio";
 import { UploadScreen } from "../../upload/UploadScreen";
 import { VisitScreen } from "../VisitScreen";
+import { AfterVisitSection } from "../components/AfterVisitSection";
 import { CatchReportView } from "../components/CatchReportView";
-import { reconcileCatchReport, runVisitClashCheck } from "../logic";
+import { RESEARCH_INTRO, reconcileCatchReport, runVisitClashCheck } from "../logic";
 
 const NOW = "2026-11-29T12:00:00.000Z";
 
@@ -652,7 +653,7 @@ describe("VisitScreen & UploadScreen", () => {
           heardInstructions: [],
         }}
         activeMedicines={activeMedicines}
-        onSaveHeardPrescriptions={async () => undefined}
+        onConfirmAfter={async () => undefined}
       />,
     );
 
@@ -667,6 +668,149 @@ describe("VisitScreen & UploadScreen", () => {
 
     const rxList = screen.getByTestId("heard-prescriptions-list");
     expect(rxList).toHaveTextContent(/Already in your list/i);
-    expect(screen.getByRole("button", { name: /Save 1 new medicine\(s\) to my list/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save to memory" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Look this up" })).not.toBeInTheDocument();
+  });
+
+  it("shows a medicine this visit just saved as saved, and leaves an older row already in the list", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const active = await store.listMedicines({ activeOnly: true });
+    const glycomet = createMedicineRecord({
+      id: "med-glycomet",
+      phraseAsSaid: "Glycomet 500",
+      doseAsSaid: "500",
+      timingAsSaid: "with breakfast",
+      now: NOW,
+    });
+    const thyroQuote = "continue Thyronorm";
+    const glycoQuote = "Take Glycomet 500 with breakfast.";
+    render(
+      <AfterVisitSection
+        afterData={{
+          heardPrescriptions: [
+            { name: "Thyronorm", quote: thyroQuote },
+            { name: "Glycomet", doseAsSaid: "500", timingAsSaid: "with breakfast", quote: glycoQuote },
+          ],
+          heardInstructions: [],
+        }}
+        confirmed={{
+          medicines: [
+            { name: "Thyronorm", quote: thyroQuote, medicineId: "sample-med-thyro", created: false },
+            {
+              name: "Glycomet",
+              doseAsSaid: "500",
+              timingAsSaid: "with breakfast",
+              quote: glycoQuote,
+              medicineId: glycomet.id,
+              created: true,
+            },
+          ],
+          instructions: [],
+        }}
+        activeMedicines={[...active, glycomet]}
+        researchMode={false}
+        researchResults={[]}
+      />,
+    );
+    const rows = screen.getAllByRole("listitem");
+    const thyro = rows.find((row) => row.textContent?.includes("Thyronorm"));
+    const glyco = rows.find((row) => row.textContent?.includes("Glycomet"));
+    expect(thyro).toHaveTextContent("Already in your list");
+    expect(thyro).not.toHaveTextContent("Saved from this visit");
+    expect(glyco).toHaveTextContent("Saved from this visit");
+    expect(glyco).not.toHaveTextContent("Already in your list");
+  });
+
+  it("shows the typed AI is busy state and a retry, with nothing invented", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <AfterVisitSection
+        afterData={null}
+        afterError={{ code: "ai_busy", message: "AI is busy. Try again in a moment." }}
+        activeMedicines={[]}
+        researchMode={false}
+        researchResults={[]}
+        onRetry={onRetry}
+      />,
+    );
+    expect(screen.getByTestId("after-visit")).toHaveTextContent("AI is busy. Try again in a moment.");
+    expect(screen.queryByText(/Glycomet/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("hides research until the switch is on, then shows a saved result without a new ask", () => {
+    const afterData = {
+      heardPrescriptions: [],
+      heardInstructions: [{ text: "Walk ten minutes after lunch.", quote: "Walk ten minutes after lunch." }],
+    };
+    const { rerender } = render(
+      <AfterVisitSection
+        afterData={afterData}
+        activeMedicines={[]}
+        researchMode={false}
+        researchResults={[]}
+        onResearch={async () => undefined}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Look this up" })).not.toBeInTheDocument();
+    rerender(
+      <AfterVisitSection
+        afterData={afterData}
+        activeMedicines={[]}
+        researchMode
+        researchResults={[]}
+        onResearch={async () => undefined}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Look this up" })).toBeInTheDocument();
+    rerender(
+      <AfterVisitSection
+        afterData={afterData}
+        activeMedicines={[]}
+        researchMode
+        researchResults={[
+          {
+            claim: "Walk ten minutes after lunch.",
+            result: { found: false },
+          },
+        ]}
+        onResearch={async () => undefined}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Look this up" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("research-nothing")).toHaveTextContent("Nothing found");
+    rerender(
+      <AfterVisitSection
+        afterData={afterData}
+        activeMedicines={[]}
+        researchMode
+        researchResults={[
+          {
+            claim: "Walk ten minutes after lunch.",
+            result: {
+              found: true,
+              summary: "One example abstract mentions this claim.",
+              sources: [
+                {
+                  pmid: "12345678",
+                  title: "Example title",
+                  year: 2020,
+                  link: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText(RESEARCH_INTRO)).toBeInTheDocument();
+    expect(screen.getByText("Discuss this with your doctor. This is not a diagnosis.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "PMID 12345678" })).toHaveAttribute(
+      "href",
+      "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+    );
   });
 });

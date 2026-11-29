@@ -1,3 +1,5 @@
 .cache/
 *.raw.csv
 *.tmp
+eval/audio/
+*.wav

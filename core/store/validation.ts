@@ -13,6 +13,7 @@ import type {
   AudioRecord,
   BodyEntry,
   CatchReportRecord,
+  ConfirmedAfterVisit,
   MedicineRecord,
   MindCheckInRecord,
   MindThemeRecord,
@@ -192,9 +193,55 @@ export function validateVisitRecord(visit: VisitRecord): void {
     throw storeError("validation_failed", "Invalid visit.crisisDetected.");
   }
   assertOptionalString(visit.afterNotes, "visit.afterNotes");
+  assertConfirmedAfter(visit.afterConfirmed);
+  assertResearchResults(visit.researchResults);
   if (visit.audioId !== undefined) assertId(visit.audioId, "visit.audioId");
   assertIso(visit.createdAt, "visit.createdAt");
   assertIso(visit.updatedAt, "visit.updatedAt");
+}
+
+function assertQuoted(text: unknown, quote: unknown, field: string): void {
+  assertNonEmptyString(text, `${field}.text`);
+  assertNonEmptyString(quote, `${field}.quote`);
+}
+
+function assertConfirmedAfter(value: ConfirmedAfterVisit | undefined): void {
+  if (value === undefined) return;
+  if (!value || typeof value !== "object" || !Array.isArray(value.medicines) || !Array.isArray(value.instructions)) {
+    throw storeError("validation_failed", "Invalid visit.afterConfirmed.");
+  }
+  value.medicines.forEach((item, index) => {
+    const field = `visit.afterConfirmed.medicines[${index}]`;
+    assertNonEmptyString(item?.name, `${field}.name`);
+    assertNonEmptyString(item?.quote, `${field}.quote`);
+    assertId(item?.medicineId, `${field}.medicineId`);
+    assertOptionalString(item?.doseAsSaid, `${field}.doseAsSaid`);
+    assertOptionalString(item?.timingAsSaid, `${field}.timingAsSaid`);
+    if (typeof item?.created !== "boolean") {
+      throw storeError("validation_failed", `Invalid ${field}.created.`);
+    }
+  });
+  value.instructions.forEach((item, index) => {
+    assertQuoted(item?.text, item?.quote, `visit.afterConfirmed.instructions[${index}]`);
+  });
+  if (value.followUp !== undefined) {
+    assertNonEmptyString(value.followUp.whenAsSaid, "visit.afterConfirmed.followUp.whenAsSaid");
+    assertNonEmptyString(value.followUp.quote, "visit.afterConfirmed.followUp.quote");
+  }
+}
+
+function assertResearchResults(value: VisitRecord["researchResults"]): void {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) {
+    throw storeError("validation_failed", "Invalid visit.researchResults.");
+  }
+  value.forEach((item, index) => {
+    const field = `visit.researchResults[${index}]`;
+    assertNonEmptyString(item?.claim, `${field}.claim`);
+    if (!item?.result || (item.result.found !== true && item.result.found !== false)) {
+      throw storeError("validation_failed", `Invalid ${field}.result.`);
+    }
+  });
 }
 
 export function validateVisitBriefRecord(brief: VisitBriefRecord): void {

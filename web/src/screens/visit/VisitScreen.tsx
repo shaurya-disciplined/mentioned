@@ -11,7 +11,6 @@ import {
   type Language,
   type MedicineRecord,
   type UserSettings,
-  type VisitAfterData,
   type VisitBriefRecord,
   type VisitQuestionRecord,
   type VisitRecord,
@@ -25,9 +24,11 @@ import { Notice } from "../../ui/notice";
 import { Screen } from "../../ui/screen";
 import { LiveVisitPanel } from "./components/LiveVisitPanel";
 import { PreparePanel } from "./components/PreparePanel";
+import { ResearchModeSwitch, useResearchMode } from "./components/ResearchNote";
 import { VisitOutcomeSection } from "./components/VisitOutcomeSection";
 import {
   appendBriefItem,
+  confirmAfterVisit,
   buildChecklistTranscript,
   ChecklistScheduler,
   completeVisitAndGenerateCatch,
@@ -42,8 +43,9 @@ import {
   mergeMentionedItems,
   remapMentionedAfterEdit,
   removeBriefItem,
-  saveHeardPrescriptionsToStore,
+  saveResearchResult,
   SingleFlightLock,
+  type AfterVisitSelection,
   type CompleteVisitOutcome,
   type VisitClashSummary,
   type VisitProcessingStep,
@@ -98,6 +100,8 @@ export function VisitScreen({
   const [earlyClashes, setEarlyClashes] = useState<VisitClashSummary | null>(null);
   const [retryingMissingParts, setRetryingMissingParts] = useState(false);
   const [retryingReport, setRetryingReport] = useState(false);
+  const [pendingClaim, setPendingClaim] = useState<string | null>(null);
+  const [researchError, setResearchError] = useState<{ claim: string; error: ApiError } | null>(null);
   const [liveOutcome, setLiveOutcome] = useState<CompleteVisitOutcome | null>(null);
 
   const requestGuardRef = useRef(new LatestRequestGuard());
@@ -723,20 +727,43 @@ export function VisitScreen({
     }
   };
 
-  const handleSaveHeardPrescriptions = async (
-    items: VisitAfterData["heardPrescriptions"],
-  ) => {
+  const research = useResearchMode(data?.settings.researchModeEnabled ?? false, (enabled) =>
+    store.updateSettings({ researchModeEnabled: enabled }).then(() => undefined),
+  );
+
+  const handleConfirmAfter = async (selection: AfterVisitSelection) => {
     if (!selectedVisit) return;
     await saveMedsLockRef.current.run(async () => {
-      await saveHeardPrescriptionsToStore(store, items, selectedVisit.id);
-      const refreshedMeds = await store.listMedicines({ activeOnly: true });
+      const saved = await confirmAfterVisit(store, selectedVisit.id, selection);
       setLiveOutcome((prev) =>
         prev && prev.visit.id === selectedVisit.id
-          ? { ...prev, activeMedicines: refreshedMeds }
+          ? { ...prev, visit: saved.visit, activeMedicines: saved.activeMedicines }
           : prev,
       );
       reload();
     });
+  };
+
+  const handleResearch = async (claim: string) => {
+    if (!selectedVisit || !research.enabled) return;
+    const current = await store.getVisit(selectedVisit.id);
+    if (current?.researchResults?.some((item) => item.claim === claim)) return;
+    setPendingClaim(claim);
+    try {
+      const result = await api.researchLookup({ language, claim });
+      if (!result.ok) {
+        setResearchError({ claim, error: result.error });
+        return;
+      }
+      setResearchError(null);
+      const next = await saveResearchResult(store, selectedVisit.id, claim, result.data);
+      setLiveOutcome((prev) =>
+        prev && prev.visit.id === selectedVisit.id ? { ...prev, visit: next } : prev,
+      );
+      reload();
+    } finally {
+      setPendingClaim(null);
+    }
   };
 
   const displayedOutcome =
@@ -789,6 +816,9 @@ export function VisitScreen({
         </Card>
       ) : (
         <div className="visit-stack">
+          {data && stage !== "catch" ? (
+            <ResearchModeSwitch enabled={research.enabled} onChange={(enabled) => void research.change(enabled)} />
+          ) : null}
           {selectedVisit ? (
             <div className="visit-tabs" role="tablist" aria-label="Visit steps">
               <button
@@ -901,8 +931,13 @@ export function VisitScreen({
               onRetryMissingParts={() => void handleRetryMissingParts()}
               onRetryReport={() => void handleRetryReport()}
               retryingReport={retryingReport}
-              onSaveHeardPrescriptions={handleSaveHeardPrescriptions}
+              onConfirmAfter={handleConfirmAfter}
               activeMedicines={data?.activeMedicines ?? displayedOutcome.activeMedicines}
+              researchMode={research.enabled}
+              onResearchMode={(enabled) => void research.change(enabled)}
+              pendingClaim={pendingClaim}
+              researchError={researchError}
+              onResearch={handleResearch}
             />
           ) : null}
         </div>

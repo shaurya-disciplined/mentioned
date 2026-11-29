@@ -27,6 +27,18 @@ const app = createApp({
     completer: stubComplete,
     fetchImpl: async (input) => {
       const url = String(input);
+      if (url.includes("esearch.fcgi")) {
+        return new Response(JSON.stringify({ esearchresult: { idlist: ["12345678"] } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (url.includes("efetch.fcgi")) {
+        return new Response(
+          "<PubmedArticle><PMID>12345678</PMID><ArticleTitle>Example title</ArticleTitle><AbstractText>Example abstract about a short walk.</AbstractText><PubDate><Year>2020</Year></PubDate></PubmedArticle>",
+          { status: 200, headers: { "content-type": "application/xml" } },
+        );
+      }
       if (url.includes("eutils.ncbi.nlm.nih.gov")) {
         return new Response(JSON.stringify({ esearchresult: { idlist: [] } }), {
           status: 200,

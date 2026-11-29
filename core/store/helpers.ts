@@ -225,6 +225,24 @@ export interface DigestSourceData {
 }
 
 /**
+ * Words the person confirmed after a visit. A vague "after two weeks" stays as words.
+ * Unconfirmed extraction is not memory, so it does not enter the next brief.
+ */
+export function confirmedVisitNotes(visit: VisitRecord): string | undefined {
+  const confirmed = visit.afterConfirmed;
+  if (!confirmed) return visit.afterNotes;
+  const lines: string[] = [];
+  for (const item of confirmed.instructions) {
+    const text = item.text.trim();
+    if (text) lines.push(text);
+  }
+  const when = confirmed.followUp?.whenAsSaid.trim() ?? "";
+  if (when) lines.push(`Follow-up: ${when}`);
+  if (lines.length === 0) return undefined;
+  return lines.join(" | ");
+}
+
+/**
  * Builds an API-contract-valid `HistoryDigest` from stored health records for an explicit scope:
  * - `"body"`: body entries, reports, current medicines, allergies, completed visits (NO Mind check-ins)
  * - `"mind"`: Mind check-ins and current medicines (NO body entries, reports, allergies, or doctor visits)
@@ -337,7 +355,7 @@ export function buildHistoryDigest(
         .sort((a, b) => compareNewestFirst(a.at, b.at, a.id, b.id))
         .slice(0, HISTORY_VISIT_MAX)
         .map((v) => {
-          const notes = optionalBounded(v.afterNotes, TEXT_MAX_CHARS);
+          const notes = optionalBounded(confirmedVisitNotes(v), TEXT_MAX_CHARS);
           return {
             id: sanitizeId(v.id, "vis", usedIds),
             at: safeIso(v.at, fallbackIso),

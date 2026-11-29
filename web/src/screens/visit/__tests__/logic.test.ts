@@ -28,6 +28,9 @@ import {
   classifyHeardPrescriptions,
   classifyMedicineMention,
   completeVisitAndGenerateCatch,
+  confirmAfterVisit,
+  confirmedMedicineByHeardRow,
+  researchClaim,
   createUserBriefItem,
   describeUncheckedPair,
   groupReconciledClashes,
@@ -1465,5 +1468,116 @@ describe("X3 round 3 regressions", () => {
     const secondSave = await saveHeardPrescriptionsToStore(store, heard, "sample-vis-upcoming", NOW);
     expect(secondSave).toHaveLength(0);
     expect((await store.listMedicines({ activeOnly: true })).length).toBe(initialCount + 1);
+  });
+
+  it("keeps a confirmed follow-up in the person's words and does not duplicate a second save", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const visit = (await store.listVisits({ status: "planned" }))[0]!;
+    const before = (await store.listMedicines({ activeOnly: true })).length;
+    const selection = {
+      medicines: [
+        {
+          included: true,
+          name: "Glycomet",
+          doseAsSaid: "500",
+          timingAsSaid: "with breakfast",
+          quote: "Take Glycomet 500 with breakfast.",
+        },
+      ],
+      instructions: [{ included: true, text: "Walk ten minutes after lunch.", quote: "Walk ten minutes after lunch." }],
+      followUp: { included: true, whenAsSaid: "after two weeks", quote: "Come back after two weeks." },
+    };
+    await confirmAfterVisit(store, visit.id, selection, NOW);
+    await confirmAfterVisit(store, visit.id, selection, NOW);
+    const meds = await store.listMedicines({ activeOnly: true });
+    expect(meds.filter((med) => /glycomet/i.test(`${med.name} ${med.phraseAsSaid}`))).toHaveLength(1);
+    expect(meds).toHaveLength(before + 1);
+    const saved = await store.getVisit(visit.id);
+    expect(saved?.afterConfirmed?.followUp?.whenAsSaid).toBe("after two weeks");
+    expect(saved?.afterNotes).toBe("Walk ten minutes after lunch. | Follow-up: after two weeks");
+    await store.putVisit({ ...saved!, status: "completed" });
+    const digest = await store.getHistoryDigest("body");
+    const notes = digest.pastVisits.map((item) => item.notes ?? "").join("\n");
+    expect(notes).toContain("Follow-up: after two weeks");
+    expect(notes).not.toMatch(/Follow-up: \d{4}-\d{2}-\d{2}/);
+
+    await confirmAfterVisit(store, visit.id, { ...selection, medicines: [{ ...selection.medicines[0]!, included: false }] }, NOW);
+    const glycomet = (await store.listMedicines()).filter((med) => /glycomet/i.test(`${med.name} ${med.phraseAsSaid}`));
+    expect(glycomet).toHaveLength(0);
+  });
+
+  it("keeps two medicines that share one quote, and leaves an older row alone when unticked", async () => {
+    const store = createMemoryStore();
+    await store.initialize({ now: NOW });
+    const visit = (await store.listVisits({ status: "planned" }))[0]!;
+    const telma = (await store.listMedicines()).find((med) => /telma/i.test(med.phraseAsSaid));
+    expect(telma).toBeDefined();
+    const quote = "Take Glycomet 500 with breakfast and Montair LC at night.";
+    const selection = {
+      medicines: [
+        { included: true, name: "Glycomet", doseAsSaid: "500", timingAsSaid: "with breakfast", quote },
+        { included: true, name: "Montair LC", timingAsSaid: "at night", doseAsSaid: "", quote },
+        { included: true, name: "Telma 40", doseAsSaid: "", timingAsSaid: "", quote: "Continue Telma 40." },
+      ],
+      instructions: [],
+      followUp: null,
+    };
+    await confirmAfterVisit(store, visit.id, selection, NOW);
+    const created = (await store.getVisit(visit.id))?.afterConfirmed?.medicines ?? [];
+    const glycometRow = created.find((item) => item.name === "Glycomet");
+    const montairRow = created.find((item) => item.name === "Montair LC");
+    const telmaRow = created.find((item) => item.name === "Telma 40");
+    expect(glycometRow?.created).toBe(true);
+    expect(montairRow?.created).toBe(true);
+    expect(telmaRow?.created).toBe(false);
+    expect(glycometRow?.medicineId).not.toBe(montairRow?.medicineId);
+    expect((await store.listMedicines()).filter((med) => /glycomet|montair/i.test(`${med.name} ${med.phraseAsSaid}`))).toHaveLength(2);
+    const heardRows = [
+      { name: "Glycomet", quote },
+      { name: "Montair LC", quote },
+    ];
+    const restored = confirmedMedicineByHeardRow(heardRows, created);
+    expect(restored[0]?.name).toBe("Glycomet");
+    expect(restored[1]?.name).toBe("Montair LC");
+    const renamed = confirmedMedicineByHeardRow(heardRows, [
+      { ...glycometRow!, name: "Glycomet 500" },
+      montairRow!,
+    ]);
+    expect(renamed[0]?.name).toBe("Glycomet 500");
+    expect(renamed[1]?.name).toBe("Montair LC");
+
+    await confirmAfterVisit(
+      store,
+      visit.id,
+      {
+        ...selection,
+        medicines: selection.medicines.map((item) => ({ ...item, included: item.name === "Telma 40" ? false : item.included })),
+      },
+      NOW,
+    );
+    const telmaAfter = await store.getMedicine(telma!.id);
+    expect(telmaAfter?.stoppedAt).toBeUndefined();
+    expect(telmaAfter?.phraseAsSaid).toBe(telma?.phraseAsSaid);
+
+    await confirmAfterVisit(
+      store,
+      visit.id,
+      { ...selection, medicines: selection.medicines.map((item) => ({ ...item, included: false })) },
+      NOW,
+    );
+    const heard = (await store.listMedicines()).filter((med) => /glycomet|montair/i.test(`${med.name} ${med.phraseAsSaid}`));
+    expect(heard).toHaveLength(0);
+    const telmaStill = await store.getMedicine(telma!.id);
+    expect(telmaStill?.id).toBe(telma!.id);
+    expect(telmaStill?.stoppedAt).toBeUndefined();
+    expect(telmaStill?.phraseAsSaid).toBe(telma?.phraseAsSaid);
+  });
+
+  it("builds a research claim from the item alone", () => {
+    const transcript = "The whole visit transcript mentions Arjun and every other sentence.";
+    expect(researchClaim(["Walk ten minutes after lunch."])).toBe("Walk ten minutes after lunch.");
+    expect(researchClaim(["Walk ten minutes after lunch."])).not.toContain(transcript);
+    expect(researchClaim(["Glycomet", "500", "with breakfast"])).toBe("Glycomet 500 with breakfast");
   });
 });

@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "coverage/**",
       "e2e/screenshots/**",
+      "data/eval/.cache/**",
       "playwright-report/**",
       "test-results/**",
       "blob-report/**",
@@ -22,7 +23,7 @@ export default tseslint.config(
     ...reactHooks.configs.flat.recommended,
   },
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "data/eval/**/*.mjs"],
     languageOptions: {
       globals: {
         Buffer: "readonly",

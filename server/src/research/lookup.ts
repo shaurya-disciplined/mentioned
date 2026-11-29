@@ -14,6 +14,17 @@ import { askModels, type AskFail, type Runtime } from "../runtime";
 import { claimsSafe, echoedInstruction, foldText } from "../tasks/ground";
 import { dataMessage, systemPrompt, taskNote } from "../tasks/prompts";
 
+/** Tells the summary model when an abstract matches the claim. It does not name one claim. */
+export const RESEARCH_RELEVANCE_INSTRUCTION = [
+  "Summarise only these abstracts for the claim in the data.",
+  "An abstract counts only when it addresses the same condition, drug, or test the claim names.",
+  "Prefer human studies and reviews over animal or lab studies.",
+  "If the claim names no condition, drug, or test, return {\"relevant\":false}.",
+  "If no abstract addresses that same condition, drug, or test, return {\"relevant\":false}.",
+  "If one does, return {\"relevant\":true,\"summary\":\"...\",\"pmids\":[\"...\"]} where summary is 2 to 4 short, plain sentences written directly in everyday language with NO PMID numbers, study ids, confidence intervals, p-values, odds ratios, or runs of statistics (sources are listed separately).",
+  "Every pmid must be one of the abstracts.",
+].join(" ");
+
 const CACHE_MAX = 64;
 const DEFAULT_PACE_MS = 350;
 const DEFAULT_DEADLINE_MS = 70_000;
@@ -77,15 +88,33 @@ function validTerms(claim: string, raw: unknown): string[] | null {
   return out;
 }
 
-function strip(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/\s+/g, " ")
-    .trim();
+const XML_NAMED: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+function xmlCodePoint(code: number): string | null {
+  if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) return null;
+  if (code >= 0xd800 && code <= 0xdfff) return null;
+  return String.fromCodePoint(code);
+}
+
+/** Titles and abstracts from PubMed. Tags become spaces. Character references are decoded once. */
+export function xmlPlainText(value: string): string {
+  const withoutTags = value.replace(/<[^>]+>/g, " ");
+  const decoded = withoutTags.replace(
+    /&(?:#(\d+)|#x([0-9a-fA-F]+)|([A-Za-z][A-Za-z0-9]*));/g,
+    (whole, dec: string | undefined, hex: string | undefined, name: string | undefined) => {
+      if (dec !== undefined) return xmlCodePoint(Number(dec)) ?? whole;
+      if (hex !== undefined) return xmlCodePoint(Number.parseInt(hex, 16)) ?? whole;
+      if (name !== undefined && Object.hasOwn(XML_NAMED, name)) return XML_NAMED[name] ?? whole;
+      return whole;
+    },
+  );
+  return decoded.replace(/\s+/g, " ").trim();
 }
 
 function clipTitle(value: string): string | null {
@@ -118,9 +147,9 @@ function fromPubmed(xml: string): Abstract[] {
   let order = 0;
   for (const part of xml.split(/<PubmedArticle[\s>]/i).slice(1)) {
     const pmid = /<PMID[^>]*>(\d+)<\/PMID>/i.exec(part)?.[1];
-    const title = clipTitle(strip(/<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/i.exec(part)?.[1] ?? ""));
+    const title = clipTitle(xmlPlainText(/<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/i.exec(part)?.[1] ?? ""));
     const year = Number(/<Year>(\d{4})<\/Year>/i.exec(part)?.[1] ?? "");
-    const text = strip(
+    const text = xmlPlainText(
       [...part.matchAll(/<AbstractText[^>]*>([\s\S]*?)<\/AbstractText>/gi)].map((match) => match[1] ?? "").join(" "),
     );
     if (!pmid || !pmidOk(pmid) || !title || !yearOk(year) || text.length < 1) continue;
@@ -142,9 +171,9 @@ function fromEurope(body: unknown): Abstract[] {
   for (const item of result) {
     const record = row(item);
     const pmid = typeof record?.pmid === "string" ? record.pmid : "";
-    const title = clipTitle(typeof record?.title === "string" ? strip(record.title) : "");
+    const title = clipTitle(typeof record?.title === "string" ? xmlPlainText(record.title) : "");
     const year = Number(record?.pubYear ?? "");
-    const text = typeof record?.abstractText === "string" ? strip(record.abstractText) : "";
+    const text = typeof record?.abstractText === "string" ? xmlPlainText(record.abstractText) : "";
     if (!pmidOk(pmid) || !title || !yearOk(year) || text.length < 1) continue;
     out.push({ pmid, title, year, text: text.slice(0, 2_000) });
     if (out.length >= 6) break;
@@ -306,14 +335,14 @@ export async function lookupResearch(
   const summarySystem = systemPrompt(
     "researchLookup",
     request.language,
-    `Summarise only these abstracts for the claim in the data. Prefer human studies and reviews over animal or lab studies. If any abstract is about that claim, return {"relevant":true,"summary":"...","pmids":["..."]} where summary is 2 to 4 short, plain sentences written directly in everyday language with NO PMID numbers, study ids, confidence intervals, p-values, odds ratios, or runs of statistics (sources are listed separately). Otherwise return {"relevant":false}. Every pmid must be one of the abstracts. ${RESEARCH_FRAMING}`,
+    `${RESEARCH_RELEVANCE_INSTRUCTION} ${RESEARCH_FRAMING}`,
   );
   const summaryPrompt = dataMessage(
     {
       claim: request.claim,
       abstracts: abstracts.map((item) => ({ pmid: item.pmid, title: item.title, year: item.year, text: item.text })),
     },
-    "Say whether these abstracts are about this claim. Do not add facts that are not in them.",
+    "Say whether these abstracts address the same condition, drug, or test as the claim. If the claim names no condition, drug, or test, return {\"relevant\":false}. Do not add facts that are not in the abstracts.",
   );
   const repairNote =
     "The previous reply was unusable. Return {\"relevant\":true,\"summary\":\"...\",\"pmids\":[\"...\"]} with at least one valid pmid from the abstracts, or {\"relevant\":false}.";

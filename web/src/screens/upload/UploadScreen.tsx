@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
+import type { ApiError } from "@mentioned/core/contract";
 import {
   createStoreId,
   type HealthStore,
   type Language,
   type MedicineRecord,
   type UserSettings,
-  type VisitAfterData,
   type VisitRecord,
 } from "@mentioned/core/store";
 import { createApiClient, type ApiClient } from "../../api/client";
@@ -18,12 +18,15 @@ import { Notice } from "../../ui/notice";
 import { Screen } from "../../ui/screen";
 import { EarlyClashesPreview } from "../visit/components/CatchReportView";
 import { ConsentPanel } from "../visit/components/ConsentPanel";
+import { useResearchMode } from "../visit/components/ResearchNote";
 import { VisitOutcomeSection } from "../visit/components/VisitOutcomeSection";
 import {
   completeVisitAndGenerateCatch,
+  confirmAfterVisit,
   describeVisitProcessingStep,
-  saveHeardPrescriptionsToStore,
+  saveResearchResult,
   SingleFlightLock,
+  type AfterVisitSelection,
   type CompleteVisitOutcome,
   type VisitClashSummary,
   type VisitProcessingStep,
@@ -93,6 +96,8 @@ export function UploadScreen({
   const [retryingMissingParts, setRetryingMissingParts] = useState(false);
   const [retryingReport, setRetryingReport] = useState(false);
   const [outcome, setOutcome] = useState<CompleteVisitOutcome | null>(null);
+  const [pendingClaim, setPendingClaim] = useState<string | null>(null);
+  const [researchError, setResearchError] = useState<{ claim: string; error: ApiError } | null>(null);
   const [uploadErrorMessage, setUploadErrorMessage] = useState<string | null>(null);
 
   const runLockRef = useRef(new SingleFlightLock());
@@ -251,18 +256,39 @@ export function UploadScreen({
     }
   };
 
-  const handleSaveHeardPrescriptions = async (
-    items: VisitAfterData["heardPrescriptions"],
-  ) => {
+  const research = useResearchMode(data?.settings.researchModeEnabled ?? false, (enabled) =>
+    store.updateSettings({ researchModeEnabled: enabled }).then(() => undefined),
+  );
+
+  const handleConfirmAfter = async (selection: AfterVisitSelection) => {
     if (!outcome) return;
     await saveMedsLockRef.current.run(async () => {
-      await saveHeardPrescriptionsToStore(store, items, outcome.visit.id);
-      const refreshedMeds = await store.listMedicines({ activeOnly: true });
+      const saved = await confirmAfterVisit(store, outcome.visit.id, selection);
       setOutcome((prev) =>
-        prev ? { ...prev, activeMedicines: refreshedMeds } : prev,
+        prev ? { ...prev, visit: saved.visit, activeMedicines: saved.activeMedicines } : prev,
       );
       reload();
     });
+  };
+
+  const handleResearch = async (claim: string) => {
+    if (!outcome || !research.enabled) return;
+    const current = await store.getVisit(outcome.visit.id);
+    if (current?.researchResults?.some((item) => item.claim === claim)) return;
+    setPendingClaim(claim);
+    try {
+      const result = await api.researchLookup({ language, claim });
+      if (!result.ok) {
+        setResearchError({ claim, error: result.error });
+        return;
+      }
+      setResearchError(null);
+      const next = await saveResearchResult(store, outcome.visit.id, claim, result.data);
+      setOutcome((prev) => (prev ? { ...prev, visit: next } : prev));
+      reload();
+    } finally {
+      setPendingClaim(null);
+    }
   };
 
   const canStart =
@@ -436,8 +462,13 @@ export function UploadScreen({
                 onRetryMissingParts={() => void handleRetryMissingParts()}
                 onRetryReport={() => void handleRetryReport()}
                 retryingReport={retryingReport}
-                onSaveHeardPrescriptions={handleSaveHeardPrescriptions}
+                onConfirmAfter={handleConfirmAfter}
                 activeMedicines={data?.activeMedicines ?? outcome.activeMedicines}
+                researchMode={research.enabled}
+                onResearchMode={(enabled) => void research.change(enabled)}
+                pendingClaim={pendingClaim}
+                researchError={researchError}
+                onResearch={handleResearch}
               />
             </div>
           ) : null}

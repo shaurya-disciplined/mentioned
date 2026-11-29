@@ -379,6 +379,50 @@ function visitCatch(request: TaskRequestOf<"visitCatch">, raw: unknown): TaskRes
   });
 }
 
+const QUESTION_END = /[?？؟]["'“”‘’)\]]*$/u;
+
+function unwrapQuote(value: string): string {
+  return value
+    .trim()
+    .replace(/^["'“”‘’]+/u, "")
+    .replace(/["'“”‘’]+$/u, "")
+    .trim();
+}
+
+function quoteSentences(quote: string): string[] {
+  const text = unwrapQuote(quote).replace(/\s+/g, " ").trim();
+  if (!text) return [];
+  const parts = text
+    .split(/(?<=[?？؟।!])\s+|(?<=\.)\s+(?=\p{Lu}|\p{Script=Devanagari})/u)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  return parts.length > 0 ? parts : [text];
+}
+
+function sentenceIsQuestion(sentence: string): boolean {
+  const text = unwrapQuote(sentence);
+  if (!text) return false;
+  if (QUESTION_END.test(text) || /[?？؟]$/u.test(text)) return true;
+  // Hindi and Hinglish sometimes close a question with a full stop instead of "?".
+  if (/^(?:क्या(?:\s|$)|kya\b)/iu.test(text) && /[।.]$/u.test(text)) {
+    if (
+      /(?:लीजिए|लें|करें|करो|रखिए|रखना|शुरू|जारी)/u.test(text) ||
+      /\b(?:lo|lena|leni|continue|start|band|chhod)\b/iu.test(text)
+    ) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+/** True when the quote is itself a question, including Hindi and Hinglish punctuation. */
+export function quoteIsQuestion(quote: string): boolean {
+  const parts = quoteSentences(quote);
+  if (parts.length === 0) return false;
+  return parts.every(sentenceIsQuestion);
+}
+
 function heardQuote(
   segments: readonly { text: string }[],
   value: unknown,
@@ -401,7 +445,7 @@ function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskRes
     const medicine = row(item);
     const name = clipped(medicine?.name, TITLE_MAX_CHARS);
     const quote = clipped(medicine?.quote, QUOTE_MAX_CHARS);
-    if (!name || !quote || echoedInstruction(name) || echoedInstruction(quote)) continue;
+    if (!name || !quote || echoedInstruction(name) || echoedInstruction(quote) || quoteIsQuestion(quote)) continue;
     if (!quoteInSegments(segments, quote) || !textHas(corpus, name)) continue;
     const doseAsSaid = grounded(corpus, medicine?.doseAsSaid, SHORT_TEXT_MAX_CHARS);
     const timingAsSaid = grounded(corpus, medicine?.timingAsSaid, SHORT_TEXT_MAX_CHARS);
@@ -414,7 +458,7 @@ function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskRes
   }
   const heardInstructions = record.heardInstructions.flatMap((item) => {
     const heard = heardQuote(segments, item);
-    return heard ? [heard] : [];
+    return heard && !quoteIsQuestion(heard.quote) ? [heard] : [];
   });
   const follow = row(record.followUp);
   const whenAsSaid = clipped(follow?.whenAsSaid, SHORT_TEXT_MAX_CHARS);
@@ -425,7 +469,8 @@ function visitAfter(request: TaskRequestOf<"visitAfter">, raw: unknown): TaskRes
     quoteInSegments(segments, followQuote) &&
     textHas(corpus, whenAsSaid) &&
     !echoedInstruction(whenAsSaid) &&
-    !echoedInstruction(followQuote)
+    !echoedInstruction(followQuote) &&
+    !quoteIsQuestion(followQuote)
       ? { whenAsSaid, quote: followQuote }
       : undefined;
   return fit("visitAfter", request, {

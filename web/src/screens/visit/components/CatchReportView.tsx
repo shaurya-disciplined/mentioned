@@ -1,18 +1,20 @@
-import { useState } from "react";
 import type { ApiError } from "@mentioned/core/contract";
-import type { MedicineRecord, VisitAfterData } from "@mentioned/core/store";
+import type { ConfirmedAfterVisit, MedicineRecord, VisitAfterData, VisitResearchResult } from "@mentioned/core/store";
 import { Button } from "../../../ui/button";
 import { Card } from "../../../ui/card";
 import { Notice } from "../../../ui/notice";
 import {
-  classifyHeardPrescriptions,
   DDINTER_CREDIT,
   DOCTORS_JUDGEMENT_NOTE,
   describeUncheckedPair,
+  researchClaim,
+  type AfterVisitSelection,
   type ReconciledCatchReport,
   type VisitClashSummary,
 } from "../logic";
+import { AfterVisitSection } from "./AfterVisitSection";
 import { CrisisCard } from "./CrisisCard";
+import { ResearchAsk } from "./ResearchNote";
 
 export interface CatchReportViewProps {
   reconciled: ReconciledCatchReport;
@@ -20,8 +22,14 @@ export interface CatchReportViewProps {
   afterError?: ApiError | null;
   onRetryReport?: () => void;
   retryingReport?: boolean;
-  onSaveHeardPrescriptions?: (items: VisitAfterData["heardPrescriptions"]) => Promise<void>;
+  confirmed?: ConfirmedAfterVisit;
+  onConfirmAfter?: (selection: AfterVisitSelection) => Promise<void>;
   activeMedicines?: readonly MedicineRecord[];
+  researchMode?: boolean;
+  researchResults?: readonly VisitResearchResult[];
+  pendingClaim?: string | null;
+  researchError?: { claim: string; error: ApiError } | null;
+  onResearch?: (claim: string) => Promise<void>;
 }
 
 export function EarlyClashesPreview({ summary }: { summary: VisitClashSummary | null }) {
@@ -69,31 +77,18 @@ export function CatchReportView({
   afterError = null,
   onRetryReport,
   retryingReport = false,
-  onSaveHeardPrescriptions,
+  confirmed,
+  onConfirmAfter,
   activeMedicines = [],
+  researchMode = false,
+  researchResults = [],
+  pendingClaim = null,
+  researchError = null,
+  onResearch,
 }: CatchReportViewProps) {
-  const [savingMeds, setSavingMeds] = useState(false);
-
-  const classifiedPrescriptions = classifyHeardPrescriptions(
-    afterData?.heardPrescriptions ?? [],
-    activeMedicines,
-  );
-  const unsavedPrescriptions = classifiedPrescriptions
-    .filter((entry) => entry.status !== "already_listed")
-    .map((entry) => entry.prescription);
   const gradedClashes = reconciled.gradedClashGroups;
   const ungradedClashes = reconciled.ungradedClashGroups;
   const ungradedCount = ungradedClashes.reduce((count, group) => count + group.items.length, 0);
-
-  const handleSavePrescriptions = async () => {
-    if (!onSaveHeardPrescriptions || unsavedPrescriptions.length === 0 || savingMeds) return;
-    setSavingMeds(true);
-    try {
-      await onSaveHeardPrescriptions(unsavedPrescriptions);
-    } finally {
-      setSavingMeds(false);
-    }
-  };
 
   return (
     <div className="visit-stack" data-testid="catch-report">
@@ -162,6 +157,14 @@ export function CatchReportView({
                           <p style={{ margin: "var(--space-2) 0 0" }}>
                             {single.aiExplanation ?? single.clash.advice}
                           </p>
+                          <ResearchAsk
+                            enabled={researchMode}
+                            claim={researchClaim([single.aiExplanation ?? single.clash.advice])}
+                            saved={researchResults}
+                            pendingClaim={pendingClaim}
+                            error={researchError}
+                            onAsk={onResearch}
+                          />
                           <p className="visit-source">
                             Source: {single.clash.source} ·{" "}
                             <a href={single.clash.sourceUrl} target="_blank" rel="noreferrer">
@@ -193,6 +196,14 @@ export function CatchReportView({
                               <p style={{ margin: "var(--space-2) 0 0" }}>
                                 {item.aiExplanation ?? item.clash.advice}
                               </p>
+                              <ResearchAsk
+                                enabled={researchMode}
+                                claim={researchClaim([item.aiExplanation ?? item.clash.advice])}
+                                saved={researchResults}
+                                pendingClaim={pendingClaim}
+                                error={researchError}
+                                onAsk={onResearch}
+                              />
                               <p className="visit-source">
                                 Source: {item.clash.source} ·{" "}
                                 <a href={item.clash.sourceUrl} target="_blank" rel="noreferrer">
@@ -225,6 +236,14 @@ export function CatchReportView({
                                   <a href={item.clash.sourceUrl} target="_blank" rel="noreferrer">
                                     DDInter record
                                   </a>
+                                  <ResearchAsk
+                                    enabled={researchMode}
+                                    claim={researchClaim([item.aiExplanation ?? item.clash.advice])}
+                                    saved={researchResults}
+                                    pendingClaim={pendingClaim}
+                                    error={researchError}
+                                    onAsk={onResearch}
+                                  />
                                 </li>
                               ))}
                             </ul>
@@ -472,95 +491,20 @@ export function CatchReportView({
         </div>
       </Card>
 
-      {/* Prescriptions & instructions heard */}
-      {afterError && !afterData ? (
-        <Card>
-          <div className="visit-col">
-            <h3 className="visit-section-heading">Prescriptions and instructions heard</h3>
-            <Notice>
-              {afterError.message} Could not extract prescriptions or follow-up instructions.
-            </Notice>
-          </div>
-        </Card>
-      ) : null}
-
-      {afterData &&
-      (afterData.heardPrescriptions.length > 0 ||
-        afterData.heardInstructions.length > 0 ||
-        afterData.followUp) ? (
-        <Card>
-          <div className="visit-col">
-            <h3 className="visit-section-heading">Prescriptions and instructions heard</h3>
-            {classifiedPrescriptions.length > 0 ? (
-              <div className="visit-col">
-                <ul className="visit-list" data-testid="heard-prescriptions-list">
-                  {classifiedPrescriptions.map((entry, idx) => {
-                    const rx = entry.prescription;
-                    return (
-                      <li key={`${rx.name}-${idx}`} className="visit-item">
-                        <div className="visit-row-between">
-                          <span>
-                            <strong>{rx.name}</strong>
-                            {rx.doseAsSaid ? ` · ${rx.doseAsSaid}` : ""}
-                            {rx.timingAsSaid ? ` · ${rx.timingAsSaid}` : ""}
-                          </span>
-                          {entry.status === "already_listed" ? (
-                            <span className="visit-badge">
-                              Already in your list
-                              {entry.matchedActiveName &&
-                              entry.matchedActiveName.toLowerCase() !== rx.name.trim().toLowerCase()
-                                ? ` (${entry.matchedActiveName})`
-                                : ""}
-                            </span>
-                          ) : entry.status === "changed" ? (
-                            <span className="visit-badge visit-badge-accent">
-                              Changed from {entry.matchedActiveName}
-                            </span>
-                          ) : (
-                            <span className="visit-badge">New</span>
-                          )}
-                        </div>
-                        <blockquote className="visit-quote">{rx.quote}</blockquote>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {onSaveHeardPrescriptions && unsavedPrescriptions.length > 0 ? (
-                  <div className="visit-row">
-                    <Button
-                      className="button-subtle"
-                      disabled={savingMeds}
-                      onClick={() => void handleSavePrescriptions()}
-                    >
-                      {savingMeds
-                        ? "Saving medicines..."
-                        : `Save ${unsavedPrescriptions.length} new medicine(s) to my list`}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {afterData.heardInstructions.length > 0 ? (
-              <ul className="visit-list">
-                {afterData.heardInstructions.map((inst, idx) => (
-                  <li key={`${inst.text}-${idx}`} className="visit-item">
-                    {inst.text}
-                    <blockquote className="visit-quote">{inst.quote}</blockquote>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {afterData.followUp ? (
-              <div className="visit-item">
-                <strong>Follow-up:</strong> {afterData.followUp.whenAsSaid}
-                <blockquote className="visit-quote">{afterData.followUp.quote}</blockquote>
-              </div>
-            ) : null}
-          </div>
-        </Card>
-      ) : null}
+      <AfterVisitSection
+        afterData={afterData}
+        afterError={afterError}
+        confirmed={confirmed}
+        activeMedicines={activeMedicines}
+        researchMode={researchMode}
+        researchResults={researchResults}
+        pendingClaim={pendingClaim}
+        researchError={researchError}
+        retrying={retryingReport}
+        onRetry={onRetryReport}
+        onConfirm={onConfirmAfter}
+        onResearch={onResearch}
+      />
     </div>
   );
 }
