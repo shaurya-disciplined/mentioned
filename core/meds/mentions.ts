@@ -10,6 +10,7 @@ import {
   KNOWN_FAMILY_WORDS,
   KNOWN_GENERIC_FIRST_WORDS,
   ORDINARY_WORD_GUARDS,
+  normalizeDevanagariDigits,
   resolveMedicine,
 } from './resolver.js';
 
@@ -73,7 +74,7 @@ function isTriggerStart(tokens: TextToken[], idx: number): boolean {
 function isLikelyUnresolvedVariantContinuation(gap: string, tok: TextToken): boolean {
   if (PROSE_NON_VARIANT_WORDS.has(tok.lower)) return false;
   if (IGNORED_FORM_UNIT_WORDS.has(tok.lower)) return false;
-  if (/^\d+(?:\.\d+)?$/.test(tok.lower)) return false;
+  if (/^\d+(?:\.\d+)?$/.test(normalizeDevanagariDigits(tok.lower))) return false;
 
   // Hyphenated suffix directly attached to brand family (e.g. "Telma-XY", "Rantac-D")
   if (gap.includes('-')) return true;
@@ -82,6 +83,51 @@ function isLikelyUnresolvedVariantContinuation(gap: string, tok: TextToken): boo
   if (KNOWN_PHARMA_VARIANT_WORDS.has(tok.lower)) return true;
   if (/^[A-Z]{1,4}$/.test(tok.text)) return true;
 
+  return false;
+}
+
+const MENTION_FREQUENCY_STOPS = new Set([
+  'once', 'twice', 'thrice', 'daily', 'roz', 'रोज', 'रोज़',
+  'time', 'times', 'baar', 'bar', 'dafa', 'martaba', 'बार', 'दफा', 'मर्तबा',
+]);
+
+const MENTION_COUNT_WORDS = new Set([
+  'tablet', 'tablets', 'tab', 'tabs', 'capsule', 'capsules', 'cap', 'caps',
+  'goli', 'goliyan', 'golian', 'pill', 'pills', 'drop', 'drops', 'puff', 'puffs',
+  'spoon', 'spoons', 'chamach', 'chammach', 'sachet', 'sachets',
+  'गोली', 'गोलियां', 'गोलियाँ', 'टैबलेट', 'कैप्सूल', 'चम्मच', 'बूंद', 'बूंदें',
+  'time', 'times', 'baar', 'bar', 'dafa', 'martaba', 'बार', 'दफा', 'मर्तबा',
+]);
+
+const MENTION_NUMBER_WORDS = new Set([
+  'one', 'two', 'three', 'four', 'five', 'six', 'half', 'quarter',
+  'ek', 'do', 'teen', 'char', 'chaar', 'paanch', 'panch', 'aadhi', 'aadha', 'adha', 'adhi',
+  'एक', 'दो', 'तीन', 'चार', 'पांच', 'पाँच', 'आधी', 'आधा',
+]);
+
+function startsCountOrFrequencyInTranscript(tokens: TextToken[], idx: number): boolean {
+  const cur = tokens[idx];
+  if (!cur) return false;
+  if (MENTION_FREQUENCY_STOPS.has(cur.lower)) return true;
+  const next = tokens[idx + 1];
+  if (!next) return false;
+  const asciiCur = normalizeDevanagariDigits(cur.lower);
+  if (/^\d+(?:\.\d+)?$/.test(asciiCur)) {
+    const val = Number(asciiCur);
+    if (MENTION_COUNT_WORDS.has(next.lower)) {
+      const isPluralOrFreq =
+        next.lower.endsWith('s') ||
+        next.lower === 'goliyan' ||
+        next.lower === 'golian' ||
+        next.lower === 'गोलियां' ||
+        next.lower === 'गोलियाँ' ||
+        MENTION_FREQUENCY_STOPS.has(next.lower);
+      if (isPluralOrFreq || (Number.isFinite(val) && val <= 6)) return true;
+    }
+  }
+  if (MENTION_NUMBER_WORDS.has(cur.lower) && MENTION_COUNT_WORDS.has(next.lower)) {
+    return true;
+  }
   return false;
 }
 
@@ -122,7 +168,8 @@ export function findMentions(text: string): Mention[] {
       continue;
     }
 
-    // Collect up to 4 contiguous tokens joined only by spaces, hyphens, or slashes
+    // Collect up to 4 contiguous tokens joined only by spaces, hyphens, or slashes,
+    // stopping before count/frequency phrases so prose like "Dolo 650 twice daily" keeps matchedText = "Dolo 650".
     const maxEnd = Math.min(tokens.length - 1, i + 4);
     let maxValidEnd = i;
     for (let j = i + 1; j <= maxEnd; j++) {
@@ -131,6 +178,7 @@ export function findMentions(text: string): Mention[] {
       if (!prevTok || !curTok) break;
       const gap = text.slice(prevTok.end, curTok.start);
       if (!JOINABLE_GAP_REGEX.test(gap)) break;
+      if (startsCountOrFrequencyInTranscript(tokens, j)) break;
       maxValidEnd = j;
     }
 
@@ -206,7 +254,8 @@ export function findMentions(text: string): Mention[] {
           }
           const gap = text.slice(prevTok.end, curTok.start);
           const isNumericOrForm =
-            /^\d+(?:\.\d+)?$/.test(curTok.lower) || IGNORED_FORM_UNIT_WORDS.has(curTok.lower);
+            /^\d+(?:\.\d+)?$/.test(normalizeDevanagariDigits(curTok.lower)) ||
+            IGNORED_FORM_UNIT_WORDS.has(curTok.lower);
           if (!isNumericOrForm && !isLikelyUnresolvedVariantContinuation(gap, curTok)) {
             allContinuationValid = false;
             break;

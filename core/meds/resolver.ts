@@ -20,9 +20,57 @@ export const IGNORED_FORM_UNIT_WORDS = new Set([
   'capsule', 'capsules', 'cap', 'caps',
   'syrup', 'syrups', 'suspension', 'suspensions',
   'expectorant', 'inhaler', 'respules', 'rotacaps',
-  'injection', 'drops', 'chewable', 'effervescent', 'dispersible',
-  'goli', 'goliyan', 'pill', 'pills', 'dawa', 'medicine', 'medicines',
+  'injection', 'drops', 'drop', 'puff', 'puffs',
+  'spoon', 'spoons', 'chamach', 'chammach', 'sachet', 'sachets',
+  'strip', 'strips', 'bottle', 'bottles',
+  'chewable', 'effervescent', 'dispersible',
+  'goli', 'goliyan', 'golian', 'pill', 'pills', 'dawa', 'medicine', 'medicines',
+  'गोली', 'गोलियां', 'गोलियाँ', 'टैबलेट', 'कैप्सूल', 'चम्मच', 'बूंद', 'बूंदें',
 ]);
+
+const STRENGTH_UNIT_WORDS = new Set(['mg', 'mcg', 'gm', 'g', 'ml', 'iu', 'au']);
+
+const FREQUENCY_WORDS = new Set([
+  'time', 'times', 'baar', 'bar', 'dafa', 'martaba',
+  'बार', 'दफा', 'मर्तबा',
+]);
+
+const STANDALONE_FREQUENCY_WORDS = new Set([
+  'once', 'twice', 'thrice', 'daily', 'roz', 'रोज', 'रोज़',
+]);
+
+const PLURAL_COUNT_WORDS = new Set([
+  'tablets', 'tabs', 'capsules', 'caps', 'goliyan', 'golian', 'pills',
+  'drops', 'puffs', 'spoons', 'sachets', 'strips', 'bottles',
+  'गोलियां', 'गोलियाँ', 'बूंदें',
+]);
+
+const SINGULAR_COUNT_FORM_WORDS = new Set([
+  'tablet', 'tab', 'capsule', 'cap', 'goli', 'pill', 'drop', 'puff',
+  'spoon', 'chamach', 'chammach', 'sachet', 'strip', 'bottle',
+  'syrup', 'syrups', 'suspension', 'suspensions', 'expectorant',
+  'inhaler', 'respules', 'rotacaps', 'injection',
+  'chewable', 'effervescent', 'dispersible', 'dawa', 'medicine', 'medicines',
+  'गोली', 'टैबलेट', 'कैप्सूल', 'चम्मच', 'बूंद',
+]);
+
+const NUMBER_WORDS = new Set([
+  'one', 'two', 'three', 'four', 'five', 'six', 'half', 'quarter',
+  'ek', 'do', 'teen', 'char', 'chaar', 'paanch', 'panch', 'aadhi', 'aadha', 'adha', 'adhi',
+  'एक', 'दो', 'तीन', 'चार', 'पांच', 'पाँच', 'आधी', 'आधा',
+]);
+
+/** Max numeric count treated as a pill count when followed by a singular dosage form (e.g. "1 tablet", "2 goli"). */
+const MAX_SINGULAR_PILL_COUNT = 6;
+
+const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'] as const;
+
+export function normalizeDevanagariDigits(text: string): string {
+  return text.replace(/[०-९]/g, (ch) => {
+    const idx = DEVANAGARI_DIGITS.indexOf(ch as (typeof DEVANAGARI_DIGITS)[number]);
+    return idx >= 0 ? String(idx) : ch;
+  });
+}
 
 // Common English words that must NEVER trigger standalone mentions in free text.
 // Note: Words that are ALSO mixed brand families (e.g. "pan") stay unmatched in
@@ -78,7 +126,7 @@ export interface ParsedIdentity {
 }
 
 export function normalizePhrase(text: string): string {
-  return text
+  return normalizeDevanagariDigits(text)
     .trim()
     .toLowerCase()
     .replace(/(\d+(?:\.\d+)?)\s*(mg|mcg|gm|g|ml|iu|au)\b/gi, '$1 $2')
@@ -88,9 +136,87 @@ export function normalizePhrase(text: string): string {
     .trim();
 }
 
+function isNumericToken(tok: string): boolean {
+  return /^\d+(?:\.\d+)?$/.test(tok);
+}
+
+function consumeScheduleTail(tokens: string[], idx: number): number {
+  let i = idx;
+  while (i < tokens.length) {
+    const cur = tokens[i];
+    const next = tokens[i + 1];
+    const third = tokens[i + 2];
+    if (!cur) break;
+    if (cur === 'in' && next === 'a' && third === 'day') {
+      i += 3;
+      continue;
+    }
+    if ((cur === 'a' || cur === 'per' || cur === 'every' || cur === 'each') && next === 'day') {
+      i += 2;
+      continue;
+    }
+    if ((cur === 'din' && (next === 'mein' || next === 'me')) || (cur === 'दिन' && next === 'में')) {
+      i += 2;
+      continue;
+    }
+    if (cur === 'daily' || cur === 'roz' || cur === 'रोज' || cur === 'रोज़') {
+      i += 1;
+      continue;
+    }
+    break;
+  }
+  return i;
+}
+
+function isCountOrFrequencyStart(tokens: string[], idx: number): boolean {
+  const tok = tokens[idx];
+  const next = tokens[idx + 1];
+  if (!tok) return false;
+  if (STANDALONE_FREQUENCY_WORDS.has(tok)) return true;
+  if (
+    ((tok === 'din' && (next === 'mein' || next === 'me')) || (tok === 'दिन' && next === 'में')) &&
+    idx + 2 < tokens.length
+  ) {
+    return isCountOrFrequencyStart(tokens, idx + 2);
+  }
+  if (!next) return false;
+  if (isNumericToken(tok)) {
+    const val = Number(tok);
+    if (FREQUENCY_WORDS.has(next) || PLURAL_COUNT_WORDS.has(next)) return true;
+    if (SINGULAR_COUNT_FORM_WORDS.has(next) && Number.isFinite(val) && val <= MAX_SINGULAR_PILL_COUNT) {
+      return true;
+    }
+  }
+  if (
+    NUMBER_WORDS.has(tok) &&
+    (FREQUENCY_WORDS.has(next) || PLURAL_COUNT_WORDS.has(next) || SINGULAR_COUNT_FORM_WORDS.has(next))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Strip trailing count/frequency phrases (e.g. "1 goli", "2 baar", "2 times a day")
+ * while keeping leading product tokens intact.
+ */
+export function stripTrailingCountFrequency(rawText: string): string {
+  const tokens = normalizeDevanagariDigits(rawText)
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  for (let i = 1; i < tokens.length; i++) {
+    if (isCountOrFrequencyStart(tokens, i)) {
+      return tokens.slice(0, i).join(' ');
+    }
+  }
+  return tokens.join(' ');
+}
+
 /**
  * Parse a phrase into its exact variant words (family word + all non-numeric variant tokens)
- * and numeric strength values, ignoring dosage form and unit words.
+ * and numeric strength values, ignoring dosage form, unit, pill-count, and frequency phrases.
  */
 export function parseMedicineIdentity(rawText: string): ParsedIdentity {
   const normalizedRaw = normalizePhrase(rawText);
@@ -109,23 +235,86 @@ export function parseMedicineIdentity(rawText: string): ParsedIdentity {
     };
   }
 
-  for (const rawTok of normalizedRaw.split(' ')) {
-    const tok = rawTok.replace(/^\.+|\.+$/g, '');
-    if (!tok) continue;
-    if (IGNORED_FORM_UNIT_WORDS.has(tok)) {
-      if (/^(mg|mcg|gm|g|ml|iu|au)$/.test(tok)) {
-        units.push(tok);
-      }
+  const tokens = normalizedRaw
+    .split(' ')
+    .map((t) => t.replace(/^\.+|\.+$/g, ''))
+    .filter(Boolean);
+
+  let i = 0;
+  while (i < tokens.length) {
+    const tok = tokens[i];
+    if (!tok) {
+      i += 1;
       continue;
     }
-    if (/^\d+(?:\.\d+)?$/.test(tok)) {
+    const next = tokens[i + 1];
+
+    // Skip "din mein <count/freq>" / "दिन में <count/freq>" when preceding a frequency expression
+    if (
+      variantWords.length > 0 &&
+      ((tok === 'din' && (next === 'mein' || next === 'me')) || (tok === 'दिन' && next === 'में')) &&
+      i + 2 < tokens.length &&
+      isCountOrFrequencyStart(tokens, i + 2)
+    ) {
+      i += 2;
+      continue;
+    }
+
+    if (isNumericToken(tok)) {
       const val = Number(tok);
+      if (next && STRENGTH_UNIT_WORDS.has(next)) {
+        if (Number.isFinite(val)) strengths.push(val);
+        units.push(next);
+        i += 2;
+        continue;
+      }
+      if (next && (FREQUENCY_WORDS.has(next) || PLURAL_COUNT_WORDS.has(next))) {
+        // Count or frequency phrase -> never a strength
+        i = consumeScheduleTail(tokens, i + 2);
+        continue;
+      }
+      if (next && SINGULAR_COUNT_FORM_WORDS.has(next)) {
+        if (Number.isFinite(val) && val <= MAX_SINGULAR_PILL_COUNT) {
+          // Small pill count (e.g. "1 goli", "1 tablet", "2 goli") -> never a strength
+          i = consumeScheduleTail(tokens, i + 2);
+          continue;
+        }
+        // Strength followed by dosage form (e.g. "650 tablet", "500 goli")
+        if (Number.isFinite(val)) strengths.push(val);
+        i += 2;
+        continue;
+      }
       if (Number.isFinite(val)) {
         strengths.push(val);
       }
+      i += 1;
       continue;
     }
+
+    if (
+      NUMBER_WORDS.has(tok) &&
+      next &&
+      (FREQUENCY_WORDS.has(next) || PLURAL_COUNT_WORDS.has(next) || SINGULAR_COUNT_FORM_WORDS.has(next))
+    ) {
+      i = consumeScheduleTail(tokens, i + 2);
+      continue;
+    }
+
+    if (variantWords.length > 0 && STANDALONE_FREQUENCY_WORDS.has(tok)) {
+      i = consumeScheduleTail(tokens, i + 1);
+      continue;
+    }
+
+    if (IGNORED_FORM_UNIT_WORDS.has(tok)) {
+      if (STRENGTH_UNIT_WORDS.has(tok)) {
+        units.push(tok);
+      }
+      i += 1;
+      continue;
+    }
+
     variantWords.push(tok);
+    i += 1;
   }
 
   const familyWord = variantWords[0] ?? '';
@@ -365,6 +554,8 @@ export function resolveMedicine(
   }
 
   const rawLower = rawTrimmed.toLowerCase();
+  const asciiDigitsLower = normalizeDevanagariDigits(rawTrimmed).toLowerCase();
+  const strippedCountLower = stripTrailingCountFrequency(rawTrimmed);
 
   // In mention mode, standalone ordinary English words must stay unmatched even if a word
   // doubles as a brand family (e.g. "oil in a pan" stays unmatched, whereas resolveMedicine("Pan")
@@ -380,7 +571,10 @@ export function resolveMedicine(
 
   // 1. Check direct curated Devanagari product aliases & Devanagari family map
   const directAliasHit =
-    exactProductAliasMap.get(rawLower) ?? exactProductAliasMap.get(normalizePhrase(rawTrimmed));
+    exactProductAliasMap.get(rawLower) ??
+    exactProductAliasMap.get(asciiDigitsLower) ??
+    exactProductAliasMap.get(normalizePhrase(rawTrimmed)) ??
+    exactProductAliasMap.get(strippedCountLower);
   if (directAliasHit) {
     const strippedForExact = rawLower
       .replace(/^(tablet|capsule|syrup|goli|pill)s?\s+/i, '')
@@ -402,17 +596,17 @@ export function resolveMedicine(
     };
   }
 
-  // Map Devanagari family word if present (e.g. "टेल्मा" -> "telma", "डोलो 500" -> "dolo 500")
-  let normalizedQuery = rawTrimmed;
-  const firstRawToken = rawTrimmed.split(/\s+/)[0] ?? '';
+  // Map Devanagari family word if present (e.g. "टेल्मा" -> "telma", "डोलो ६५०" -> "dolo 650")
+  let normalizedQuery = normalizeDevanagariDigits(rawTrimmed);
+  const firstRawToken = normalizedQuery.split(/\s+/)[0] ?? '';
   const devMappedFamily = DEVANAGARI_FAMILY_MAP.get(firstRawToken);
   if (devMappedFamily) {
-    const rest = rawTrimmed.slice(firstRawToken.length).trim();
+    const rest = normalizedQuery.slice(firstRawToken.length).trim();
     normalizedQuery = rest ? `${devMappedFamily} ${rest}` : devMappedFamily;
   }
 
   // Direct Devanagari generic check (before Latin parsing)
-  const devGeneric = exactGenericMap.get(rawLower);
+  const devGeneric = exactGenericMap.get(rawLower) ?? exactGenericMap.get(strippedCountLower);
   if (devGeneric && devGeneric.isDevanagari) {
     return {
       phrase: rawTrimmed,

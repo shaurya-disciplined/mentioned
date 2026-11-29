@@ -16,7 +16,7 @@ import type {
   SeverityLevel,
 } from './types.js';
 import { GENERICS, INTERACTIONS } from './data/index.js';
-import { resolveMedicine } from './resolver.js';
+import { parseMedicineIdentity, resolveMedicine } from './resolver.js';
 
 // Pre-index generics
 const genericById = new Map<string, Generic>();
@@ -52,6 +52,18 @@ export interface MedicinePhraseInput {
 
 export type MedicineInput = string | ResolvedMedicine | MedicinePhraseInput;
 
+function getIngredientSetSignature(item: ResolvedMedicine): string {
+  return Array.from(new Set(item.ingredients.map((i) => i.genericId)))
+    .sort()
+    .join('+');
+}
+
+function getFamilyWord(item: ResolvedMedicine): string | undefined {
+  if (item.familyName) return item.familyName;
+  if (item.brand) return parseMedicineIdentity(item.brand.name).familyWord || undefined;
+  return undefined;
+}
+
 function getProductSignature(item: ResolvedMedicine): string {
   if (item.brand) {
     return `brand:${item.brand.id}`;
@@ -59,9 +71,7 @@ function getProductSignature(item: ResolvedMedicine): string {
   if (item.generic) {
     return `generic:${item.generic.id}`;
   }
-  const ingSig = Array.from(new Set(item.ingredients.map((i) => i.genericId)))
-    .sort()
-    .join('+');
+  const ingSig = getIngredientSetSignature(item);
   if (item.familyName || item.matchedName) {
     const label = (item.matchedName ?? item.familyName ?? '').toLowerCase().trim();
     return `variant:${label}|${ingSig}`;
@@ -140,7 +150,7 @@ export function checkClashes(
   }
 
   // 2. Deduplicate identical medicine products while merging all observed origins ('user' & 'visit')
-  const distinctProducts: MergedProduct[] = [];
+  const rawDistinctProducts: MergedProduct[] = [];
   const mergedBySignature = new Map<string, MergedProduct>();
 
   for (const { resolved, origin } of resolvedList) {
@@ -155,12 +165,49 @@ export function checkClashes(
         originLabel: formatOriginLabel(origins),
       };
       mergedBySignature.set(signature, merged);
-      distinctProducts.push(merged);
+      rawDistinctProducts.push(merged);
     } else {
       existing.origins = mergeOrigins(existing.origins, origin);
       existing.originLabel = formatOriginLabel(existing.origins);
     }
   }
+
+  // 2b. Merge visit-only unbranded family/generic references into matching user products
+  const absorbedVisitSignatures = new Set<string>();
+  for (const entry of rawDistinctProducts) {
+    const isVisitOnly = entry.origins.length === 1 && entry.origins[0] === 'visit';
+    if (!isVisitOnly) continue;
+    const prod = entry.product;
+    if (prod.brand || prod.ingredients.length === 0) continue;
+    const isGenericRef = Boolean(prod.generic);
+    const isFamilyRef = !isGenericRef && Boolean(prod.familyName);
+    if (!isGenericRef && !isFamilyRef) continue;
+
+    const refIngSig = getIngredientSetSignature(prod);
+    const refFamily = prod.familyName;
+
+    const matchingUserProducts = rawDistinctProducts.filter((candidate) => {
+      if (candidate === entry) return false;
+      if (!candidate.origins.includes('user')) return false;
+      if (getIngredientSetSignature(candidate.product) !== refIngSig) return false;
+      if (isFamilyRef) {
+        return getFamilyWord(candidate.product) === refFamily;
+      }
+      return true;
+    });
+
+    if (matchingUserProducts.length > 0) {
+      for (const target of matchingUserProducts) {
+        target.origins = mergeOrigins(target.origins, 'visit');
+        target.originLabel = formatOriginLabel(target.origins);
+      }
+      absorbedVisitSignatures.add(entry.signature);
+    }
+  }
+
+  const distinctProducts = rawDistinctProducts.filter(
+    (entry) => !absorbedVisitSignatures.has(entry.signature)
+  );
 
   // 3. Detect duplicate ingredients across DIFFERENT products
   const ingredientToProducts = new Map<
