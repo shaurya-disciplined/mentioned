@@ -86,8 +86,8 @@ const NOTES: Partial<Record<TaskName, string>> = {
     'JSON: {"observations":[{"text":"...","checkInIds":["..."]}]}. Use an empty array when there is no pattern.',
   ].join(" "),
   therapyPrepare: [
-    "Write personal talking-point cards for the person to bring to their own next therapy session, based on their check-ins.",
-    "Write every card text in the person's own voice ('I...', 'My...') or directly to them ('you'/'aap') in plain, natural words — never as notes for a clinician or third party. Never say 'the client', 'the patient', 'the user', 'recorded', or raw check-in ids/dates.",
+    "Write brief talking-point items for the person to bring to their next therapy session, based on their check-ins.",
+    "Each item text must be one short, neutral topic or plain fact (roughly 15 words at most), not a paragraph. Use gender-neutral phrasing (never assume male or female; avoid first-person gendered verbs like 'chahta hoon' or 'chahti hoon'). Never say 'the client', 'the patient', 'the user', 'recorded', or raw check-in ids/dates.",
     "Focus on the check-ins (feelings, sleep, stress, themes). Only include medical entries or medicines if a check-in makes them relevant.",
     "bringUp, sinceLastSession, and tried use only ids from itemIds. Never use a check-in id. Each item is {id, text}.",
     'JSON: {"bringUp":[{"id":"...","text":"..."}],"sinceLastSession":[{"id":"...","text":"..."}],"tried":[{"id":"...","text":"..."}]}. Use [] for any empty list.',

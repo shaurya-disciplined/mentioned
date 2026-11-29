@@ -5,17 +5,24 @@ import { Button } from "./button";
 type CrisisApi = {
   considerLive: (text: string) => void;
   considerAnswer: (text: string, serverCrisis?: boolean) => void;
+  show: () => void;
 };
 
 const noop: CrisisApi = {
   considerLive() {},
   considerAnswer() {},
+  show() {},
 };
 
 const CrisisContext = createContext<CrisisApi>(noop);
+const CrisisOpenContext = createContext<boolean>(false);
 
 export function useCrisis(): CrisisApi {
   return useContext(CrisisContext);
+}
+
+export function useCrisisOpen(): boolean {
+  return useContext(CrisisOpenContext);
 }
 
 export function CrisisCard({ onDismiss }: { onDismiss: () => void }) {
@@ -64,21 +71,26 @@ export function CrisisProvider({ children }: { children: ReactNode }) {
         if (!crisisKeywords(text) && !serverCrisis) return;
         setOpen(true);
       },
+      show() {
+        setOpen(true);
+      },
     }),
     [],
   );
 
   return (
     <CrisisContext.Provider value={api}>
-      {open ? (
-        <CrisisCard
-          onDismiss={() => {
-            suppressed.current = live.current;
-            setOpen(false);
-          }}
-        />
-      ) : null}
-      {children}
+      <CrisisOpenContext.Provider value={open}>
+        {open ? (
+          <CrisisCard
+            onDismiss={() => {
+              suppressed.current = live.current;
+              setOpen(false);
+            }}
+          />
+        ) : null}
+        {children}
+      </CrisisOpenContext.Provider>
     </CrisisContext.Provider>
   );
 }

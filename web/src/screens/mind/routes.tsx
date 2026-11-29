@@ -1,5 +1,7 @@
-import { UnbuiltScreen } from "../../ui/screen";
 import type { ScreenRoute } from "../types";
+import { MindCheckInScreen } from "./mind-checkin";
+import { PatternsScreen } from "./patterns";
+import { TherapyScreen } from "./therapy";
 
 export const mindRoutes: ScreenRoute[] = [
   {
@@ -8,7 +10,7 @@ export const mindRoutes: ScreenRoute[] = [
     label: "Mind check-in",
     section: "mind",
     nav: true,
-    element: <UnbuiltScreen title="Mind check-in" />,
+    element: <MindCheckInScreen />,
   },
   {
     path: "/patterns",
@@ -16,7 +18,7 @@ export const mindRoutes: ScreenRoute[] = [
     label: "Patterns",
     section: "mind",
     nav: true,
-    element: <UnbuiltScreen title="Patterns" />,
+    element: <PatternsScreen />,
   },
   {
     path: "/therapy",
@@ -24,6 +26,6 @@ export const mindRoutes: ScreenRoute[] = [
     label: "Therapy session",
     section: "mind",
     nav: true,
-    element: <UnbuiltScreen title="Therapy session" />,
+    element: <TherapyScreen />,
   },
 ];

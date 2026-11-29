@@ -1364,5 +1364,31 @@ describe("task guards", () => {
     expect(response.status).toBe(200);
     expect(reserves).toBeGreaterThanOrEqual(2);
   });
+
+  it("finishes a mindTurn interview cleanly with the test stub", async () => {
+    const { app } = build({ completer: stubComplete });
+    const first = await post(app, "/api/mind/turn", {
+      language: "en",
+      turns: [{ role: "user", text: "Feeling tired today." }],
+    });
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({
+      safety: { crisis: false },
+      outcome: { done: false, question: "How have sleep and energy been?" },
+    });
+    const turns = Array.from({ length: 6 }, (_, index) => ({
+      role: "user" as const,
+      text: `Answer ${index + 1}`,
+    }));
+    const last = await post(app, "/api/mind/turn", { language: "en", turns });
+    expect(last.status).toBe(200);
+    const body = (await last.json()) as {
+      safety: { crisis: false };
+      outcome: { done: true; checkIn: { summary: string; themes?: string[] } };
+    };
+    expect(body.outcome.done).toBe(true);
+    expect(body.outcome.checkIn.summary).toContain("Answer 6");
+    expect(body.outcome.checkIn.themes).toEqual(["check-in"]);
+  });
 });
 

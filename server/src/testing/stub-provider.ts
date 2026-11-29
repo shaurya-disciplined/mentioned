@@ -74,14 +74,29 @@ function stubBody(system: string, user: string): unknown {
     const spoken = typeof row(last)?.text === "string" ? String(row(last)?.text) : line;
     if (system.includes("The interview is over")) {
       if (task === "mindTurn") {
-        return { safety: { crisis: false }, outcome: { done: true, checkIn: { summary: spoken.slice(0, 200) } } };
+        return {
+          safety: { crisis: false },
+          outcome: {
+            done: true,
+            checkIn: {
+              summary: `Check-in noted: ${spoken.slice(0, 180)}`,
+              themes: ["check-in"],
+            },
+          },
+        };
       }
       return {
         safety: { crisis: false },
         outcome: { done: true, entry: { kind: "other", title: spoken.slice(0, 200) } },
       };
     }
-    return { safety: { crisis: false }, outcome: { done: false, question: "What else should your doctor know?" } };
+    return {
+      safety: { crisis: false },
+      outcome: {
+        done: false,
+        question: task === "mindTurn" ? "How have sleep and energy been?" : "What else should your doctor know?",
+      },
+    };
   }
   if (task === "medicineNormalise") {
     return { candidates: [{ generics: ["example"], confidence: 0.2 }] };

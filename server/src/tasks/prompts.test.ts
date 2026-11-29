@@ -34,4 +34,11 @@ describe("tell and mind prompts", () => {
     const english = systemPrompt("fullStt", "en", taskNote("fullStt"));
     expect(english).not.toContain("Hinglish is written entirely in Roman letters");
   });
+
+  it("tells therapyPrepare to write short gender-neutral topics or facts", () => {
+    const prompt = systemPrompt("therapyPrepare", "hinglish", taskNote("therapyPrepare"));
+    expect(prompt).toContain("15 words");
+    expect(prompt.toLowerCase()).toContain("gender-neutral");
+    expect(prompt).toContain("not a paragraph");
+  });
 });

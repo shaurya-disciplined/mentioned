@@ -89,6 +89,15 @@ export default defineConfig({
         launchOptions: { args: fakeMicArgs },
       },
     },
+    {
+      name: "mind",
+      testMatch: "mind.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: "http://127.0.0.1:3100",
+        launchOptions: { args: fakeMicArgs },
+      },
+    },
     ...journeys,
   ],
 });

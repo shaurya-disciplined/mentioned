@@ -28,7 +28,7 @@ function renderAt(path: string) {
   );
 }
 
-const built = new Set(["/", "/tell", "/memory", "/medicines", "/settings", "/visit", "/upload"]);
+const built = new Set(["/", "/tell", "/memory", "/medicines", "/settings", "/visit", "/upload", "/mind", "/patterns", "/therapy"]);
 
 describe("app shell", () => {
   for (const route of routes) {

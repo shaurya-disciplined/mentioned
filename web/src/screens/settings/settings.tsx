@@ -7,6 +7,8 @@ import { Fieldset, RadioChoice, Choice } from "../../ui/field";
 import { Screen } from "../../ui/screen";
 import { useStoreQuery } from "../../store";
 import { resetTellSession } from "../body/tell-session";
+import { resetMindSession } from "../mind/mind-session";
+import { resetTherapyPrepCache } from "../mind/therapy-logic";
 import { SampleNotice } from "../sample-notice";
 import { useScreenServices } from "../services";
 
@@ -51,17 +53,23 @@ export function SettingsScreen() {
     if (action === "delete") {
       await store.deleteEverything({ now: now() });
       resetTellSession();
+      resetMindSession();
+      resetTherapyPrepCache();
       setNotice("Done. Every health record and stored audio was removed, and settings are back to the defaults.");
       return;
     }
     if (action === "fresh") {
       await store.startFresh({ now: now() });
       resetTellSession();
+      resetMindSession();
+      resetTherapyPrepCache();
       setNotice("Done. Health records and stored audio were removed. Your settings stayed.");
       return;
     }
     await store.restoreSample({ now: now() });
     resetTellSession();
+    resetMindSession();
+    resetTherapyPrepCache();
     setNotice("Done. What was stored was replaced with the made-up sample.");
   }
 
