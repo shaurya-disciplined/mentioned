@@ -1,0 +1,1196 @@
+{
+  "paracetamol": {
+    "query": "acetaminophen",
+    "atcCodes": [
+      "N02AJ",
+      "N02BE"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "aspirin": {
+    "query": "aspirin",
+    "atcCodes": [
+      "A01AD",
+      "B01AC",
+      "N02AJ",
+      "N02BA"
+    ],
+    "atcGroups": [
+      "A",
+      "B",
+      "N"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ibuprofen": {
+    "query": "ibuprofen",
+    "atcCodes": [
+      "C01EB",
+      "G02CC",
+      "M01AE",
+      "M02AA",
+      "N02AJ",
+      "R02AX"
+    ],
+    "atcGroups": [
+      "C",
+      "G",
+      "M",
+      "N",
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "diclofenac": {
+    "query": "diclofenac",
+    "atcCodes": [
+      "D11AX",
+      "M01AB",
+      "M02AA",
+      "S01BC"
+    ],
+    "atcGroups": [
+      "D",
+      "M",
+      "S"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "aceclofenac": {
+    "query": "aceclofenac",
+    "atcCodes": [
+      "M01AB",
+      "M01AB16",
+      "M02AA"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "mefenamic-acid": {
+    "query": "mefenamic acid",
+    "atcCodes": [
+      "M01AG"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "dicyclomine": {
+    "query": "dicyclomine",
+    "atcCodes": [
+      "A03AA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "mebeverine": {
+    "query": "mebeverine",
+    "atcCodes": [
+      "A03AA",
+      "A03AA04"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "thiocolchicoside": {
+    "query": "thiocolchicoside",
+    "atcCodes": [
+      "M03BX",
+      "M03BX05"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "tizanidine": {
+    "query": "tizanidine",
+    "atcCodes": [
+      "M03BX"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "baclofen": {
+    "query": "baclofen",
+    "atcCodes": [
+      "M03BX"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "serratiopeptidase": {
+    "query": "serrapeptase",
+    "atcCodes": [
+      "M09AB"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "trypsin-chymotrypsin": {
+    "query": "trypsin",
+    "atcCodes": [
+      "B06AA",
+      "D03BA",
+      "M09AB"
+    ],
+    "atcGroups": [
+      "B",
+      "D",
+      "M"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "pantoprazole": {
+    "query": "pantoprazole",
+    "atcCodes": [
+      "A02BC"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "omeprazole": {
+    "query": "omeprazole",
+    "atcCodes": [
+      "A02BC",
+      "A02BD"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "rabeprazole": {
+    "query": "rabeprazole",
+    "atcCodes": [
+      "A02BC"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "esomeprazole": {
+    "query": "esomeprazole",
+    "atcCodes": [
+      "A02BC",
+      "M01AE"
+    ],
+    "atcGroups": [
+      "A",
+      "M"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "lansoprazole": {
+    "query": "lansoprazole",
+    "atcCodes": [
+      "A02BC"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ranitidine": {
+    "query": "ranitidine",
+    "atcCodes": [
+      "A02BA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "domperidone": {
+    "query": "domperidone",
+    "atcCodes": [
+      "A03FA",
+      "A03FA03"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ondansetron": {
+    "query": "ondansetron",
+    "atcCodes": [
+      "A04AA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "sucralfate": {
+    "query": "sucralfate",
+    "atcCodes": [
+      "A02BX"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "levocetirizine": {
+    "query": "levocetirizine",
+    "atcCodes": [
+      "R06AE"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "cetirizine": {
+    "query": "cetirizine",
+    "atcCodes": [
+      "R06AE",
+      "S01GX"
+    ],
+    "atcGroups": [
+      "R",
+      "S"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "fexofenadine": {
+    "query": "fexofenadine",
+    "atcCodes": [
+      "R06AX"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "bilastine": {
+    "query": "bilastine",
+    "atcCodes": [
+      "R06AX29"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "chlorpheniramine": {
+    "query": "chlorpheniramine",
+    "atcCodes": [
+      "R06AB"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "pheniramine": {
+    "query": "pheniramine",
+    "atcCodes": [
+      "D04AA",
+      "R06AB",
+      "R06AB05"
+    ],
+    "atcGroups": [
+      "D",
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "montelukast": {
+    "query": "montelukast",
+    "atcCodes": [
+      "R03DC"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "budesonide": {
+    "query": "budesonide",
+    "atcCodes": [
+      "A07EA",
+      "D07AC",
+      "R01AD",
+      "R03AK",
+      "R03BA"
+    ],
+    "atcGroups": [
+      "A",
+      "D",
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "formoterol": {
+    "query": "formoterol",
+    "atcCodes": [
+      "R03AC",
+      "R03AK",
+      "R03CC"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "levosalbutamol": {
+    "query": "levalbuterol",
+    "atcCodes": [],
+    "atcGroups": [],
+    "coveredByDDInterDownload": false
+  },
+  "salbutamol": {
+    "query": "albuterol",
+    "atcCodes": [
+      "R03AC",
+      "R03CC"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ipratropium": {
+    "query": "ipratropium",
+    "atcCodes": [
+      "R01AX",
+      "R03BB"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ambroxol": {
+    "query": "ambroxol",
+    "atcCodes": [
+      "R02AD",
+      "R03CC",
+      "R05CB",
+      "R05CB06"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "guaiphenesin": {
+    "query": "guaifenesin",
+    "atcCodes": [
+      "R05CA"
+    ],
+    "atcGroups": [
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "dextromethorphan": {
+    "query": "dextromethorphan",
+    "atcCodes": [
+      "N06AX",
+      "R05DA"
+    ],
+    "atcGroups": [
+      "N",
+      "R"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "amoxicillin": {
+    "query": "amoxicillin",
+    "atcCodes": [
+      "A02BD",
+      "J01CA"
+    ],
+    "atcGroups": [
+      "A",
+      "J"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "clavulanic-acid": {
+    "query": "clavulanate",
+    "atcCodes": [],
+    "atcGroups": [],
+    "coveredByDDInterDownload": false
+  },
+  "azithromycin": {
+    "query": "azithromycin",
+    "atcCodes": [
+      "J01FA",
+      "S01AA"
+    ],
+    "atcGroups": [
+      "J",
+      "S"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "cefixime": {
+    "query": "cefixime",
+    "atcCodes": [
+      "J01DD"
+    ],
+    "atcGroups": [
+      "J"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "cefpodoxime": {
+    "query": "cefpodoxime",
+    "atcCodes": [
+      "J01DD"
+    ],
+    "atcGroups": [
+      "J"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "ciprofloxacin": {
+    "query": "ciprofloxacin",
+    "atcCodes": [
+      "J01MA",
+      "S01AE",
+      "S02AA",
+      "S03AA"
+    ],
+    "atcGroups": [
+      "J",
+      "S"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "ofloxacin": {
+    "query": "ofloxacin",
+    "atcCodes": [
+      "J01MA",
+      "S01AE",
+      "S02AA"
+    ],
+    "atcGroups": [
+      "J",
+      "S"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "norfloxacin": {
+    "query": "norfloxacin",
+    "atcCodes": [
+      "J01MA",
+      "S01AE"
+    ],
+    "atcGroups": [
+      "J",
+      "S"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "metronidazole": {
+    "query": "metronidazole",
+    "atcCodes": [
+      "A01AB",
+      "A02BD",
+      "D06BX",
+      "G01AF",
+      "J01RA",
+      "J01XD",
+      "P01AB"
+    ],
+    "atcGroups": [
+      "A",
+      "D",
+      "G",
+      "J",
+      "P"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "tinidazole": {
+    "query": "tinidazole",
+    "atcCodes": [
+      "G01AF",
+      "J01XD",
+      "P01AB"
+    ],
+    "atcGroups": [
+      "G",
+      "J",
+      "P"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "telmisartan": {
+    "query": "telmisartan",
+    "atcCodes": [
+      "C09CA",
+      "C09DB"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "amlodipine": {
+    "query": "amlodipine",
+    "atcCodes": [
+      "C08CA",
+      "C09BB",
+      "C09DB",
+      "C09DX",
+      "C09XA",
+      "C10BX"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "cilnidipine": {
+    "query": "cilnidipine",
+    "atcCodes": [
+      "C08CA14"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "olmesartan": {
+    "query": "olmesartan",
+    "atcCodes": [
+      "C09CA"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "metoprolol": {
+    "query": "metoprolol",
+    "atcCodes": [
+      "C07AB",
+      "C07FB"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "carvedilol": {
+    "query": "carvedilol",
+    "atcCodes": [
+      "C07AG"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "propranolol": {
+    "query": "propranolol",
+    "atcCodes": [
+      "C07AA"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "clonidine": {
+    "query": "clonidine",
+    "atcCodes": [
+      "C02AC",
+      "N02CX",
+      "S01EA"
+    ],
+    "atcGroups": [
+      "C",
+      "N",
+      "S"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "hydrochlorothiazide": {
+    "query": "hydrochlorothiazide",
+    "atcCodes": [
+      "C03AA",
+      "C09DX",
+      "C09XA"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "furosemide": {
+    "query": "furosemide",
+    "atcCodes": [
+      "C03CA",
+      "C03CB"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "torsemide": {
+    "query": "torsemide",
+    "atcCodes": [
+      "C03CA"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "spironolactone": {
+    "query": "spironolactone",
+    "atcCodes": [
+      "C03DA"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "atorvastatin": {
+    "query": "atorvastatin",
+    "atcCodes": [
+      "C10AA",
+      "C10BA",
+      "C10BX"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "rosuvastatin": {
+    "query": "rosuvastatin",
+    "atcCodes": [
+      "A10",
+      "C10AA",
+      "C10AA07",
+      "C10BA"
+    ],
+    "atcGroups": [
+      "A",
+      "C"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "clopidogrel": {
+    "query": "clopidogrel",
+    "atcCodes": [
+      "B01AC"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ticagrelor": {
+    "query": "ticagrelor",
+    "atcCodes": [
+      "B01AC"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "apixaban": {
+    "query": "apixaban",
+    "atcCodes": [
+      "B01AF"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "rivaroxaban": {
+    "query": "rivaroxaban",
+    "atcCodes": [
+      "B01AF"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "warfarin": {
+    "query": "warfarin",
+    "atcCodes": [
+      "B01AA"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "metformin": {
+    "query": "metformin",
+    "atcCodes": [
+      "A10BA",
+      "A10BD"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "glimepiride": {
+    "query": "glimepiride",
+    "atcCodes": [
+      "A10BB",
+      "A10BD"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "sitagliptin": {
+    "query": "sitagliptin",
+    "atcCodes": [
+      "A10BD",
+      "A10BH"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "linagliptin": {
+    "query": "linagliptin",
+    "atcCodes": [
+      "A10BD",
+      "A10BH"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "vildagliptin": {
+    "query": "vildagliptin",
+    "atcCodes": [
+      "A10BH",
+      "A10BH02"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "dapagliflozin": {
+    "query": "dapagliflozin",
+    "atcCodes": [
+      "A10BD",
+      "A10BK"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "empagliflozin": {
+    "query": "empagliflozin",
+    "atcCodes": [
+      "A10BD",
+      "A10BK"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "semaglutide": {
+    "query": "semaglutide",
+    "atcCodes": [
+      "A10BJ"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "levothyroxine": {
+    "query": "levothyroxine",
+    "atcCodes": [
+      "H03AA"
+    ],
+    "atcGroups": [
+      "H"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "cholecalciferol": {
+    "query": "cholecalciferol",
+    "atcCodes": [
+      "A11CC"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "calcitriol": {
+    "query": "calcitriol",
+    "atcCodes": [
+      "A11CC",
+      "D05AX"
+    ],
+    "atcGroups": [
+      "A",
+      "D"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "calcium-carbonate": {
+    "query": "calcium carbonate",
+    "atcCodes": [
+      "A02AC",
+      "A12AA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ascorbic-acid": {
+    "query": "ascorbic acid",
+    "atcCodes": [
+      "A11GA",
+      "G01AD",
+      "S01XA"
+    ],
+    "atcGroups": [
+      "A",
+      "G",
+      "S"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "cyanocobalamin": {
+    "query": "vitamin B12",
+    "atcCodes": [
+      "B03BA",
+      "B03BA01"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "methylcobalamin": {
+    "query": "mecobalamin",
+    "atcCodes": [
+      "B03BA",
+      "B03BA05"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "folic-acid": {
+    "query": "folic acid",
+    "atcCodes": [
+      "B03AD",
+      "B03BB",
+      "V04CX"
+    ],
+    "atcGroups": [
+      "B",
+      "V"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "pyridoxine": {
+    "query": "pyridoxine",
+    "atcCodes": [
+      "A11HA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "niacinamide": {
+    "query": "niacinamide",
+    "atcCodes": [
+      "A11HA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "vitamin-e": {
+    "query": "vitamin e",
+    "atcCodes": [
+      "A11HA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ferrous-ascorbate": {
+    "query": "iron",
+    "atcCodes": [
+      "B03AA07"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "ferrous-fumarate": {
+    "query": "ferrous fumarate",
+    "atcCodes": [
+      "B03AA",
+      "B03AD"
+    ],
+    "atcGroups": [
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "zinc-sulphate": {
+    "query": "zinc sulfate",
+    "atcCodes": [
+      "A12CB",
+      "B05XA"
+    ],
+    "atcGroups": [
+      "A",
+      "B"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "caffeine": {
+    "query": "caffeine",
+    "atcCodes": [
+      "D11AX",
+      "N06BC",
+      "V04CG"
+    ],
+    "atcGroups": [
+      "D",
+      "N",
+      "V"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "phenylephrine": {
+    "query": "phenylephrine",
+    "atcCodes": [
+      "C01CA",
+      "C05AX",
+      "R01AA",
+      "R01AB",
+      "R01BA",
+      "S01FB",
+      "S01GA"
+    ],
+    "atcGroups": [
+      "C",
+      "R",
+      "S"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "chlorzoxazone": {
+    "query": "chlorzoxazone",
+    "atcCodes": [
+      "M03BB"
+    ],
+    "atcGroups": [
+      "M"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "atenolol": {
+    "query": "atenolol",
+    "atcCodes": [
+      "C07AB",
+      "C07FB"
+    ],
+    "atcGroups": [
+      "C"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "thiamine": {
+    "query": "thiamine",
+    "atcCodes": [
+      "A11DA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "riboflavin": {
+    "query": "riboflavin",
+    "atcCodes": [
+      "A11HA",
+      "S01XA"
+    ],
+    "atcGroups": [
+      "A",
+      "S"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "pantothenic-acid": {
+    "query": "pantothenic acid",
+    "atcCodes": [],
+    "atcGroups": [],
+    "coveredByDDInterDownload": false
+  },
+  "biotin": {
+    "query": "biotin",
+    "atcCodes": [
+      "A11HA"
+    ],
+    "atcGroups": [
+      "A"
+    ],
+    "coveredByDDInterDownload": true
+  },
+  "escitalopram": {
+    "query": "escitalopram",
+    "atcCodes": [
+      "N06AB"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "fluoxetine": {
+    "query": "fluoxetine",
+    "atcCodes": [
+      "N06AB"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "duloxetine": {
+    "query": "duloxetine",
+    "atcCodes": [
+      "N06AX"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "amitriptyline": {
+    "query": "amitriptyline",
+    "atcCodes": [
+      "N06AA"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "nortriptyline": {
+    "query": "nortriptyline",
+    "atcCodes": [
+      "N06AA"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "alprazolam": {
+    "query": "alprazolam",
+    "atcCodes": [
+      "N05BA"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "clonazepam": {
+    "query": "clonazepam",
+    "atcCodes": [
+      "N03AE"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "lorazepam": {
+    "query": "lorazepam",
+    "atcCodes": [
+      "N05BA"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "clobazam": {
+    "query": "clobazam",
+    "atcCodes": [
+      "N05BA"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "carbamazepine": {
+    "query": "carbamazepine",
+    "atcCodes": [
+      "N03AF"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  },
+  "valproic-acid": {
+    "query": "valproic acid",
+    "atcCodes": [
+      "N03AG"
+    ],
+    "atcGroups": [
+      "N"
+    ],
+    "coveredByDDInterDownload": false
+  }
+}

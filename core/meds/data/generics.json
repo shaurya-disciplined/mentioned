@@ -1,0 +1,1550 @@
+[
+  {
+    "id": "aceclofenac",
+    "name": "Aceclofenac",
+    "synonyms": [],
+    "devanagari": [
+      "एसेक्लोफेनाक",
+      "एक्लोफेनेक"
+    ],
+    "atcCode": "M01AB",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "alprazolam",
+    "name": "Alprazolam",
+    "synonyms": [],
+    "devanagari": [
+      "अल्प्राजोलम"
+    ],
+    "atcCode": "N05BA",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter54",
+    "ddinterName": "Alprazolam"
+  },
+  {
+    "id": "ambroxol",
+    "name": "Ambroxol",
+    "synonyms": [
+      "ambroxol hydrochloride"
+    ],
+    "devanagari": [
+      "एम्ब्रोक्सोल"
+    ],
+    "atcCode": "R02AD",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "amitriptyline",
+    "name": "Amitriptyline",
+    "synonyms": [
+      "amitriptyline hydrochloride"
+    ],
+    "devanagari": [
+      "एमिट्रिप्टिलाइन"
+    ],
+    "atcCode": "N06AA",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter78",
+    "ddinterName": "Amitriptyline"
+  },
+  {
+    "id": "amlodipine",
+    "name": "Amlodipine",
+    "synonyms": [
+      "amlodipine besylate"
+    ],
+    "devanagari": [
+      "एम्लोडिपिन"
+    ],
+    "atcCode": "C08CA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter79",
+    "ddinterName": "Amlodipine"
+  },
+  {
+    "id": "amoxicillin",
+    "name": "Amoxicillin",
+    "synonyms": [
+      "amoxicillin trihydrate",
+      "amoxycillin"
+    ],
+    "devanagari": [
+      "एमोक्सिसिलिन"
+    ],
+    "atcCode": "A02BD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter83",
+    "ddinterName": "Amoxicillin"
+  },
+  {
+    "id": "apixaban",
+    "name": "Apixaban",
+    "synonyms": [],
+    "devanagari": [
+      "एपिक्सैबन"
+    ],
+    "atcCode": "B01AF",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter108",
+    "ddinterName": "Apixaban"
+  },
+  {
+    "id": "ascorbic-acid",
+    "name": "Ascorbic Acid",
+    "synonyms": [
+      "vitamin c",
+      "sodium ascorbate"
+    ],
+    "devanagari": [
+      "एस्कॉर्बिक एसिड",
+      "विटामिन सी"
+    ],
+    "atcCode": "A11GA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter124",
+    "ddinterName": "Ascorbic acid"
+  },
+  {
+    "id": "aspirin",
+    "name": "Aspirin",
+    "synonyms": [
+      "acetylsalicylic acid"
+    ],
+    "devanagari": [
+      "एस्पिरिन",
+      "एस्पिरीन"
+    ],
+    "atcCode": "A01AD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter20",
+    "ddinterName": "Acetylsalicylic acid"
+  },
+  {
+    "id": "atenolol",
+    "name": "Atenolol",
+    "synonyms": [],
+    "devanagari": [
+      "एटेनोलोल"
+    ],
+    "atcCode": "C07AB",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter130",
+    "ddinterName": "Atenolol"
+  },
+  {
+    "id": "atorvastatin",
+    "name": "Atorvastatin",
+    "synonyms": [
+      "atorvastatin calcium"
+    ],
+    "devanagari": [
+      "एटोरवास्टेटिन"
+    ],
+    "atcCode": "C10AA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter133",
+    "ddinterName": "Atorvastatin"
+  },
+  {
+    "id": "azithromycin",
+    "name": "Azithromycin",
+    "synonyms": [
+      "azithromycin dihydrate"
+    ],
+    "devanagari": [
+      "एजिथ्रोमाइसिन"
+    ],
+    "atcCode": "J01FA",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter157",
+    "ddinterName": "Azithromycin"
+  },
+  {
+    "id": "baclofen",
+    "name": "Baclofen",
+    "synonyms": [],
+    "devanagari": [
+      "बैक्लोफेन"
+    ],
+    "atcCode": "M03BX",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter162",
+    "ddinterName": "Baclofen"
+  },
+  {
+    "id": "bilastine",
+    "name": "Bilastine",
+    "synonyms": [],
+    "devanagari": [
+      "बिलास्टिन"
+    ],
+    "atcCode": "R06AX29",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "biotin",
+    "name": "Biotin",
+    "synonyms": [
+      "vitamin b7"
+    ],
+    "devanagari": [
+      "बायोटिन"
+    ],
+    "atcCode": "A11HA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "budesonide",
+    "name": "Budesonide",
+    "synonyms": [],
+    "devanagari": [
+      "बुडेसोनाइड"
+    ],
+    "atcCode": "A07EA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter246",
+    "ddinterName": "Budesonide"
+  },
+  {
+    "id": "caffeine",
+    "name": "Caffeine",
+    "synonyms": [],
+    "devanagari": [
+      "कैफीन"
+    ],
+    "atcCode": "D11AX",
+    "atcGroup": "D",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter263",
+    "ddinterName": "Caffeine"
+  },
+  {
+    "id": "calcitriol",
+    "name": "Calcitriol",
+    "synonyms": [
+      "1,25-dihydroxycholecalciferol"
+    ],
+    "devanagari": [
+      "कैल्सीट्रिऑल"
+    ],
+    "atcCode": "A11CC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter268",
+    "ddinterName": "Calcitriol"
+  },
+  {
+    "id": "calcium-carbonate",
+    "name": "Calcium Carbonate",
+    "synonyms": [],
+    "devanagari": [
+      "कैल्शियम कार्बोनेट"
+    ],
+    "atcCode": "A02AC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter271",
+    "ddinterName": "Calcium carbonate"
+  },
+  {
+    "id": "carbamazepine",
+    "name": "Carbamazepine",
+    "synonyms": [],
+    "devanagari": [
+      "कार्बामाज़ेपिन"
+    ],
+    "atcCode": "N03AF",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter293",
+    "ddinterName": "Carbamazepine"
+  },
+  {
+    "id": "carvedilol",
+    "name": "Carvedilol",
+    "synonyms": [],
+    "devanagari": [
+      "कार्वेडिलोल"
+    ],
+    "atcCode": "C07AG",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter305",
+    "ddinterName": "Carvedilol"
+  },
+  {
+    "id": "cefixime",
+    "name": "Cefixime",
+    "synonyms": [
+      "cefixime trihydrate"
+    ],
+    "devanagari": [
+      "सेफिक्सिम"
+    ],
+    "atcCode": "J01DD",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter319",
+    "ddinterName": "Cefixime"
+  },
+  {
+    "id": "cefpodoxime",
+    "name": "Cefpodoxime",
+    "synonyms": [
+      "cefpodoxime proxetil"
+    ],
+    "devanagari": [
+      "सेफ्पोडॉक्सिम"
+    ],
+    "atcCode": "J01DD",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter326",
+    "ddinterName": "Cefpodoxime"
+  },
+  {
+    "id": "cetirizine",
+    "name": "Cetirizine",
+    "synonyms": [
+      "cetirizine hydrochloride"
+    ],
+    "devanagari": [
+      "सिटिरिज़िन",
+      "सेट्रीज़िन"
+    ],
+    "atcCode": "R06AE",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter343",
+    "ddinterName": "Cetirizine"
+  },
+  {
+    "id": "chlorpheniramine",
+    "name": "Chlorpheniramine",
+    "synonyms": [
+      "chlorpheniramine maleate"
+    ],
+    "devanagari": [
+      "क्लोरफेनिरामाइन"
+    ],
+    "atcCode": "R06AB",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter362",
+    "ddinterName": "Chlorpheniramine"
+  },
+  {
+    "id": "chlorzoxazone",
+    "name": "Chlorzoxazone",
+    "synonyms": [],
+    "devanagari": [
+      "क्लोरज़ोक्साज़ोन"
+    ],
+    "atcCode": "M03BB",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter366",
+    "ddinterName": "Chlorzoxazone"
+  },
+  {
+    "id": "cholecalciferol",
+    "name": "Cholecalciferol",
+    "synonyms": [
+      "vitamin d3"
+    ],
+    "devanagari": [
+      "कोलेकैल्सिफेरॉल",
+      "विटामिन डी3"
+    ],
+    "atcCode": "A11CC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter367",
+    "ddinterName": "Cholecalciferol"
+  },
+  {
+    "id": "cilnidipine",
+    "name": "Cilnidipine",
+    "synonyms": [],
+    "devanagari": [
+      "सिल्निडिपिन"
+    ],
+    "atcCode": "C08CA14",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "ciprofloxacin",
+    "name": "Ciprofloxacin",
+    "synonyms": [
+      "ciprofloxacin hydrochloride"
+    ],
+    "devanagari": [
+      "सिप्रोफ्लोक्सासिन"
+    ],
+    "atcCode": "J01MA",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter384",
+    "ddinterName": "Ciprofloxacin"
+  },
+  {
+    "id": "clavulanic-acid",
+    "name": "Clavulanic Acid",
+    "synonyms": [
+      "potassium clavulanate",
+      "clavulanate"
+    ],
+    "devanagari": [
+      "क्लैव्युलैनिक एसिड"
+    ],
+    "atcCode": "J01CR02",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter394",
+    "ddinterName": "Clavulanic acid"
+  },
+  {
+    "id": "clobazam",
+    "name": "Clobazam",
+    "synonyms": [],
+    "devanagari": [
+      "क्लोबाज़म"
+    ],
+    "atcCode": "N05BA",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter401",
+    "ddinterName": "Clobazam"
+  },
+  {
+    "id": "clonazepam",
+    "name": "Clonazepam",
+    "synonyms": [],
+    "devanagari": [
+      "क्लोनाजेपाम"
+    ],
+    "atcCode": "N03AE",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter411",
+    "ddinterName": "Clonazepam"
+  },
+  {
+    "id": "clonidine",
+    "name": "Clonidine",
+    "synonyms": [
+      "clonidine hydrochloride"
+    ],
+    "devanagari": [
+      "क्लोनिडाइन"
+    ],
+    "atcCode": "C02AC",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter412",
+    "ddinterName": "Clonidine"
+  },
+  {
+    "id": "clopidogrel",
+    "name": "Clopidogrel",
+    "synonyms": [
+      "clopidogrel bisulfate"
+    ],
+    "devanagari": [
+      "क्लोपिडोग्रेल"
+    ],
+    "atcCode": "B01AC",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter413",
+    "ddinterName": "Clopidogrel"
+  },
+  {
+    "id": "cyanocobalamin",
+    "name": "Cyanocobalamin",
+    "synonyms": [],
+    "devanagari": [
+      "सायनोकोबालामिन"
+    ],
+    "atcCode": "B03BA01",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter451",
+    "ddinterName": "Cyanocobalamin"
+  },
+  {
+    "id": "dapagliflozin",
+    "name": "Dapagliflozin",
+    "synonyms": [],
+    "devanagari": [
+      "डापाग्लिफ्लोज़िन"
+    ],
+    "atcCode": "A10BD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter474",
+    "ddinterName": "Dapagliflozin"
+  },
+  {
+    "id": "dextromethorphan",
+    "name": "Dextromethorphan",
+    "synonyms": [
+      "dextromethorphan hydrobromide"
+    ],
+    "devanagari": [
+      "डेक्सट्रोमेथोर्फन"
+    ],
+    "atcCode": "N06AX",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter527",
+    "ddinterName": "Dextromethorphan"
+  },
+  {
+    "id": "diclofenac",
+    "name": "Diclofenac",
+    "synonyms": [
+      "diclofenac sodium",
+      "diclofenac potassium"
+    ],
+    "devanagari": [
+      "डाइक्लोफेनाक",
+      "डिक्लोफेनेक"
+    ],
+    "atcCode": "D11AX",
+    "atcGroup": "D",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter537",
+    "ddinterName": "Diclofenac"
+  },
+  {
+    "id": "dicyclomine",
+    "name": "Dicyclomine",
+    "synonyms": [
+      "dicycloverine"
+    ],
+    "devanagari": [
+      "डाइसाइक्लोमाइन",
+      "डाइसाइक्लोवेरिन"
+    ],
+    "atcCode": "A03AA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter543",
+    "ddinterName": "Dicyclomine"
+  },
+  {
+    "id": "domperidone",
+    "name": "Domperidone",
+    "synonyms": [],
+    "devanagari": [
+      "डोमपेरिडोन"
+    ],
+    "atcCode": "A03FA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "duloxetine",
+    "name": "Duloxetine",
+    "synonyms": [
+      "duloxetine hydrochloride"
+    ],
+    "devanagari": [
+      "डुलोक्सेटिन"
+    ],
+    "atcCode": "N06AX",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter608",
+    "ddinterName": "Duloxetine"
+  },
+  {
+    "id": "empagliflozin",
+    "name": "Empagliflozin",
+    "synonyms": [],
+    "devanagari": [
+      "एम्पाग्लिफ्लोज़िन"
+    ],
+    "atcCode": "A10BD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter636",
+    "ddinterName": "Empagliflozin"
+  },
+  {
+    "id": "escitalopram",
+    "name": "Escitalopram",
+    "synonyms": [
+      "escitalopram oxalate"
+    ],
+    "devanagari": [
+      "एस्किटालोप्राम"
+    ],
+    "atcCode": "N06AB",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter672",
+    "ddinterName": "Escitalopram"
+  },
+  {
+    "id": "esomeprazole",
+    "name": "Esomeprazole",
+    "synonyms": [
+      "esomeprazole magnesium"
+    ],
+    "devanagari": [
+      "एसोमेप्राजोल"
+    ],
+    "atcCode": "A02BC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter676",
+    "ddinterName": "Esomeprazole"
+  },
+  {
+    "id": "ferrous-ascorbate",
+    "name": "Ferrous Ascorbate",
+    "synonyms": [],
+    "devanagari": [
+      "फेरस एस्कॉर्बेट"
+    ],
+    "atcCode": "B03AA07",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter975",
+    "ddinterName": "Iron"
+  },
+  {
+    "id": "ferrous-fumarate",
+    "name": "Ferrous Fumarate",
+    "synonyms": [],
+    "devanagari": [
+      "फेरस फ्यूमरेट"
+    ],
+    "atcCode": "B03AA",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter725",
+    "ddinterName": "Ferrous fumarate"
+  },
+  {
+    "id": "fexofenadine",
+    "name": "Fexofenadine",
+    "synonyms": [
+      "fexofenadine hydrochloride"
+    ],
+    "devanagari": [
+      "फेक्सोफेनाडाइन"
+    ],
+    "atcCode": "R06AX",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter732",
+    "ddinterName": "Fexofenadine"
+  },
+  {
+    "id": "fluoxetine",
+    "name": "Fluoxetine",
+    "synonyms": [
+      "fluoxetine hydrochloride"
+    ],
+    "devanagari": [
+      "फ्लूओक्सेटीन"
+    ],
+    "atcCode": "N06AB",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter758",
+    "ddinterName": "Fluoxetine"
+  },
+  {
+    "id": "folic-acid",
+    "name": "Folic Acid",
+    "synonyms": [
+      "folate",
+      "vitamin b9"
+    ],
+    "devanagari": [
+      "फोलिक एसिड"
+    ],
+    "atcCode": "B03AD",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter771",
+    "ddinterName": "Folic acid"
+  },
+  {
+    "id": "formoterol",
+    "name": "Formoterol",
+    "synonyms": [
+      "formoterol fumarate"
+    ],
+    "devanagari": [
+      "फॉर्मोटेरोल"
+    ],
+    "atcCode": "R03AC",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter776",
+    "ddinterName": "Formoterol"
+  },
+  {
+    "id": "furosemide",
+    "name": "Furosemide",
+    "synonyms": [
+      "frusemide"
+    ],
+    "devanagari": [
+      "फ्यूरोसेमाइड"
+    ],
+    "atcCode": "C03CA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter790",
+    "ddinterName": "Furosemide"
+  },
+  {
+    "id": "glimepiride",
+    "name": "Glimepiride",
+    "synonyms": [],
+    "devanagari": [
+      "ग्लिमेपिराइड"
+    ],
+    "atcCode": "A10BB",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter825",
+    "ddinterName": "Glimepiride"
+  },
+  {
+    "id": "guaiphenesin",
+    "name": "Guaiphenesin",
+    "synonyms": [
+      "guaifenesin"
+    ],
+    "devanagari": [
+      "गुआइफेनेसिन"
+    ],
+    "atcCode": "R05CA",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "hydrochlorothiazide",
+    "name": "Hydrochlorothiazide",
+    "synonyms": [
+      "hctz"
+    ],
+    "devanagari": [
+      "हाइड्रोक्लोरोथियाजाइड"
+    ],
+    "atcCode": "C03AA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter883",
+    "ddinterName": "Hydrochlorothiazide"
+  },
+  {
+    "id": "ibuprofen",
+    "name": "Ibuprofen",
+    "synonyms": [],
+    "devanagari": [
+      "इबुप्रोफेन",
+      "आइबुप्रोफेन"
+    ],
+    "atcCode": "C01EB",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter900",
+    "ddinterName": "Ibuprofen"
+  },
+  {
+    "id": "ipratropium",
+    "name": "Ipratropium",
+    "synonyms": [
+      "ipratropium bromide"
+    ],
+    "devanagari": [
+      "इप्राट्रोपियम"
+    ],
+    "atcCode": "R01AX",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter970",
+    "ddinterName": "Ipratropium"
+  },
+  {
+    "id": "lansoprazole",
+    "name": "Lansoprazole",
+    "synonyms": [],
+    "devanagari": [
+      "लैनसोप्राजोल"
+    ],
+    "atcCode": "A02BC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1022",
+    "ddinterName": "Lansoprazole"
+  },
+  {
+    "id": "levocetirizine",
+    "name": "Levocetirizine",
+    "synonyms": [
+      "levocetirizine dihydrochloride"
+    ],
+    "devanagari": [
+      "लेवोसेटिरिज़िन"
+    ],
+    "atcCode": "R06AE",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1053",
+    "ddinterName": "Levocetirizine"
+  },
+  {
+    "id": "levosalbutamol",
+    "name": "Levosalbutamol",
+    "synonyms": [
+      "levalbuterol"
+    ],
+    "devanagari": [
+      "लेवोसालबुटामोल"
+    ],
+    "atcCode": "R03CC02",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1063",
+    "ddinterName": "Levosalbutamol"
+  },
+  {
+    "id": "levothyroxine",
+    "name": "Levothyroxine",
+    "synonyms": [
+      "thyroxine",
+      "l-thyroxine"
+    ],
+    "devanagari": [
+      "लेवोथायरोक्सिन",
+      "थायरोक्सिन"
+    ],
+    "atcCode": "H03AA",
+    "atcGroup": "H",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1064",
+    "ddinterName": "Levothyroxine"
+  },
+  {
+    "id": "linagliptin",
+    "name": "Linagliptin",
+    "synonyms": [],
+    "devanagari": [
+      "लिनाग्लिप्टिन"
+    ],
+    "atcCode": "A10BD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1070",
+    "ddinterName": "Linagliptin"
+  },
+  {
+    "id": "lorazepam",
+    "name": "Lorazepam",
+    "synonyms": [],
+    "devanagari": [
+      "लोराज़ेपाम"
+    ],
+    "atcCode": "N05BA",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1092",
+    "ddinterName": "Lorazepam"
+  },
+  {
+    "id": "mebeverine",
+    "name": "Mebeverine",
+    "synonyms": [],
+    "devanagari": [
+      "मेबेवेरिन"
+    ],
+    "atcCode": "A03AA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "mefenamic-acid",
+    "name": "Mefenamic Acid",
+    "synonyms": [],
+    "devanagari": [
+      "मेफेनामिक एसिड"
+    ],
+    "atcCode": "M01AG",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1139",
+    "ddinterName": "Mefenamic acid"
+  },
+  {
+    "id": "metformin",
+    "name": "Metformin",
+    "synonyms": [
+      "metformin hydrochloride"
+    ],
+    "devanagari": [
+      "मेटफॉर्मिन"
+    ],
+    "atcCode": "A10BA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1164",
+    "ddinterName": "Metformin"
+  },
+  {
+    "id": "methylcobalamin",
+    "name": "Methylcobalamin",
+    "synonyms": [
+      "mecobalamin"
+    ],
+    "devanagari": [
+      "मिथाइलकोबालामिन",
+      "मेकोबालामिन"
+    ],
+    "atcCode": "B03BA",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1136",
+    "ddinterName": "Mecobalamin"
+  },
+  {
+    "id": "metoprolol",
+    "name": "Metoprolol",
+    "synonyms": [
+      "metoprolol succinate",
+      "metoprolol tartrate"
+    ],
+    "devanagari": [
+      "मेटोप्रोलोल"
+    ],
+    "atcCode": "C07AB",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1200",
+    "ddinterName": "Metoprolol"
+  },
+  {
+    "id": "metronidazole",
+    "name": "Metronidazole",
+    "synonyms": [],
+    "devanagari": [
+      "मेट्रोनिडाजोल"
+    ],
+    "atcCode": "A01AB",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1202",
+    "ddinterName": "Metronidazole"
+  },
+  {
+    "id": "montelukast",
+    "name": "Montelukast",
+    "synonyms": [
+      "montelukast sodium"
+    ],
+    "devanagari": [
+      "मोंटेलुकास्ट"
+    ],
+    "atcCode": "R03DC",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1242",
+    "ddinterName": "Montelukast"
+  },
+  {
+    "id": "niacinamide",
+    "name": "Niacinamide",
+    "synonyms": [
+      "nicotinamide",
+      "vitamin b3"
+    ],
+    "devanagari": [
+      "नियासिनैमाइड"
+    ],
+    "atcCode": "A11HA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1289",
+    "ddinterName": "Nicotinamide"
+  },
+  {
+    "id": "norfloxacin",
+    "name": "Norfloxacin",
+    "synonyms": [],
+    "devanagari": [
+      "नॉरफ्लोक्सासिन"
+    ],
+    "atcCode": "J01MA",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1313",
+    "ddinterName": "Norfloxacin"
+  },
+  {
+    "id": "nortriptyline",
+    "name": "Nortriptyline",
+    "synonyms": [
+      "nortriptyline hydrochloride"
+    ],
+    "devanagari": [
+      "नॉरट्रिप्टिलाइन"
+    ],
+    "atcCode": "N06AA",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1316",
+    "ddinterName": "Nortriptyline"
+  },
+  {
+    "id": "ofloxacin",
+    "name": "Ofloxacin",
+    "synonyms": [],
+    "devanagari": [
+      "ओफ्लोक्सासिन"
+    ],
+    "atcCode": "J01MA",
+    "atcGroup": "J",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1325",
+    "ddinterName": "Ofloxacin"
+  },
+  {
+    "id": "olmesartan",
+    "name": "Olmesartan",
+    "synonyms": [
+      "olmesartan medoxomil"
+    ],
+    "devanagari": [
+      "ओल्मेसार्टन"
+    ],
+    "atcCode": "C09CA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1330",
+    "ddinterName": "Olmesartan"
+  },
+  {
+    "id": "omeprazole",
+    "name": "Omeprazole",
+    "synonyms": [
+      "omeprazole magnesium"
+    ],
+    "devanagari": [
+      "ओमेप्राजोल"
+    ],
+    "atcCode": "A02BC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1340",
+    "ddinterName": "Omeprazole"
+  },
+  {
+    "id": "ondansetron",
+    "name": "Ondansetron",
+    "synonyms": [
+      "ondansetron hydrochloride"
+    ],
+    "devanagari": [
+      "ओंडैनसेट्रॉन"
+    ],
+    "atcCode": "A04AA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1342",
+    "ddinterName": "Ondansetron"
+  },
+  {
+    "id": "pantoprazole",
+    "name": "Pantoprazole",
+    "synonyms": [
+      "pantoprazole sodium"
+    ],
+    "devanagari": [
+      "पैंटोप्राजोल"
+    ],
+    "atcCode": "A02BC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1388",
+    "ddinterName": "Pantoprazole"
+  },
+  {
+    "id": "pantothenic-acid",
+    "name": "Pantothenic Acid",
+    "synonyms": [
+      "calcium pantothenate",
+      "vitamin b5"
+    ],
+    "devanagari": [
+      "पैंटोथेनिक एसिड"
+    ],
+    "atcCode": "A11HA30",
+    "atcGroup": "",
+    "coveredByDDInterDownload": false,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "paracetamol",
+    "name": "Paracetamol",
+    "synonyms": [
+      "acetaminophen"
+    ],
+    "devanagari": [
+      "पैरासिटामोल"
+    ],
+    "atcCode": "N02AJ",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter14",
+    "ddinterName": "Acetaminophen"
+  },
+  {
+    "id": "pheniramine",
+    "name": "Pheniramine",
+    "synonyms": [
+      "pheniramine maleate"
+    ],
+    "devanagari": [
+      "फेनिरामाइन"
+    ],
+    "atcCode": "D04AA",
+    "atcGroup": "D",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "phenylephrine",
+    "name": "Phenylephrine",
+    "synonyms": [
+      "phenylephrine hydrochloride"
+    ],
+    "devanagari": [
+      "फेनिलेफ्राइन"
+    ],
+    "atcCode": "C01CA",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1453",
+    "ddinterName": "Phenylephrine"
+  },
+  {
+    "id": "propranolol",
+    "name": "Propranolol",
+    "synonyms": [
+      "propranolol hydrochloride"
+    ],
+    "devanagari": [
+      "प्रोप्रानोलोल"
+    ],
+    "atcCode": "C07AA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1539",
+    "ddinterName": "Propranolol"
+  },
+  {
+    "id": "pyridoxine",
+    "name": "Pyridoxine",
+    "synonyms": [
+      "vitamin b6"
+    ],
+    "devanagari": [
+      "पाइरिडोक्सिन"
+    ],
+    "atcCode": "A11HA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1549",
+    "ddinterName": "Pyridoxine"
+  },
+  {
+    "id": "rabeprazole",
+    "name": "Rabeprazole",
+    "synonyms": [
+      "rabeprazole sodium"
+    ],
+    "devanagari": [
+      "राबेप्राजोल"
+    ],
+    "atcCode": "A02BC",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1559",
+    "ddinterName": "Rabeprazole"
+  },
+  {
+    "id": "ranitidine",
+    "name": "Ranitidine",
+    "synonyms": [
+      "ranitidine hydrochloride"
+    ],
+    "devanagari": [
+      "रैनिटिडिन"
+    ],
+    "atcCode": "A02BA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1568",
+    "ddinterName": "Ranitidine"
+  },
+  {
+    "id": "riboflavin",
+    "name": "Riboflavin",
+    "synonyms": [
+      "vitamin b2"
+    ],
+    "devanagari": [
+      "राइबोफ्लेविन"
+    ],
+    "atcCode": "A11HA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "rivaroxaban",
+    "name": "Rivaroxaban",
+    "synonyms": [],
+    "devanagari": [
+      "रिवारोक्सैबन"
+    ],
+    "atcCode": "B01AF",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1609",
+    "ddinterName": "Rivaroxaban"
+  },
+  {
+    "id": "rosuvastatin",
+    "name": "Rosuvastatin",
+    "synonyms": [
+      "rosuvastatin calcium"
+    ],
+    "devanagari": [
+      "रोसुवास्टेटिन"
+    ],
+    "atcCode": "A10",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1622",
+    "ddinterName": "Rosuvastatin"
+  },
+  {
+    "id": "salbutamol",
+    "name": "Salbutamol",
+    "synonyms": [
+      "albuterol"
+    ],
+    "devanagari": [
+      "सालबुटामोल"
+    ],
+    "atcCode": "R03AC",
+    "atcGroup": "R",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1632",
+    "ddinterName": "Salbutamol"
+  },
+  {
+    "id": "semaglutide",
+    "name": "Semaglutide",
+    "synonyms": [],
+    "devanagari": [
+      "सेमाग्लूटाइड"
+    ],
+    "atcCode": "A10BJ",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1660",
+    "ddinterName": "Semaglutide"
+  },
+  {
+    "id": "serratiopeptidase",
+    "name": "Serratiopeptidase",
+    "synonyms": [
+      "serrapeptase"
+    ],
+    "devanagari": [
+      "सेराटियोपेप्टिडेस"
+    ],
+    "atcCode": "M09AB",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "sitagliptin",
+    "name": "Sitagliptin",
+    "synonyms": [
+      "sitagliptin phosphate"
+    ],
+    "devanagari": [
+      "सिटाग्लिप्टिन"
+    ],
+    "atcCode": "A10BD",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1679",
+    "ddinterName": "Sitagliptin"
+  },
+  {
+    "id": "spironolactone",
+    "name": "Spironolactone",
+    "synonyms": [],
+    "devanagari": [
+      "स्पिरोनोलैक्टोन"
+    ],
+    "atcCode": "C03DA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1707",
+    "ddinterName": "Spironolactone"
+  },
+  {
+    "id": "sucralfate",
+    "name": "Sucralfate",
+    "synonyms": [],
+    "devanagari": [
+      "सुक्रालफेट"
+    ],
+    "atcCode": "A02BX",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1717",
+    "ddinterName": "Sucralfate"
+  },
+  {
+    "id": "telmisartan",
+    "name": "Telmisartan",
+    "synonyms": [],
+    "devanagari": [
+      "टेल्मिसार्टन"
+    ],
+    "atcCode": "C09CA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1759",
+    "ddinterName": "Telmisartan"
+  },
+  {
+    "id": "thiamine",
+    "name": "Thiamine",
+    "synonyms": [
+      "thiamine hydrochloride",
+      "thiamine mononitrate",
+      "vitamin b1"
+    ],
+    "devanagari": [
+      "थायमिन"
+    ],
+    "atcCode": "A11DA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "thiocolchicoside",
+    "name": "Thiocolchicoside",
+    "synonyms": [],
+    "devanagari": [
+      "थायोकोलचिकोसाइड"
+    ],
+    "atcCode": "M03BX",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "ticagrelor",
+    "name": "Ticagrelor",
+    "synonyms": [],
+    "devanagari": [
+      "टिकाग्रेलोर"
+    ],
+    "atcCode": "B01AC",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1802",
+    "ddinterName": "Ticagrelor"
+  },
+  {
+    "id": "tinidazole",
+    "name": "Tinidazole",
+    "synonyms": [],
+    "devanagari": [
+      "टिनिडाजोल"
+    ],
+    "atcCode": "G01AF",
+    "atcGroup": "P",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1811",
+    "ddinterName": "Tinidazole"
+  },
+  {
+    "id": "tizanidine",
+    "name": "Tizanidine",
+    "synonyms": [],
+    "devanagari": [
+      "टिज़ैनिडाइन",
+      "टिजानिडीन"
+    ],
+    "atcCode": "M03BX",
+    "atcGroup": "M",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1821",
+    "ddinterName": "Tizanidine"
+  },
+  {
+    "id": "torsemide",
+    "name": "Torsemide",
+    "synonyms": [
+      "torasemide"
+    ],
+    "devanagari": [
+      "टॉर्सेमाइड"
+    ],
+    "atcCode": "C03CA",
+    "atcGroup": "C",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1836",
+    "ddinterName": "Torasemide"
+  },
+  {
+    "id": "trypsin-chymotrypsin",
+    "name": "Trypsin-Chymotrypsin",
+    "synonyms": [
+      "trypsin",
+      "chymotrypsin"
+    ],
+    "devanagari": [
+      "ट्रिप्सिन काइमोट्रिप्सिन"
+    ],
+    "atcCode": "B06AA",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "valproic-acid",
+    "name": "Valproic Acid",
+    "synonyms": [
+      "sodium valproate",
+      "divalproex"
+    ],
+    "devanagari": [
+      "वैल्परोइक एसिड"
+    ],
+    "atcCode": "N03AG",
+    "atcGroup": "N",
+    "coveredByDDInterDownload": false,
+    "ddinterId": "DDInter1913",
+    "ddinterName": "Valproic acid"
+  },
+  {
+    "id": "vildagliptin",
+    "name": "Vildagliptin",
+    "synonyms": [],
+    "devanagari": [
+      "विल्डाग्लिप्टिन"
+    ],
+    "atcCode": "A10BH",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": null,
+    "ddinterName": null
+  },
+  {
+    "id": "vitamin-e",
+    "name": "Vitamin E",
+    "synonyms": [
+      "tocopheryl acetate",
+      "tocopherol"
+    ],
+    "devanagari": [
+      "विटामिन ई"
+    ],
+    "atcCode": "A11HA",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1943",
+    "ddinterName": "Vitamin E"
+  },
+  {
+    "id": "warfarin",
+    "name": "Warfarin",
+    "synonyms": [
+      "warfarin sodium"
+    ],
+    "devanagari": [
+      "वारफारिन"
+    ],
+    "atcCode": "B01AA",
+    "atcGroup": "B",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1951",
+    "ddinterName": "Warfarin"
+  },
+  {
+    "id": "zinc-sulphate",
+    "name": "Zinc Sulphate",
+    "synonyms": [
+      "zinc sulfate"
+    ],
+    "devanagari": [
+      "जिंक सल्फेट"
+    ],
+    "atcCode": "A12CB",
+    "atcGroup": "A",
+    "coveredByDDInterDownload": true,
+    "ddinterId": "DDInter1966",
+    "ddinterName": "Zinc sulfate"
+  }
+]

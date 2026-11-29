@@ -1,0 +1,3269 @@
+[
+  {
+    "id": "aciloc-300mg",
+    "name": "Aciloc 300mg",
+    "aliases": [
+      "aciloc 300",
+      "aciloc 300 mg",
+      "aciloc 300mg",
+      "aciloc-300",
+      "aciloc-300-mg",
+      "aciloc-300mg",
+      "aciloc300",
+      "aciloc300mg",
+      "एसिलॉक 300"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ranitidine",
+        "strength": "300 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/aciloc-300mg-tablet-20s-lui28y-8240774"
+  },
+  {
+    "id": "aldactone-25mg",
+    "name": "Aldactone 25mg",
+    "aliases": [
+      "aldactone 25",
+      "aldactone 25 mg",
+      "aldactone 25mg",
+      "aldactone-25",
+      "aldactone-25-mg",
+      "aldactone-25mg",
+      "aldactone25",
+      "aldactone25mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "spironolactone",
+        "strength": "25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/aldactone-25mg-tablet-15s-lui7bl-8341211"
+  },
+  {
+    "id": "allegra-120mg",
+    "name": "Allegra 120mg",
+    "aliases": [
+      "allegra 120",
+      "allegra 120 mg",
+      "allegra 120mg",
+      "allegra-120",
+      "allegra-120-mg",
+      "allegra-120mg",
+      "allegra120",
+      "allegra120mg",
+      "एलेग्रा 120"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "fexofenadine",
+        "strength": "120 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/allegra-120mg-tablet-10s-lui6zf-8334576"
+  },
+  {
+    "id": "allegra-m",
+    "name": "Allegra M",
+    "aliases": [
+      "allegra m",
+      "allegra-m",
+      "allegram",
+      "एलेग्रा एम"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "fexofenadine",
+        "strength": "120 mg"
+      },
+      {
+        "genericId": "montelukast",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/allegra-m-tablet-10s-lufu3l-7507907"
+  },
+  {
+    "id": "alprax-1mg",
+    "name": "Alprax 1mg",
+    "aliases": [
+      "alprax 1",
+      "alprax 1 mg",
+      "alprax 1mg",
+      "alprax-1",
+      "alprax-1-mg",
+      "alprax-1mg",
+      "alprax1",
+      "alprax1mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "alprazolam",
+        "strength": "1 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/alprax-1mg-tablet-15s-luftv8-7504414"
+  },
+  {
+    "id": "amaryl-1mg",
+    "name": "Amaryl 1mg",
+    "aliases": [
+      "amaryl 1",
+      "amaryl 1 mg",
+      "amaryl 1mg",
+      "amaryl-1",
+      "amaryl-1-mg",
+      "amaryl-1mg",
+      "amaryl1",
+      "amaryl1mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "glimepiride",
+        "strength": "1 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/amaryl-1mg-tablet-30s-lui3iy-8266043"
+  },
+  {
+    "id": "amaryl-2",
+    "name": "Amaryl 2",
+    "aliases": [
+      "amaryl 2",
+      "amaryl-2",
+      "amaryl2",
+      "एमरिल 2"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "glimepiride",
+        "strength": "2 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/amaryl-2mg-tablet-30s-luh8zz-7956816"
+  },
+  {
+    "id": "amaryl-m-1mg",
+    "name": "Amaryl M 1mg",
+    "aliases": [
+      "amaryl m 1",
+      "amaryl m 1 mg",
+      "amaryl m 1mg",
+      "amaryl-m-1",
+      "amaryl-m-1-mg",
+      "amaryl-m-1mg",
+      "amarylm1",
+      "amarylm1mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "glimepiride",
+        "strength": "1 mg"
+      },
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/amaryl-m-1mg-tablet-20s-lui7jo-8345359"
+  },
+  {
+    "id": "amlokind-at",
+    "name": "Amlokind AT",
+    "aliases": [
+      "amlokind at",
+      "amlokind-at",
+      "amlokindat"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amlodipine",
+        "strength": "5 mg"
+      },
+      {
+        "genericId": "atenolol",
+        "strength": "50 mg"
+      }
+    ],
+    "sourceUrl": "https://pharmeasy.in/online-medicine-order/amlokind-at-5-50mg-strip-of-15-tablets-3121621"
+  },
+  {
+    "id": "amlong-5mg",
+    "name": "Amlong 5mg",
+    "aliases": [
+      "amlong 5",
+      "amlong 5 mg",
+      "amlong 5mg",
+      "amlong-5",
+      "amlong-5-mg",
+      "amlong-5mg",
+      "amlong5",
+      "amlong5mg",
+      "एमलॉन्ग 5"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amlodipine",
+        "strength": "5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/amlong-5mg-tablet-30s-lui3ns-8267153"
+  },
+  {
+    "id": "arkamin-100mcg",
+    "name": "Arkamin 100mcg",
+    "aliases": [
+      "arkamin 100",
+      "arkamin 100 mcg",
+      "arkamin 100mcg",
+      "arkamin-100",
+      "arkamin-100-mcg",
+      "arkamin-100mcg",
+      "arkamin100",
+      "arkamin100mcg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clonidine",
+        "strength": "100 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/arkamin-100mcg-tablet-30s-lui555-8298189"
+  },
+  {
+    "id": "ascoril-d-sugar-free",
+    "name": "Ascoril D",
+    "aliases": [
+      "ascoril d",
+      "ascoril d sugar free",
+      "ascoril-d",
+      "ascoril-d-sugar-free",
+      "ascorild",
+      "ascorildsugarfree"
+    ],
+    "form": "Syrup",
+    "ingredients": [
+      {
+        "genericId": "chlorpheniramine",
+        "strength": "2 mg"
+      },
+      {
+        "genericId": "dextromethorphan",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ascoril-d-sugar-free-syrup-100ml-msyk7z-16664771"
+  },
+  {
+    "id": "ascoril-ls",
+    "name": "Ascoril LS",
+    "aliases": [
+      "ascoril ls",
+      "ascoril-ls",
+      "ascorills"
+    ],
+    "form": "Syrup",
+    "ingredients": [
+      {
+        "genericId": "ambroxol",
+        "strength": "15 mg"
+      },
+      {
+        "genericId": "guaiphenesin",
+        "strength": "50 mg"
+      },
+      {
+        "genericId": "levosalbutamol",
+        "strength": "0.5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ascoril-ls-expectorant-100ml-lui2ur-8251156"
+  },
+  {
+    "id": "asthalin",
+    "name": "Asthalin",
+    "aliases": [
+      "asthalin",
+      "अस्थालिन"
+    ],
+    "form": "Inhaler",
+    "ingredients": [
+      {
+        "genericId": "salbutamol",
+        "strength": "100 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/asthalin-inhaler-200md-lui25w-8236682"
+  },
+  {
+    "id": "ativan-2mg",
+    "name": "Ativan 2mg",
+    "aliases": [
+      "ativan 2",
+      "ativan 2 mg",
+      "ativan 2mg",
+      "ativan-2",
+      "ativan-2-mg",
+      "ativan-2mg",
+      "ativan2",
+      "ativan2mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "lorazepam",
+        "strength": "2 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ativan-2mg-tablet-30s-lugdon-7886748"
+  },
+  {
+    "id": "atorva-10mg",
+    "name": "Atorva 10mg",
+    "aliases": [
+      "atorva 10",
+      "atorva 10 mg",
+      "atorva 10mg",
+      "atorva-10",
+      "atorva-10-mg",
+      "atorva-10mg",
+      "atorva10",
+      "atorva10mg",
+      "एटोरवा 10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "atorvastatin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/atorva-10mg-tablet-15s-lui341-8256716"
+  },
+  {
+    "id": "augmentin-625-duo",
+    "name": "Augmentin 625 Duo",
+    "aliases": [
+      "augmentin 625 duo",
+      "augmentin-625-duo",
+      "augmentin625duo",
+      "ऑगमेंटिन 625",
+      "ऑगमेंटिन 625 डुओ"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amoxicillin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "clavulanic-acid",
+        "strength": "125 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/augmentin-625-duo-tablet-10s-lui7t5-8350103"
+  },
+  {
+    "id": "avil-25mg",
+    "name": "Avil 25mg",
+    "aliases": [
+      "avil 25",
+      "avil 25 mg",
+      "avil 25mg",
+      "avil-25",
+      "avil-25-mg",
+      "avil-25mg",
+      "avil25",
+      "avil25mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "pheniramine",
+        "strength": "25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/avil-25mg-tablet-15s-lufuca-7516722"
+  },
+  {
+    "id": "azee-500mg",
+    "name": "Azee 500mg",
+    "aliases": [
+      "azee 500",
+      "azee 500 mg",
+      "azee 500mg",
+      "azee-500",
+      "azee-500-mg",
+      "azee-500mg",
+      "azee500",
+      "azee500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "azithromycin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/azee-500mg-tablet-5s-lui6ho-8325245"
+  },
+  {
+    "id": "azithral-500mg",
+    "name": "Azithral 500mg",
+    "aliases": [
+      "azithral 500",
+      "azithral 500 mg",
+      "azithral 500mg",
+      "azithral-500",
+      "azithral-500-mg",
+      "azithral-500mg",
+      "azithral500",
+      "azithral500mg",
+      "एजिथ्रल 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "azithromycin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/azithral-500mg-tablet-5s-lui4bl-8282180"
+  },
+  {
+    "id": "baclof-10",
+    "name": "Baclof 10",
+    "aliases": [
+      "baclof 10",
+      "baclof-10",
+      "baclof10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "baclofen",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/baclof-10-tablet-15s-mjf0s9-13409776"
+  },
+  {
+    "id": "becosules",
+    "name": "Becosules",
+    "aliases": [
+      "becosules",
+      "बिकोस्यूल्स"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "ascorbic-acid",
+        "strength": "150 mg"
+      },
+      {
+        "genericId": "biotin",
+        "strength": "100 mcg"
+      },
+      {
+        "genericId": "pantothenic-acid",
+        "strength": "50 mg"
+      },
+      {
+        "genericId": "cyanocobalamin",
+        "strength": "15 mcg"
+      },
+      {
+        "genericId": "folic-acid",
+        "strength": "1.5 mg"
+      },
+      {
+        "genericId": "niacinamide",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "pyridoxine",
+        "strength": "3 mg"
+      },
+      {
+        "genericId": "riboflavin",
+        "strength": "10 mg"
+      },
+      {
+        "genericId": "thiamine",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/becosules-capsule-20s-lui7c4-8341300"
+  },
+  {
+    "id": "betaloc-25mg",
+    "name": "Betaloc 25mg",
+    "aliases": [
+      "betaloc 25",
+      "betaloc 25 mg",
+      "betaloc 25mg",
+      "betaloc-25",
+      "betaloc-25-mg",
+      "betaloc-25mg",
+      "betaloc25",
+      "betaloc25mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metoprolol",
+        "strength": "25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/betaloc-25mg-tablet-20s-me0zb2-11643056"
+  },
+  {
+    "id": "bilashine",
+    "name": "Bilashine",
+    "aliases": [
+      "bilashine"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "bilastine",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/bilashine-tablet-10s-luftq2-7500753"
+  },
+  {
+    "id": "brilinta-90",
+    "name": "Brilinta 90",
+    "aliases": [
+      "brilinta 90",
+      "brilinta-90",
+      "brilinta90"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ticagrelor",
+        "strength": "90 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/brilinta-90mg-tablet-14s-lui44m-8277569"
+  },
+  {
+    "id": "budecort-200",
+    "name": "Budecort 200",
+    "aliases": [
+      "budecort 200",
+      "budecort-200",
+      "budecort200"
+    ],
+    "form": "Inhaler",
+    "ingredients": [
+      {
+        "genericId": "budesonide",
+        "strength": "200 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/budecort-200-inhaler-200md-lui7n4-8347000"
+  },
+  {
+    "id": "calpol-500",
+    "name": "Calpol 500",
+    "aliases": [
+      "calpol 500",
+      "calpol-500",
+      "calpol500",
+      "कैलपोल 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/calpol-500-tablet-15s-lui3td-8272904"
+  },
+  {
+    "id": "calpol-650",
+    "name": "Calpol 650",
+    "aliases": [
+      "calpol 650",
+      "calpol-650",
+      "calpol650",
+      "कैलपोल 650"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "650 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/calpol-650-tablet-15s-lui43a-8277408"
+  },
+  {
+    "id": "cardivas-3-125",
+    "name": "Cardivas 3.125",
+    "aliases": [
+      "cardivas 3 125",
+      "cardivas 3.125",
+      "cardivas-3-125",
+      "cardivas-3.125",
+      "cardivas3.125",
+      "cardivas3125"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "carvedilol",
+        "strength": "3.125 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cardivas-3125-tablet-15s-mbes47-10974864"
+  },
+  {
+    "id": "cetzine-10mg",
+    "name": "Cetzine 10mg",
+    "aliases": [
+      "cetzine 10",
+      "cetzine 10 mg",
+      "cetzine 10mg",
+      "cetzine-10",
+      "cetzine-10-mg",
+      "cetzine-10mg",
+      "cetzine10",
+      "cetzine10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cetirizine",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cetzine-10mg-tablet-15s-lufupw-7527166"
+  },
+  {
+    "id": "chymoral-forte",
+    "name": "Chymoral Forte",
+    "aliases": [
+      "chymoral forte",
+      "chymoral-forte",
+      "chymoralforte"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "trypsin-chymotrypsin",
+        "strength": "100000 AU"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/chymoral-forte-tablet-20s-lui6uz-8332506"
+  },
+  {
+    "id": "cifran-500mg",
+    "name": "Cifran 500mg",
+    "aliases": [
+      "cifran 500",
+      "cifran 500 mg",
+      "cifran 500mg",
+      "cifran-500",
+      "cifran-500-mg",
+      "cifran-500mg",
+      "cifran500",
+      "cifran500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ciprofloxacin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cifran-500mg-tablet-10s-lufur9-7518095"
+  },
+  {
+    "id": "cilacar-10",
+    "name": "Cilacar 10",
+    "aliases": [
+      "cilacar 10",
+      "cilacar-10",
+      "cilacar10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cilnidipine",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cilacar-10-tablet-15s-lui7s9-8349636"
+  },
+  {
+    "id": "cipcal-500mg",
+    "name": "Cipcal 500mg",
+    "aliases": [
+      "cipcal 500",
+      "cipcal 500 mg",
+      "cipcal 500mg",
+      "cipcal-500",
+      "cipcal-500-mg",
+      "cipcal-500mg",
+      "cipcal500",
+      "cipcal500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "calcium-carbonate",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "cholecalciferol",
+        "strength": "250 IU"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cipcal-500mg-tablet-15s-lui1st-8228141"
+  },
+  {
+    "id": "ciplar-10mg",
+    "name": "Ciplar 10mg",
+    "aliases": [
+      "ciplar 10",
+      "ciplar 10 mg",
+      "ciplar 10mg",
+      "ciplar-10",
+      "ciplar-10-mg",
+      "ciplar-10mg",
+      "ciplar10",
+      "ciplar10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "propranolol",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ciplar-10mg-tablet-15s-lui7ai-8340476"
+  },
+  {
+    "id": "ciplox-500mg",
+    "name": "Ciplox 500mg",
+    "aliases": [
+      "ciplox 500",
+      "ciplox 500 mg",
+      "ciplox 500mg",
+      "ciplox-500",
+      "ciplox-500-mg",
+      "ciplox-500mg",
+      "ciplox500",
+      "ciplox500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ciprofloxacin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ciplox-500mg-tablet-10s-lufuqf-7523402"
+  },
+  {
+    "id": "clavam-625mg",
+    "name": "Clavam 625mg",
+    "aliases": [
+      "clavam 625",
+      "clavam 625 mg",
+      "clavam 625mg",
+      "clavam-625",
+      "clavam-625-mg",
+      "clavam-625mg",
+      "clavam625",
+      "clavam625mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amoxicillin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "clavulanic-acid",
+        "strength": "125 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/clavam-625mg-tablet-10s-lui7yj-8353008"
+  },
+  {
+    "id": "clonafit-md-0-50mg",
+    "name": "Clonafit MD 0.50mg",
+    "aliases": [
+      "clonafit md 0 50mg",
+      "clonafit md 0.50",
+      "clonafit md 0.50 mg",
+      "clonafit md 0.50mg",
+      "clonafit-md-0-50mg",
+      "clonafit-md-0.50",
+      "clonafit-md-0.50-mg",
+      "clonafit-md-0.50mg",
+      "clonafitmd0.50",
+      "clonafitmd0.50mg",
+      "clonafitmd050mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clonazepam",
+        "strength": "0.5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/clonafit-md-050mg-tablet-10s-lugq37-7998402"
+  },
+  {
+    "id": "clopilet-75mg",
+    "name": "Clopilet 75mg",
+    "aliases": [
+      "clopilet 75",
+      "clopilet 75 mg",
+      "clopilet 75mg",
+      "clopilet-75",
+      "clopilet-75-mg",
+      "clopilet-75mg",
+      "clopilet75",
+      "clopilet75mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clopidogrel",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/clopilet-75mg-tablet-15s-lui4it-8286255"
+  },
+  {
+    "id": "clopilet-a-75",
+    "name": "Clopilet A 75",
+    "aliases": [
+      "clopilet a 75",
+      "clopilet-a-75",
+      "clopileta75"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "75 mg"
+      },
+      {
+        "genericId": "clopidogrel",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/clopilet-a-75-capsule-15s-lui6op-8329564"
+  },
+  {
+    "id": "colospa-135mg",
+    "name": "Colospa 135mg",
+    "aliases": [
+      "colospa 135",
+      "colospa 135 mg",
+      "colospa 135mg",
+      "colospa-135",
+      "colospa-135-mg",
+      "colospa-135mg",
+      "colospa135",
+      "colospa135mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "mebeverine",
+        "strength": "135 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/colospa-135mg-tablet-15s-lufuvs-7528920"
+  },
+  {
+    "id": "combiflam",
+    "name": "Combiflam",
+    "aliases": [
+      "combiflam",
+      "कॉम्बीफ्लेम",
+      "कॉम्बीफ्लैम"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ibuprofen",
+        "strength": "400 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/combiflam-tablet-20s-lui7zg-8353314"
+  },
+  {
+    "id": "crocin-650mg",
+    "name": "Crocin 650mg",
+    "aliases": [
+      "crocin 650",
+      "crocin 650 mg",
+      "crocin 650mg",
+      "crocin-650",
+      "crocin-650-mg",
+      "crocin-650mg",
+      "crocin650",
+      "crocin650mg",
+      "क्रोसिन 650"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "650 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/crocin-650mg-tablet-15s-lui5um-8314015"
+  },
+  {
+    "id": "crocin-advance",
+    "name": "Crocin Advance",
+    "aliases": [
+      "crocin advance",
+      "crocin-advance",
+      "crocinadvance",
+      "क्रोसिन एडवांस"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/crocin-advance-tablet-20s-lxelk2-8465065"
+  },
+  {
+    "id": "cyclopam",
+    "name": "Cyclopam",
+    "aliases": [
+      "cyclopam"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "dicyclomine",
+        "strength": "20 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/cyclopam-tablet-10s-lui7mb-8346894"
+  },
+  {
+    "id": "deplatt-75mg",
+    "name": "Deplatt 75mg",
+    "aliases": [
+      "deplatt 75",
+      "deplatt 75 mg",
+      "deplatt 75mg",
+      "deplatt-75",
+      "deplatt-75-mg",
+      "deplatt-75mg",
+      "deplatt75",
+      "deplatt75mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clopidogrel",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/deplatt-75mg-tablet-15s-lui6bj-8321841"
+  },
+  {
+    "id": "deplatt-a-75mg",
+    "name": "Deplatt A 75mg",
+    "aliases": [
+      "deplatt a 75",
+      "deplatt a 75 mg",
+      "deplatt a 75mg",
+      "deplatt-a-75",
+      "deplatt-a-75-mg",
+      "deplatt-a-75mg",
+      "deplatta75",
+      "deplatta75mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "75 mg"
+      },
+      {
+        "genericId": "clopidogrel",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/deplatt-a-75mg-tablet-15s-lufty6-7504888"
+  },
+  {
+    "id": "disprin-regular-325mg",
+    "name": "Disprin Regular 325mg",
+    "aliases": [
+      "disprin regular 325",
+      "disprin regular 325 mg",
+      "disprin regular 325mg",
+      "disprin-regular-325",
+      "disprin-regular-325-mg",
+      "disprin-regular-325mg",
+      "disprinregular325",
+      "disprinregular325mg",
+      "डिस्प्रिन",
+      "डिस्प्रिन 325"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://pharmeasy.in/online-medicine-order/disprin-regular-325mg-tablet-10-s-213369"
+  },
+  {
+    "id": "dolo-500",
+    "name": "Dolo 500",
+    "aliases": [
+      "dolo 500",
+      "dolo-500",
+      "dolo500",
+      "डोलो 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/dolo-500mg-tablet-15s-lui7mb-8346671"
+  },
+  {
+    "id": "dolo-650",
+    "name": "Dolo 650",
+    "aliases": [
+      "dolo 650",
+      "dolo-650",
+      "dolo650",
+      "डोलो 650"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "paracetamol",
+        "strength": "650 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/dolo-650-tablet-15s-lui1wb-8231049"
+  },
+  {
+    "id": "domstal-10mg",
+    "name": "Domstal 10mg",
+    "aliases": [
+      "domstal 10",
+      "domstal 10 mg",
+      "domstal 10mg",
+      "domstal-10",
+      "domstal-10-mg",
+      "domstal-10mg",
+      "domstal10",
+      "domstal10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/domstal-10mg-tablet-10s-lui2js-8246284"
+  },
+  {
+    "id": "dulane-20mg",
+    "name": "Dulane 20mg",
+    "aliases": [
+      "dulane 20",
+      "dulane 20 mg",
+      "dulane 20mg",
+      "dulane-20",
+      "dulane-20-mg",
+      "dulane-20mg",
+      "dulane20",
+      "dulane20mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "duloxetine",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/dulane-20mg-capsule-10s-lui6af-8321205"
+  },
+  {
+    "id": "duolin-3",
+    "name": "Duolin 3",
+    "aliases": [
+      "duolin 3",
+      "duolin-3",
+      "duolin3"
+    ],
+    "form": "Inhaler",
+    "ingredients": [
+      {
+        "genericId": "ipratropium",
+        "strength": "500 mcg"
+      },
+      {
+        "genericId": "levosalbutamol",
+        "strength": "1.25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/duolin-3-respules-5x3ml-lui75j-8337873"
+  },
+  {
+    "id": "dytor-10mg",
+    "name": "Dytor 10mg",
+    "aliases": [
+      "dytor 10",
+      "dytor 10 mg",
+      "dytor 10mg",
+      "dytor-10",
+      "dytor-10-mg",
+      "dytor-10mg",
+      "dytor10",
+      "dytor10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "torsemide",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/dytor-10mg-tablet-15s-lui50v-8296575"
+  },
+  {
+    "id": "ecosprin-150",
+    "name": "Ecosprin 150",
+    "aliases": [
+      "ecosprin 150",
+      "ecosprin-150",
+      "ecosprin150",
+      "इकोस्प्रिन 150"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "150 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ecosprin-150-tablet-14s-lui1nr-8224578"
+  },
+  {
+    "id": "ecosprin-75",
+    "name": "Ecosprin 75",
+    "aliases": [
+      "ecosprin 75",
+      "ecosprin-75",
+      "ecosprin75",
+      "इकोस्प्रिन 75"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ecosprin-75-tablet-14s-lufv83-7529175"
+  },
+  {
+    "id": "ecosprin-av-150mg",
+    "name": "Ecosprin AV 150mg",
+    "aliases": [
+      "ecosprin av 150",
+      "ecosprin av 150 mg",
+      "ecosprin av 150mg",
+      "ecosprin-av-150",
+      "ecosprin-av-150-mg",
+      "ecosprin-av-150mg",
+      "ecosprinav150",
+      "ecosprinav150mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "150 mg"
+      },
+      {
+        "genericId": "atorvastatin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ecosprin-av-150mg-capsule-15s-lui5t5-8311327"
+  },
+  {
+    "id": "ecosprin-av-75mg",
+    "name": "Ecosprin AV 75mg",
+    "aliases": [
+      "ecosprin av 75",
+      "ecosprin av 75 mg",
+      "ecosprin av 75mg",
+      "ecosprin-av-75",
+      "ecosprin-av-75-mg",
+      "ecosprin-av-75mg",
+      "ecosprinav75",
+      "ecosprinav75mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "75 mg"
+      },
+      {
+        "genericId": "atorvastatin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ecosprin-av-75mg-capsule-15s-lui2by-8240272"
+  },
+  {
+    "id": "ecosprin-gold-40",
+    "name": "Ecosprin Gold 40",
+    "aliases": [
+      "ecosprin gold 40",
+      "ecosprin-gold-40",
+      "ecospringold40"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "aspirin",
+        "strength": "75 mg"
+      },
+      {
+        "genericId": "atorvastatin",
+        "strength": "40 mg"
+      },
+      {
+        "genericId": "clopidogrel",
+        "strength": "75 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ecosprin-gold-40-capsule-15s-lui6ea-8323485"
+  },
+  {
+    "id": "eliquis-5mg",
+    "name": "Eliquis 5mg",
+    "aliases": [
+      "eliquis 5",
+      "eliquis 5 mg",
+      "eliquis 5mg",
+      "eliquis-5",
+      "eliquis-5-mg",
+      "eliquis-5mg",
+      "eliquis5",
+      "eliquis5mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "apixaban",
+        "strength": "5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/eliquis-5mg-tablet-10s-lufumk-7529566"
+  },
+  {
+    "id": "eltroxin-50mcg",
+    "name": "Eltroxin 50mcg",
+    "aliases": [
+      "eltroxin 50",
+      "eltroxin 50 mcg",
+      "eltroxin 50mcg",
+      "eltroxin-50",
+      "eltroxin-50-mcg",
+      "eltroxin-50mcg",
+      "eltroxin50",
+      "eltroxin50mcg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levothyroxine",
+        "strength": "50 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/eltroxin-50mcg-tablet-120s-lui29y-8239239"
+  },
+  {
+    "id": "emeset-4mg",
+    "name": "Emeset 4mg",
+    "aliases": [
+      "emeset 4",
+      "emeset 4 mg",
+      "emeset 4mg",
+      "emeset-4",
+      "emeset-4-mg",
+      "emeset-4mg",
+      "emeset4",
+      "emeset4mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ondansetron",
+        "strength": "4 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/emeset-4mg-tablet-10s-lufura-7517787"
+  },
+  {
+    "id": "encorate-chrono-300mg",
+    "name": "Encorate Chrono 300mg",
+    "aliases": [
+      "encorate chrono 300",
+      "encorate chrono 300 mg",
+      "encorate chrono 300mg",
+      "encorate-chrono-300",
+      "encorate-chrono-300-mg",
+      "encorate-chrono-300mg",
+      "encoratechrono300",
+      "encoratechrono300mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "valproic-acid",
+        "strength": "200 mg"
+      },
+      {
+        "genericId": "valproic-acid",
+        "strength": "87 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/encorate-chrono-300mg-tablet-10s-lui6fr-8324300"
+  },
+  {
+    "id": "evion-400",
+    "name": "Evion 400",
+    "aliases": [
+      "evion 400",
+      "evion-400",
+      "evion400"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "vitamin-e",
+        "strength": "400 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/evion-400mg-capsule-20s-lui61e-8316805"
+  },
+  {
+    "id": "flexon",
+    "name": "Flexon",
+    "aliases": [
+      "flexon"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ibuprofen",
+        "strength": "400 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/flexon-tablet-15s-lui6zf-8334932"
+  },
+  {
+    "id": "flexon-mr",
+    "name": "Flexon MR",
+    "aliases": [
+      "flexon mr",
+      "flexon-mr",
+      "flexonmr"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "chlorzoxazone",
+        "strength": "250 mg"
+      },
+      {
+        "genericId": "ibuprofen",
+        "strength": "400 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://pharmeasy.in/online-medicine-order/flexon-mr-tablet-47403"
+  },
+  {
+    "id": "flunil-20mg",
+    "name": "Flunil 20mg",
+    "aliases": [
+      "flunil 20",
+      "flunil 20 mg",
+      "flunil 20mg",
+      "flunil-20",
+      "flunil-20-mg",
+      "flunil-20mg",
+      "flunil20",
+      "flunil20mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "fluoxetine",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/flunil-20mg-capsule-10s-lui1nu-8226184"
+  },
+  {
+    "id": "forxiga-10mg",
+    "name": "Forxiga 10mg",
+    "aliases": [
+      "forxiga 10",
+      "forxiga 10 mg",
+      "forxiga 10mg",
+      "forxiga-10",
+      "forxiga-10-mg",
+      "forxiga-10mg",
+      "forxiga10",
+      "forxiga10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "dapagliflozin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/forxiga-10mg-tablet-14s-lui5tw-8314379"
+  },
+  {
+    "id": "frisium-10mg",
+    "name": "Frisium 10mg",
+    "aliases": [
+      "frisium 10",
+      "frisium 10 mg",
+      "frisium 10mg",
+      "frisium-10",
+      "frisium-10-mg",
+      "frisium-10mg",
+      "frisium10",
+      "frisium10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clobazam",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/frisium-10mg-tablet-15s-luglx6-7687093"
+  },
+  {
+    "id": "galvus-met-50-500mg",
+    "name": "Galvus Met 50/500mg",
+    "aliases": [
+      "galvus met 50 500mg",
+      "galvus met 50/500",
+      "galvus met 50/500 mg",
+      "galvus met 50/500mg",
+      "galvus-met-50-500mg",
+      "galvus-met-50/500",
+      "galvus-met-50/500-mg",
+      "galvus-met-50/500mg",
+      "galvusmet50/500",
+      "galvusmet50/500mg",
+      "galvusmet50500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "vildagliptin",
+        "strength": "50 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/galvus-met-50500mg-tablet-15s-lui5rh-8319806"
+  },
+  {
+    "id": "gemcal",
+    "name": "Gemcal",
+    "aliases": [
+      "gemcal"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "calcitriol",
+        "strength": "0.25 mcg"
+      },
+      {
+        "genericId": "calcium-carbonate",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "zinc-sulphate",
+        "strength": "7.5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/gemcal-capsule-15s-lui3pv-8270402"
+  },
+  {
+    "id": "glycomet-500-sr",
+    "name": "Glycomet 500 SR",
+    "aliases": [
+      "glycomet 500 sr",
+      "glycomet-500-sr",
+      "glycomet500sr",
+      "ग्लाइकोमेट 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/glycomet-500-sr-tablet-20s-lufui7-7514003"
+  },
+  {
+    "id": "glycomet-gp-1mg",
+    "name": "Glycomet GP 1mg",
+    "aliases": [
+      "glycomet gp 1",
+      "glycomet gp 1 mg",
+      "glycomet gp 1mg",
+      "glycomet-gp-1",
+      "glycomet-gp-1-mg",
+      "glycomet-gp-1mg",
+      "glycometgp1",
+      "glycometgp1mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "glimepiride",
+        "strength": "1 mg"
+      },
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/glycomet-gp-1mg-tablet-15s-lui6mn-8327787"
+  },
+  {
+    "id": "glycomet-gp-2",
+    "name": "Glycomet GP 2",
+    "aliases": [
+      "glycomet gp 2",
+      "glycomet-gp-2",
+      "glycometgp2"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "glimepiride",
+        "strength": "2 mg"
+      },
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/glycomet-gp-2mg-tablet-15s-lui3fi-8263396"
+  },
+  {
+    "id": "inderal-10mg",
+    "name": "Inderal 10mg",
+    "aliases": [
+      "inderal 10",
+      "inderal 10 mg",
+      "inderal 10mg",
+      "inderal-10",
+      "inderal-10-mg",
+      "inderal-10mg",
+      "inderal10",
+      "inderal10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "propranolol",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/inderal-10mg-tablet-15s-lui15d-8214829"
+  },
+  {
+    "id": "jalra-50mg",
+    "name": "Jalra 50mg",
+    "aliases": [
+      "jalra 50",
+      "jalra 50 mg",
+      "jalra 50mg",
+      "jalra-50",
+      "jalra-50-mg",
+      "jalra-50mg",
+      "jalra50",
+      "jalra50mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "vildagliptin",
+        "strength": "50 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/jalra-50mg-tablet-15s-lui7h0-8343931"
+  },
+  {
+    "id": "jalra-m-50-500mg",
+    "name": "Jalra M 50/500mg",
+    "aliases": [
+      "jalra m 50 500mg",
+      "jalra m 50/500",
+      "jalra m 50/500 mg",
+      "jalra m 50/500mg",
+      "jalra-m-50-500mg",
+      "jalra-m-50/500",
+      "jalra-m-50/500-mg",
+      "jalra-m-50/500mg",
+      "jalram50/500",
+      "jalram50/500mg",
+      "jalram50500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "vildagliptin",
+        "strength": "50 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/jalra-m-50500mg-tablet-15s-lui7u7-8351164"
+  },
+  {
+    "id": "janumet-50-500mg",
+    "name": "Janumet 50/500mg",
+    "aliases": [
+      "janumet 50 500mg",
+      "janumet 50/500",
+      "janumet 50/500 mg",
+      "janumet 50/500mg",
+      "janumet-50-500mg",
+      "janumet-50/500",
+      "janumet-50/500-mg",
+      "janumet-50/500mg",
+      "janumet50/500",
+      "janumet50/500mg",
+      "janumet50500mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metformin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "sitagliptin",
+        "strength": "50 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/janumet-50500mg-tablet-15s-lui1v7-8229523"
+  },
+  {
+    "id": "jardiance-10mg",
+    "name": "Jardiance 10mg",
+    "aliases": [
+      "jardiance 10",
+      "jardiance 10 mg",
+      "jardiance 10mg",
+      "jardiance-10",
+      "jardiance-10-mg",
+      "jardiance-10mg",
+      "jardiance10",
+      "jardiance10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "empagliflozin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/jardiance-10mg-tablet-10s-lui5tg-8310804"
+  },
+  {
+    "id": "lanzol-30mg",
+    "name": "Lanzol 30mg",
+    "aliases": [
+      "lanzol 30",
+      "lanzol 30 mg",
+      "lanzol 30mg",
+      "lanzol-30",
+      "lanzol-30-mg",
+      "lanzol-30mg",
+      "lanzol30",
+      "lanzol30mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "lansoprazole",
+        "strength": "30 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/lanzol-30mg-capsule-10s-luhadp-7980401"
+  },
+  {
+    "id": "lasix-40mg",
+    "name": "Lasix 40mg",
+    "aliases": [
+      "lasix 40",
+      "lasix 40 mg",
+      "lasix 40mg",
+      "lasix-40",
+      "lasix-40-mg",
+      "lasix-40mg",
+      "lasix40",
+      "lasix40mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "furosemide",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/lasix-40mg-tablet-15s-lui3hh-8264605"
+  },
+  {
+    "id": "levocet-5mg",
+    "name": "Levocet 5mg",
+    "aliases": [
+      "levocet 5",
+      "levocet 5 mg",
+      "levocet 5mg",
+      "levocet-5",
+      "levocet-5-mg",
+      "levocet-5mg",
+      "levocet5",
+      "levocet5mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levocetirizine",
+        "strength": "5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/levocet-5mg-tablet-10s-lufuuj-7529005"
+  },
+  {
+    "id": "levolin",
+    "name": "Levolin",
+    "aliases": [
+      "levolin"
+    ],
+    "form": "Inhaler",
+    "ingredients": [
+      {
+        "genericId": "levosalbutamol",
+        "strength": "50 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/levolin-with-dose-counter-200md-inhaler-12g-mk3mjy-13602162"
+  },
+  {
+    "id": "limcee-500mg",
+    "name": "Limcee 500mg",
+    "aliases": [
+      "limcee 500",
+      "limcee 500 mg",
+      "limcee 500mg",
+      "limcee-500",
+      "limcee-500-mg",
+      "limcee-500mg",
+      "limcee500",
+      "limcee500mg",
+      "लिम्सी 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ascorbic-acid",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "ascorbic-acid",
+        "strength": "400 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/limcee-orange-flavour-500mg-chewable-tablet-15s-lufugl-7515349"
+  },
+  {
+    "id": "lonazep-md-0-25mg",
+    "name": "Lonazep MD 0.25mg",
+    "aliases": [
+      "lonazep md 0 25mg",
+      "lonazep md 0.25",
+      "lonazep md 0.25 mg",
+      "lonazep md 0.25mg",
+      "lonazep-md-0-25mg",
+      "lonazep-md-0.25",
+      "lonazep-md-0.25-mg",
+      "lonazep-md-0.25mg",
+      "lonazepmd0.25",
+      "lonazepmd0.25mg",
+      "lonazepmd025mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clonazepam",
+        "strength": "0.25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/lonazep-md-025mg-tablet-10s-lufv6s-7531295"
+  },
+  {
+    "id": "meftal-500",
+    "name": "Meftal 500",
+    "aliases": [
+      "meftal 500",
+      "meftal-500",
+      "meftal500",
+      "मेफ्टाल 500"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "mefenamic-acid",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/meftal-500mg-tablet-10s-lui28b-8238313"
+  },
+  {
+    "id": "meftal-forte",
+    "name": "Meftal Forte",
+    "aliases": [
+      "meftal forte",
+      "meftal-forte",
+      "meftalforte"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "mefenamic-acid",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/meftal-forte-tablet-10s-lui57u-8299650"
+  },
+  {
+    "id": "meftal-spas",
+    "name": "Meftal Spas",
+    "aliases": [
+      "meftal spas",
+      "meftal-spas",
+      "meftalspas",
+      "मेफ्टाल स्पास"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "dicyclomine",
+        "strength": "10 mg"
+      },
+      {
+        "genericId": "mefenamic-acid",
+        "strength": "250 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/meftal-spas-tablet-10s-lui57u-8299370"
+  },
+  {
+    "id": "metosartan-50mg",
+    "name": "Metosartan 50mg",
+    "aliases": [
+      "metosartan 50",
+      "metosartan 50 mg",
+      "metosartan 50mg",
+      "metosartan-50",
+      "metosartan-50-mg",
+      "metosartan-50mg",
+      "metosartan50",
+      "metosartan50mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metoprolol",
+        "strength": "50 mg"
+      },
+      {
+        "genericId": "telmisartan",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/metosartan-50mg-tablet-10s-lui7tb-8350251"
+  },
+  {
+    "id": "metrogyl-400",
+    "name": "Metrogyl 400",
+    "aliases": [
+      "metrogyl 400",
+      "metrogyl-400",
+      "metrogyl400"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "metronidazole",
+        "strength": "400 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/metrogyl-400-tablet-20s-lxzf9b-8477359"
+  },
+  {
+    "id": "monocef-o-200mg",
+    "name": "Monocef O 200mg",
+    "aliases": [
+      "monocef o 200",
+      "monocef o 200 mg",
+      "monocef o 200mg",
+      "monocef-o-200",
+      "monocef-o-200-mg",
+      "monocef-o-200mg",
+      "monocefo200",
+      "monocefo200mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cefpodoxime",
+        "strength": "200 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/monocef-o-200mg-tablet-10s-lui2z5-8253706"
+  },
+  {
+    "id": "montair-10mg",
+    "name": "Montair 10mg",
+    "aliases": [
+      "montair 10",
+      "montair 10 mg",
+      "montair 10mg",
+      "montair-10",
+      "montair-10-mg",
+      "montair-10mg",
+      "montair10",
+      "montair10mg",
+      "मॉन्टैर 10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "montelukast",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/montair-10mg-tablet-15s-lui6fm-8324233"
+  },
+  {
+    "id": "montair-lc",
+    "name": "Montair LC",
+    "aliases": [
+      "montair lc",
+      "montair-lc",
+      "montairlc",
+      "मॉन्टैर एलसी"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levocetirizine",
+        "strength": "5 mg"
+      },
+      {
+        "genericId": "montelukast",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/montair-lc-tablet-15s-lui1k6-8223458"
+  },
+  {
+    "id": "monticope",
+    "name": "Monticope",
+    "aliases": [
+      "monticope"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levocetirizine",
+        "strength": "5 mg"
+      },
+      {
+        "genericId": "montelukast",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/monticope-tablet-10s-lufv1w-7528117"
+  },
+  {
+    "id": "moxikind-cv-625mg",
+    "name": "Moxikind CV 625mg",
+    "aliases": [
+      "moxikind cv 625",
+      "moxikind cv 625 mg",
+      "moxikind cv 625mg",
+      "moxikind-cv-625",
+      "moxikind-cv-625-mg",
+      "moxikind-cv-625mg",
+      "moxikindcv625",
+      "moxikindcv625mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amoxicillin",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "clavulanic-acid",
+        "strength": "125 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/moxikind-cv-625mg-tablet-10s-lui5t5-8312503"
+  },
+  {
+    "id": "neurobion-plus",
+    "name": "Neurobion Plus",
+    "aliases": [
+      "neurobion plus",
+      "neurobion-plus",
+      "neurobionplus"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "methylcobalamin",
+        "strength": "750 mcg"
+      },
+      {
+        "genericId": "niacinamide",
+        "strength": "45 mg"
+      },
+      {
+        "genericId": "pyridoxine",
+        "strength": "1.5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/neurobion-plus-tablet-15s-lyjvsu-8487689"
+  },
+  {
+    "id": "nexito-10",
+    "name": "Nexito 10",
+    "aliases": [
+      "nexito 10",
+      "nexito-10",
+      "nexito10",
+      "नेक्सिटो 10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "escitalopram",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/nexito-10-tablet-15s-m96zdk-10063875"
+  },
+  {
+    "id": "nexpro-40mg",
+    "name": "Nexpro 40mg",
+    "aliases": [
+      "nexpro 40",
+      "nexpro 40 mg",
+      "nexpro 40mg",
+      "nexpro-40",
+      "nexpro-40-mg",
+      "nexpro-40mg",
+      "nexpro40",
+      "nexpro40mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "esomeprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/nexpro-40mg-tablet-15s-lui25n-8237922"
+  },
+  {
+    "id": "nexpro-rd-40mg",
+    "name": "Nexpro RD 40mg",
+    "aliases": [
+      "nexpro rd 40",
+      "nexpro rd 40 mg",
+      "nexpro rd 40mg",
+      "nexpro-rd-40",
+      "nexpro-rd-40-mg",
+      "nexpro-rd-40mg",
+      "nexprord40",
+      "nexprord40mg"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "30 mg"
+      },
+      {
+        "genericId": "esomeprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/nexpro-rd-40mg-capsule-10s-lui3ju-8268466"
+  },
+  {
+    "id": "norflox-400mg",
+    "name": "Norflox 400mg",
+    "aliases": [
+      "norflox 400",
+      "norflox 400 mg",
+      "norflox 400mg",
+      "norflox-400",
+      "norflox-400-mg",
+      "norflox-400mg",
+      "norflox400",
+      "norflox400mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "norfloxacin",
+        "strength": "400 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/norflox-400mg-tablet-10s-lui1gs-8221595"
+  },
+  {
+    "id": "norflox-tz-rf",
+    "name": "Norflox TZ RF",
+    "aliases": [
+      "norflox tz rf",
+      "norflox-tz-rf",
+      "norfloxtzrf"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "norfloxacin",
+        "strength": "400 mg"
+      },
+      {
+        "genericId": "tinidazole",
+        "strength": "600 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/norflox-tz-rf-tablet-10s-lui6hp-8325273"
+  },
+  {
+    "id": "oflomac-200mg",
+    "name": "Oflomac 200mg",
+    "aliases": [
+      "oflomac 200",
+      "oflomac 200 mg",
+      "oflomac 200mg",
+      "oflomac-200",
+      "oflomac-200-mg",
+      "oflomac-200mg",
+      "oflomac200",
+      "oflomac200mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ofloxacin",
+        "strength": "200 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/oflomac-200mg-tablet-10s-lui7m8-8346623"
+  },
+  {
+    "id": "okacet",
+    "name": "Okacet",
+    "aliases": [
+      "okacet",
+      "ओकासेट"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cetirizine",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/okacet-tablet-10s-lui77q-8339060"
+  },
+  {
+    "id": "olmin-20",
+    "name": "Olmin 20",
+    "aliases": [
+      "olmin 20",
+      "olmin-20",
+      "olmin20"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "olmesartan",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/olmin-20-tablet-15s-mcynm8-11392668"
+  },
+  {
+    "id": "omee-d",
+    "name": "Omee D",
+    "aliases": [
+      "omee d",
+      "omee-d",
+      "omeed"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "10 mg"
+      },
+      {
+        "genericId": "omeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://pharmeasy.in/online-medicine-order/omee-d-strip-of-20-capsules-3110878"
+  },
+  {
+    "id": "omez-20mg",
+    "name": "Omez 20mg",
+    "aliases": [
+      "omez 20",
+      "omez 20 mg",
+      "omez 20mg",
+      "omez-20",
+      "omez-20-mg",
+      "omez-20mg",
+      "omez20",
+      "omez20mg",
+      "ओमेज 20"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "omeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/omez-20mg-capsule-30s-mnaang-14640742"
+  },
+  {
+    "id": "omez-d-sr",
+    "name": "Omez D SR",
+    "aliases": [
+      "omez d sr",
+      "omez-d-sr",
+      "omezdsr",
+      "ओमेज डी एसआर"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "30 mg"
+      },
+      {
+        "genericId": "omeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/omez-d-sr-capsule-15s-lui2ez-8242386"
+  },
+  {
+    "id": "ondem-md-4mg",
+    "name": "Ondem MD 4mg",
+    "aliases": [
+      "ondem md 4",
+      "ondem md 4 mg",
+      "ondem md 4mg",
+      "ondem-md-4",
+      "ondem-md-4-mg",
+      "ondem-md-4mg",
+      "ondemmd4",
+      "ondemmd4mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ondansetron",
+        "strength": "4 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/ondem-md-4mg-tablet-10s-lui1ox-8225779"
+  },
+  {
+    "id": "orofer-xt",
+    "name": "Orofer XT",
+    "aliases": [
+      "orofer xt",
+      "orofer-xt",
+      "oroferxt"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ferrous-ascorbate",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "folic-acid",
+        "strength": "1.1 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/orofer-xt-tablet-30s-lui6c1-8322036"
+  },
+  {
+    "id": "pan-40mg",
+    "name": "Pan 40mg",
+    "aliases": [
+      "pan 40",
+      "pan 40 mg",
+      "pan 40mg",
+      "pan-40",
+      "pan-40-mg",
+      "pan-40mg",
+      "pan40",
+      "pan40mg",
+      "पैन 40",
+      "पैन 40एमजी"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "pantoprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/pan-40-tablet-20s-mvwlwn-17577559"
+  },
+  {
+    "id": "pan-d",
+    "name": "Pan D",
+    "aliases": [
+      "pan d",
+      "pan-d",
+      "pand",
+      "पैन डी"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "30 mg"
+      },
+      {
+        "genericId": "pantoprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/pan-d-capsule-15s-lui252-8236401"
+  },
+  {
+    "id": "pantocid-40mg",
+    "name": "Pantocid 40mg",
+    "aliases": [
+      "pantocid 40",
+      "pantocid 40 mg",
+      "pantocid 40mg",
+      "pantocid-40",
+      "pantocid-40-mg",
+      "pantocid-40mg",
+      "pantocid40",
+      "pantocid40mg",
+      "पैंटोसिड 40"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "pantoprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/pantocid-40mg-tablet-15s-lui6b8-8321707"
+  },
+  {
+    "id": "pantocid-dsr",
+    "name": "Pantocid DSR",
+    "aliases": [
+      "pantocid dsr",
+      "pantocid-dsr",
+      "pantociddsr",
+      "पैंटोसिड डीएसआर"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "pantoprazole",
+        "strength": "40 mg"
+      },
+      {
+        "genericId": "domperidone",
+        "strength": "30 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/pantocid-dsr-capsule-15s-lui5t5-8310686"
+  },
+  {
+    "id": "rabium-20mg",
+    "name": "Rabium 20mg",
+    "aliases": [
+      "rabium 20",
+      "rabium 20 mg",
+      "rabium 20mg",
+      "rabium-20",
+      "rabium-20-mg",
+      "rabium-20mg",
+      "rabium20",
+      "rabium20mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "rabeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/rabium-20mg-tablet-15s-lui6s0-8330951"
+  },
+  {
+    "id": "rantac-150mg",
+    "name": "Rantac 150mg",
+    "aliases": [
+      "rantac 150",
+      "rantac 150 mg",
+      "rantac 150mg",
+      "rantac-150",
+      "rantac-150-mg",
+      "rantac-150mg",
+      "rantac150",
+      "rantac150mg",
+      "रैनटैक 150"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "ranitidine",
+        "strength": "150 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/rantac-150mg-tablet-30s-lufuds-7523423"
+  },
+  {
+    "id": "razo-20mg",
+    "name": "Razo 20mg",
+    "aliases": [
+      "razo 20",
+      "razo 20 mg",
+      "razo 20mg",
+      "razo-20",
+      "razo-20-mg",
+      "razo-20mg",
+      "razo20",
+      "razo20mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "rabeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/razo-20mg-tablet-15s-lui3r3-8271596"
+  },
+  {
+    "id": "razo-d",
+    "name": "Razo D",
+    "aliases": [
+      "razo d",
+      "razo-d",
+      "razod"
+    ],
+    "form": "Capsule",
+    "ingredients": [
+      {
+        "genericId": "domperidone",
+        "strength": "30 mg"
+      },
+      {
+        "genericId": "rabeprazole",
+        "strength": "20 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/razo-d-capsule-15s-lui6fh-8346871"
+  },
+  {
+    "id": "restyl-1mg",
+    "name": "Restyl 1mg",
+    "aliases": [
+      "restyl 1",
+      "restyl 1 mg",
+      "restyl 1mg",
+      "restyl-1",
+      "restyl-1-mg",
+      "restyl-1mg",
+      "restyl1",
+      "restyl1mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "alprazolam",
+        "strength": "1 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/restyl-1mg-tablet-10s-lugkxd-7901899"
+  },
+  {
+    "id": "rosuvas-10",
+    "name": "Rosuvas 10",
+    "aliases": [
+      "rosuvas 10",
+      "rosuvas-10",
+      "rosuvas10",
+      "रोसुवास 10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "rosuvastatin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/rosuvas-10mg-tablet-15s-lui2ab-8239481"
+  },
+  {
+    "id": "rozavel-10",
+    "name": "Rozavel 10",
+    "aliases": [
+      "rozavel 10",
+      "rozavel-10",
+      "rozavel10"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "rosuvastatin",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/rozavel-10-tablet-15s-m8wm9m-10000298"
+  },
+  {
+    "id": "rybelsus-3mg",
+    "name": "Rybelsus 3mg",
+    "aliases": [
+      "rybelsus 3",
+      "rybelsus 3 mg",
+      "rybelsus 3mg",
+      "rybelsus-3",
+      "rybelsus-3-mg",
+      "rybelsus-3mg",
+      "rybelsus3",
+      "rybelsus3mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "semaglutide",
+        "strength": "3 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/rybelsus-3mg-tablet-10s-lui3ml-8266469"
+  },
+  {
+    "id": "saridon-new",
+    "name": "Saridon New",
+    "aliases": [
+      "saridon new",
+      "saridon-new",
+      "saridonnew",
+      "सैरिडॉन",
+      "सैरिडॉन न्यू",
+      "सैरिडोन"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "caffeine",
+        "strength": "50 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/saridon-new-tablet-10s-luh9ga-7958865"
+  },
+  {
+    "id": "sensival-25mg",
+    "name": "Sensival 25mg",
+    "aliases": [
+      "sensival 25",
+      "sensival 25 mg",
+      "sensival 25mg",
+      "sensival-25",
+      "sensival-25-mg",
+      "sensival-25mg",
+      "sensival25",
+      "sensival25mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "nortriptyline",
+        "strength": "25 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/sensival-25mg-tablet-10s-lui57s-8301193"
+  },
+  {
+    "id": "sinarest-new",
+    "name": "Sinarest New",
+    "aliases": [
+      "sinarest new",
+      "sinarest-new",
+      "sinarestnew",
+      "सिनारेस्ट",
+      "सिनारेस्ट न्यू"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "chlorpheniramine",
+        "strength": "2 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "500 mg"
+      },
+      {
+        "genericId": "phenylephrine",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/sinarest-new-tablet-10s-m1vvvy-8526747"
+  },
+  {
+    "id": "sirdalud-2mg",
+    "name": "Sirdalud 2mg",
+    "aliases": [
+      "sirdalud 2",
+      "sirdalud 2 mg",
+      "sirdalud 2mg",
+      "sirdalud-2",
+      "sirdalud-2-mg",
+      "sirdalud-2mg",
+      "sirdalud2",
+      "sirdalud2mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "tizanidine",
+        "strength": "2 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/sirdalud-2mg-tablet-6s-lui55d-8299917"
+  },
+  {
+    "id": "sompraz-40mg",
+    "name": "Sompraz 40mg",
+    "aliases": [
+      "sompraz 40",
+      "sompraz 40 mg",
+      "sompraz 40mg",
+      "sompraz-40",
+      "sompraz-40-mg",
+      "sompraz-40mg",
+      "sompraz40",
+      "sompraz40mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "esomeprazole",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/sompraz-40mg-tablet-15s-lui56u-8300319"
+  },
+  {
+    "id": "stalopam-10mg",
+    "name": "Stalopam 10mg",
+    "aliases": [
+      "stalopam 10",
+      "stalopam 10 mg",
+      "stalopam 10mg",
+      "stalopam-10",
+      "stalopam-10-mg",
+      "stalopam-10mg",
+      "stalopam10",
+      "stalopam10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "escitalopram",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/stalopam-10mg-tablet-10s-lufv7z-7544093"
+  },
+  {
+    "id": "sucrafil-sugar-free",
+    "name": "Sucrafil",
+    "aliases": [
+      "sucrafil",
+      "sucrafil sugar free",
+      "sucrafil-sugar-free",
+      "sucrafilsugarfree"
+    ],
+    "form": "Syrup",
+    "ingredients": [
+      {
+        "genericId": "sucralfate",
+        "strength": "500 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/sucrafil-sugar-free-suspension-200ml-lui4wp-8294120"
+  },
+  {
+    "id": "taxim-o-200",
+    "name": "Taxim O 200",
+    "aliases": [
+      "taxim o 200",
+      "taxim-o-200",
+      "taximo200"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cefixime",
+        "strength": "200 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/taxim-o-200mg-tablet-10s-lui4l3-8287578"
+  },
+  {
+    "id": "tegrital-200mg",
+    "name": "Tegrital 200mg",
+    "aliases": [
+      "tegrital 200",
+      "tegrital 200 mg",
+      "tegrital 200mg",
+      "tegrital-200",
+      "tegrital-200-mg",
+      "tegrital-200mg",
+      "tegrital200",
+      "tegrital200mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "carbamazepine",
+        "strength": "200 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/tegrital-200mg-tablet-10s-lui3oq-8267264"
+  },
+  {
+    "id": "telma-40",
+    "name": "Telma 40",
+    "aliases": [
+      "telma 40",
+      "telma-40",
+      "telma40",
+      "टेल्मा 40"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "telmisartan",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/telma-40mg-tablet-30s-lui45c-8278923"
+  },
+  {
+    "id": "telma-80",
+    "name": "Telma 80",
+    "aliases": [
+      "telma 80",
+      "telma-80",
+      "telma80",
+      "टेल्मा 80"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "telmisartan",
+        "strength": "80 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/telma-80mg-tablet-15s-mj3zxs-13295491"
+  },
+  {
+    "id": "telma-am-40mg",
+    "name": "Telma AM 40mg",
+    "aliases": [
+      "telma am 40",
+      "telma am 40 mg",
+      "telma am 40mg",
+      "telma-am-40",
+      "telma-am-40-mg",
+      "telma-am-40mg",
+      "telmaam40",
+      "telmaam40mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amlodipine",
+        "strength": "5 mg"
+      },
+      {
+        "genericId": "telmisartan",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/telma-am-40mg-tablet-15s-lui7x4-8352243"
+  },
+  {
+    "id": "telma-h-40mg",
+    "name": "Telma H 40mg",
+    "aliases": [
+      "telma h 40",
+      "telma h 40 mg",
+      "telma h 40mg",
+      "telma-h-40",
+      "telma-h-40-mg",
+      "telma-h-40mg",
+      "telmah40",
+      "telmah40mg",
+      "टेल्मा एच"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "hydrochlorothiazide",
+        "strength": "12.5 mg"
+      },
+      {
+        "genericId": "telmisartan",
+        "strength": "40 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/telma-h-40mg-tablet-15s-lui42y-8276679"
+  },
+  {
+    "id": "thyronorm-100mcg",
+    "name": "Thyronorm 100mcg",
+    "aliases": [
+      "thyronorm 100",
+      "thyronorm 100 mcg",
+      "thyronorm 100mcg",
+      "thyronorm-100",
+      "thyronorm-100-mcg",
+      "thyronorm-100mcg",
+      "thyronorm100",
+      "thyronorm100mcg",
+      "थायरोनॉर्म 100"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levothyroxine",
+        "strength": "100 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/thyronorm-100mcg-tablet-120s-lufutr-7529733"
+  },
+  {
+    "id": "thyronorm-25mcg",
+    "name": "Thyronorm 25mcg",
+    "aliases": [
+      "thyronorm 25",
+      "thyronorm 25 mcg",
+      "thyronorm 25mcg",
+      "thyronorm-25",
+      "thyronorm-25-mcg",
+      "thyronorm-25mcg",
+      "thyronorm25",
+      "thyronorm25mcg",
+      "थायरोनॉर्म 25"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levothyroxine",
+        "strength": "25 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/thyronorm-25mcg-tablet-120s-lui61u-8316792"
+  },
+  {
+    "id": "thyronorm-50mcg",
+    "name": "Thyronorm 50mcg",
+    "aliases": [
+      "thyronorm 50",
+      "thyronorm 50 mcg",
+      "thyronorm 50mcg",
+      "thyronorm-50",
+      "thyronorm-50-mcg",
+      "thyronorm-50mcg",
+      "thyronorm50",
+      "thyronorm50mcg",
+      "थायरोनॉर्म 50"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "levothyroxine",
+        "strength": "50 mcg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/thyronorm-50mcg-tablet-120s-lui7hx-8344582"
+  },
+  {
+    "id": "trajenta-5mg",
+    "name": "Trajenta 5mg",
+    "aliases": [
+      "trajenta 5",
+      "trajenta 5 mg",
+      "trajenta 5mg",
+      "trajenta-5",
+      "trajenta-5-mg",
+      "trajenta-5mg",
+      "trajenta5",
+      "trajenta5mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "linagliptin",
+        "strength": "5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/trajenta-5mg-tablet-10s-lufuf6-7509755"
+  },
+  {
+    "id": "tryptomer-10mg",
+    "name": "Tryptomer 10mg",
+    "aliases": [
+      "tryptomer 10",
+      "tryptomer 10 mg",
+      "tryptomer 10mg",
+      "tryptomer-10",
+      "tryptomer-10-mg",
+      "tryptomer-10mg",
+      "tryptomer10",
+      "tryptomer10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "amitriptyline",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/tryptomer-10mg-tablet-30s-lui6el-8323534"
+  },
+  {
+    "id": "valparin-chrono-300",
+    "name": "Valparin Chrono 300",
+    "aliases": [
+      "valparin chrono 300",
+      "valparin-chrono-300",
+      "valparinchrono300"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "valproic-acid",
+        "strength": "200 mg"
+      },
+      {
+        "genericId": "valproic-acid",
+        "strength": "87 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/valparin-chrono-300-tablet-15s-lui4er-8283803"
+  },
+  {
+    "id": "voveran-sr-100mg",
+    "name": "Voveran SR 100mg",
+    "aliases": [
+      "voveran sr 100",
+      "voveran sr 100 mg",
+      "voveran sr 100mg",
+      "voveran-sr-100",
+      "voveran-sr-100-mg",
+      "voveran-sr-100mg",
+      "voveransr100",
+      "voveransr100mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "diclofenac",
+        "strength": "100 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/voveran-sr-100mg-tablet-15s-lufudi-7514379"
+  },
+  {
+    "id": "warf-5mg",
+    "name": "Warf 5mg",
+    "aliases": [
+      "warf 5",
+      "warf 5 mg",
+      "warf 5mg",
+      "warf-5",
+      "warf-5-mg",
+      "warf-5mg",
+      "warf5",
+      "warf5mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "warfarin",
+        "strength": "5 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/warf-5mg-tablet-30s-lui3sd-8270793"
+  },
+  {
+    "id": "xarelto-10mg",
+    "name": "Xarelto 10mg",
+    "aliases": [
+      "xarelto 10",
+      "xarelto 10 mg",
+      "xarelto 10mg",
+      "xarelto-10",
+      "xarelto-10-mg",
+      "xarelto-10mg",
+      "xarelto10",
+      "xarelto10mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "rivaroxaban",
+        "strength": "10 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/xarelto-10mg-tablet-10s-mp2osq-15360968"
+  },
+  {
+    "id": "zapiz-2",
+    "name": "Zapiz 2",
+    "aliases": [
+      "zapiz 2",
+      "zapiz-2",
+      "zapiz2"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "clonazepam",
+        "strength": "2 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zapiz-2-tablet-15s-m8cndv-9911465"
+  },
+  {
+    "id": "zerodol-100",
+    "name": "Zerodol 100",
+    "aliases": [
+      "zerodol 100",
+      "zerodol-100",
+      "zerodol100"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aceclofenac",
+        "strength": "100 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zerodol-100mg-tablet-10s-lufudc-7517758"
+  },
+  {
+    "id": "zerodol-p",
+    "name": "Zerodol P",
+    "aliases": [
+      "zerodol p",
+      "zerodol-p",
+      "zerodolp"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aceclofenac",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zerodol-p-tablet-10s-lui2o9-8247668"
+  },
+  {
+    "id": "zerodol-sp",
+    "name": "Zerodol SP",
+    "aliases": [
+      "zerodol sp",
+      "zerodol-sp",
+      "zerodolsp"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aceclofenac",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "paracetamol",
+        "strength": "325 mg"
+      },
+      {
+        "genericId": "serratiopeptidase",
+        "strength": "15 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zerodol-sp-tablet-10s-lufus0-7531943"
+  },
+  {
+    "id": "zerodol-th-4mg",
+    "name": "Zerodol TH 4mg",
+    "aliases": [
+      "zerodol th 4",
+      "zerodol th 4 mg",
+      "zerodol th 4mg",
+      "zerodol-th-4",
+      "zerodol-th-4-mg",
+      "zerodol-th-4mg",
+      "zerodolth4",
+      "zerodolth4mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "aceclofenac",
+        "strength": "100 mg"
+      },
+      {
+        "genericId": "thiocolchicoside",
+        "strength": "4 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zerodol-th-4mg-tablet-10s-lui6i3-8325333"
+  },
+  {
+    "id": "zifi-200mg",
+    "name": "Zifi 200mg",
+    "aliases": [
+      "zifi 200",
+      "zifi 200 mg",
+      "zifi 200mg",
+      "zifi-200",
+      "zifi-200-mg",
+      "zifi-200mg",
+      "zifi200",
+      "zifi200mg"
+    ],
+    "form": "Tablet",
+    "ingredients": [
+      {
+        "genericId": "cefixime",
+        "strength": "200 mg"
+      }
+    ],
+    "sourceUrl": "https://www.netmeds.com/product/zifi-200mg-tablet-10s-lui2y4-8252984"
+  }
+]
