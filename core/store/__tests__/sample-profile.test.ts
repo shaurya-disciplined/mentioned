@@ -121,8 +121,12 @@ describe("Sample Profile", () => {
     expect(sample.data.entries.length).toBeGreaterThanOrEqual(4);
     expect(sample.data.allergies).toHaveLength(1);
     expect(sample.data.reports).toHaveLength(1);
-    expect(sample.data.visitQuestions.length).toBeGreaterThanOrEqual(3);
+    expect(sample.data.visitQuestions.length).toBeGreaterThanOrEqual(4);
     expect(sample.data.visitBriefs).toHaveLength(1);
+    const briefItems = sample.data.visitBriefs[0]!.items;
+    expect(briefItems.some((item) => item.text.includes("tingling") && !item.text.includes("chakkar"))).toBe(true);
+    expect(briefItems.some((item) => item.text.includes("Morning chakkar") && !item.text.includes("tingling"))).toBe(true);
+    expect(briefItems.filter((item) => item.kind === "current_medicine")).toHaveLength(3);
     expect(sample.data.medicines.some((m) => m.stoppedAt === undefined)).toBe(true);
     expect(sample.data.medicines.some((m) => m.stoppedAt !== undefined)).toBe(true);
 

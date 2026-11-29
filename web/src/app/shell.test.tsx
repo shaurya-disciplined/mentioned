@@ -28,12 +28,16 @@ function renderAt(path: string) {
   );
 }
 
+const builtPaths = new Set(["/visit", "/upload"]);
+
 describe("app shell", () => {
   for (const route of routes) {
     it(`renders ${route.title}`, () => {
       renderAt(route.path);
       expect(screen.getByRole("heading", { level: 1, name: route.title })).toBeInTheDocument();
-      expect(screen.getByText(NOT_BUILT)).toBeInTheDocument();
+      if (!builtPaths.has(route.path)) {
+        expect(screen.getByText(NOT_BUILT)).toBeInTheDocument();
+      }
     });
   }
 

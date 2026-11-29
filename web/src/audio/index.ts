@@ -52,6 +52,7 @@ export type {
   AudioErrorCode,
   AudioPipelineError,
   CaptureMode,
+  EmptyAudioSpan,
   FullPassResult,
   LiveChunkEntry,
   LiveChunkStatus,

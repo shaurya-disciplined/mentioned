@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type {
+  ApiErrorCode,
   briefItemSchema,
   clashSchema,
   entryKindSchema,
@@ -102,6 +103,17 @@ export interface AllergyRecord {
 
 export type VisitStatus = "planned" | "in_progress" | "completed";
 
+export interface VisitUncertainRange {
+  segmentIndex: number;
+  startMs: number;
+  endMs: number;
+  usedLiveFallback: boolean;
+  reasonCode?: ApiErrorCode;
+  reasonMessage?: string;
+  retryAfterSeconds?: number;
+  emptyFullPass?: boolean;
+}
+
 export interface VisitRecord {
   id: string;
   status: VisitStatus;
@@ -113,6 +125,10 @@ export interface VisitRecord {
   consentAt?: string;
   clashCheckOverride?: boolean;
   transcriptSegments: TranscriptSegment[];
+  uncertainRanges?: VisitUncertainRange[];
+  hasUntranscribedParts?: boolean;
+  usedLiveFallback?: boolean;
+  crisisDetected?: boolean;
   afterNotes?: string;
   afterExtracted?: VisitAfterData;
   audioId?: string;

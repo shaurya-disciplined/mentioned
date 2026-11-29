@@ -1,0 +1,566 @@
+import { useState } from "react";
+import type { ApiError } from "@mentioned/core/contract";
+import type { MedicineRecord, VisitAfterData } from "@mentioned/core/store";
+import { Button } from "../../../ui/button";
+import { Card } from "../../../ui/card";
+import { Notice } from "../../../ui/notice";
+import {
+  classifyHeardPrescriptions,
+  DDINTER_CREDIT,
+  DOCTORS_JUDGEMENT_NOTE,
+  describeUncheckedPair,
+  type ReconciledCatchReport,
+  type VisitClashSummary,
+} from "../logic";
+import { CrisisCard } from "./CrisisCard";
+
+export interface CatchReportViewProps {
+  reconciled: ReconciledCatchReport;
+  afterData: VisitAfterData | null;
+  afterError?: ApiError | null;
+  onRetryReport?: () => void;
+  retryingReport?: boolean;
+  onSaveHeardPrescriptions?: (items: VisitAfterData["heardPrescriptions"]) => Promise<void>;
+  activeMedicines?: readonly MedicineRecord[];
+}
+
+export function EarlyClashesPreview({ summary }: { summary: VisitClashSummary | null }) {
+  if (!summary || !summary.enabled) return null;
+  const clashes = Array.from(summary.clashByWireId.values());
+  if (clashes.length === 0 && summary.duplicateIngredients.length === 0) return null;
+
+  return (
+    <Card>
+      <div className="visit-col" data-testid="early-clashes-preview">
+        <h3 className="visit-section-heading">Medicine clashes found from your local data</h3>
+        <ul className="visit-list">
+          {clashes
+            .filter((c) => c.severity !== "Unknown")
+            .map((c, idx) => (
+              <li key={`${c.genericA}-${c.genericB}-${idx}`} className="visit-item">
+                <div className="visit-row-between">
+                  <strong>
+                    {c.medicineA} and {c.medicineB}
+                  </strong>
+                  <span className="visit-badge visit-badge-accent">{c.severity}</span>
+                </div>
+                <p className="visit-muted" style={{ margin: "var(--space-1) 0 0" }}>
+                  {c.genericNameA} with {c.genericNameB} — {c.advice}
+                </p>
+              </li>
+            ))}
+          {summary.duplicateIngredients.map((dup) => (
+            <li key={dup.genericId} className="visit-item">
+              <strong>Duplicate active ingredient: {dup.genericName}</strong>
+              <p className="visit-muted" style={{ margin: "var(--space-1) 0 0" }}>
+                {dup.advice}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
+export function CatchReportView({
+  reconciled,
+  afterData,
+  afterError = null,
+  onRetryReport,
+  retryingReport = false,
+  onSaveHeardPrescriptions,
+  activeMedicines = [],
+}: CatchReportViewProps) {
+  const [savingMeds, setSavingMeds] = useState(false);
+
+  const classifiedPrescriptions = classifyHeardPrescriptions(
+    afterData?.heardPrescriptions ?? [],
+    activeMedicines,
+  );
+  const unsavedPrescriptions = classifiedPrescriptions
+    .filter((entry) => entry.status !== "already_listed")
+    .map((entry) => entry.prescription);
+  const gradedClashes = reconciled.gradedClashGroups;
+  const ungradedClashes = reconciled.ungradedClashGroups;
+  const ungradedCount = ungradedClashes.reduce((count, group) => count + group.items.length, 0);
+
+  const handleSavePrescriptions = async () => {
+    if (!onSaveHeardPrescriptions || unsavedPrescriptions.length === 0 || savingMeds) return;
+    setSavingMeds(true);
+    try {
+      await onSaveHeardPrescriptions(unsavedPrescriptions);
+    } finally {
+      setSavingMeds(false);
+    }
+  };
+
+  return (
+    <div className="visit-stack" data-testid="catch-report">
+      <div className="visit-callout visit-callout-strong">
+        <h2 className="visit-card-title">Before you leave</h2>
+        <p style={{ margin: 0 }}>{DOCTORS_JUDGEMENT_NOTE}</p>
+      </div>
+
+      {reconciled.crisisDetected ? <CrisisCard /> : null}
+
+      {reconciled.noSpeechHeard ? (
+        <Card>
+          <p className="notice" data-testid="no-speech-notice">
+            No speech was heard in this recording, so no items were marked as never mentioned or
+            unasked.
+          </p>
+        </Card>
+      ) : null}
+
+      {reconciled.aiFailed ? (
+        <Card>
+          <div className="visit-row-between">
+            <Notice>
+              {reconciled.aiError?.message ?? "AI is busy."} Showing medicine clashes and
+              unmentioned items from your local data.
+            </Notice>
+            {onRetryReport ? (
+              <Button
+                className="button-primary"
+                disabled={retryingReport}
+                onClick={onRetryReport}
+              >
+                {retryingReport ? "Retrying report..." : "Retry report"}
+              </Button>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
+
+      {/* 1. Medicine clashes & duplicates */}
+      <Card>
+        <div className="visit-col">
+          <h3 className="visit-section-heading">1. Medicine clashes</h3>
+          {!reconciled.clashCheckEnabled ? (
+            <p className="notice">Medicine clash check was off for this visit.</p>
+          ) : (
+            <>
+              {gradedClashes.length > 0 || ungradedCount > 0 ? (
+                <div className="visit-col" data-testid="clash-list">
+                  {gradedClashes.map((group) => {
+                    if (group.items.length === 1) {
+                      const single = group.items[0]!;
+                      return (
+                        <div key={group.key} className="visit-item visit-item-surface">
+                          <div className="visit-row-between">
+                            <strong>
+                              {group.productA} and {group.productB}
+                            </strong>
+                            <span className="visit-badge visit-badge-accent">
+                              {single.clash.severity}
+                            </span>
+                          </div>
+                          <p className="visit-muted" style={{ margin: "var(--space-1) 0 0" }}>
+                            {single.clash.genericNameA} with {single.clash.genericNameB}
+                          </p>
+                          <p style={{ margin: "var(--space-2) 0 0" }}>
+                            {single.aiExplanation ?? single.clash.advice}
+                          </p>
+                          <p className="visit-source">
+                            Source: {single.clash.source} ·{" "}
+                            <a href={single.clash.sourceUrl} target="_blank" rel="noreferrer">
+                              DDInter record
+                            </a>
+                          </p>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={group.key} className="visit-item visit-item-surface">
+                        <div className="visit-row-between">
+                          <strong>
+                            {group.productA} and {group.productB}
+                          </strong>
+                          <span className="visit-badge visit-badge-accent">
+                            {group.highestSeverity}
+                          </span>
+                        </div>
+                        <ul className="visit-list" style={{ marginTop: "var(--space-2)" }}>
+                          {group.items.map((item) => (
+                            <li key={item.id} className="visit-item">
+                              <div className="visit-row-between">
+                                <span>
+                                  {item.clash.genericNameA} with {item.clash.genericNameB}
+                                </span>
+                                <span className="visit-badge">{item.clash.severity}</span>
+                              </div>
+                              <p style={{ margin: "var(--space-2) 0 0" }}>
+                                {item.aiExplanation ?? item.clash.advice}
+                              </p>
+                              <p className="visit-source">
+                                Source: {item.clash.source} ·{" "}
+                                <a href={item.clash.sourceUrl} target="_blank" rel="noreferrer">
+                                  DDInter record
+                                </a>
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                  {ungradedCount > 0 ? (
+                    <details className="visit-disclosure" data-testid="ungraded-clashes">
+                      <summary>
+                        {ungradedCount} {ungradedCount === 1 ? "pair" : "pairs"} listed in DDInter,
+                        severity not graded
+                      </summary>
+                      <div className="visit-col" style={{ marginTop: "var(--space-2)" }}>
+                        {ungradedClashes.map((group) => (
+                          <div key={group.key}>
+                            <strong>
+                              {group.productA} and {group.productB}
+                            </strong>
+                            <ul className="visit-list">
+                              {group.items.map((item) => (
+                                <li key={item.id} className="visit-item">
+                                  {item.clash.genericNameA} with {item.clash.genericNameB}.{" "}
+                                  {item.aiExplanation ?? item.clash.advice}{" "}
+                                  <a href={item.clash.sourceUrl} target="_blank" rel="noreferrer">
+                                    DDInter record
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="notice" data-testid="no-clash-notice">
+                  No clash found in our data.
+                </p>
+              )}
+
+              {reconciled.duplicateIngredients.length > 0 ? (
+                <div className="visit-col" style={{ marginTop: "var(--space-2)" }}>
+                  <h4 className="visit-card-title" style={{ margin: 0 }}>
+                    Duplicate active ingredients
+                  </h4>
+                  <ul className="visit-list" data-testid="duplicate-list">
+                    {reconciled.duplicateIngredients.map((dup) => (
+                      <li key={dup.genericId} className="visit-item">
+                        <strong>{dup.genericName}</strong>{" "}
+                        ({dup.products.map((p) => p.brandName ?? p.medicinePhrase).join(", ")})
+                        <p style={{ margin: "var(--space-1) 0 0" }}>{dup.advice}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {reconciled.unresolvedMedicines.length > 0 || reconciled.notCovered.length > 0 ? (
+                <div className="visit-callout" data-testid="unchecked-meds">
+                  <h4 className="visit-card-title">What could not be checked</h4>
+                  {reconciled.unresolvedMedicines.length > 0 ? (
+                    <ul className="visit-list">
+                      {reconciled.unresolvedMedicines.map((med, idx) => (
+                        <li key={`${med.phrase}-${idx}`} className="visit-item">
+                          <strong>{med.phrase}</strong> —{" "}
+                          {med.ambiguousFamily
+                            ? "Ambiguous brand family; exact product not confirmed. Ask your doctor."
+                            : "Not matched in our local medicine list. Ask your doctor."}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {reconciled.notCovered.length > 0 ? (
+                    <ul
+                      className="visit-list"
+                      style={{ marginTop: reconciled.unresolvedMedicines.length > 0 ? "var(--space-2)" : 0 }}
+                    >
+                      {reconciled.notCovered.map((pair, idx) => (
+                        <li key={`${pair.genericA}-${pair.genericB}-${idx}`} className="visit-item">
+                          {describeUncheckedPair(pair)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <p className="visit-muted">{DDINTER_CREDIT}</p>
+            </>
+          )}
+        </div>
+      </Card>
+
+      {/* 2. Logged things never mentioned */}
+      <Card>
+        <div className="visit-col">
+          <h3 className="visit-section-heading">2. Logged things never mentioned</h3>
+          {reconciled.noSpeechHeard ? (
+            <p className="visit-muted">No speech was heard, so no unmentioned claim is made.</p>
+          ) : !reconciled.loggedItemsChecked ? (
+            <p className="visit-muted" data-testid="logged-items-not-checked">
+              {reconciled.briefPrepareError
+                ? `${reconciled.briefPrepareError.message} Logged brief items were not checked.`
+                : reconciled.hasBrief
+                  ? "No logged brief items were in this visit's brief."
+                  : "Not checked — no visit brief was prepared from your history."}
+            </p>
+          ) : reconciled.neverMentioned.length === 0 && reconciled.partlyCoveredItems.length === 0 ? (
+            <p className="visit-muted">
+              {reconciled.hasUntranscribedParts
+                ? "Unknown — part of the recording was not transcribed."
+                : "Nothing from your logged brief items appears unmentioned."}
+            </p>
+          ) : (
+            <ul className="visit-list" data-testid="never-mentioned-list">
+              {reconciled.partlyCoveredItems.map((item) => (
+                <li key={`partly-${item.id}`} className="visit-item">
+                  <div className="visit-row-between">
+                    <strong>Partly covered. Check you said all of it</strong>
+                    <span className="visit-badge">Partly covered</span>
+                  </div>
+                  <p style={{ margin: "var(--space-1) 0 0" }}>Ask your doctor about: {item.text}</p>
+                  {item.heardQuote ? (
+                    <blockquote className="visit-quote">{item.heardQuote}</blockquote>
+                  ) : null}
+                  <p className="visit-source">Source: {item.sourceLabel}</p>
+                </li>
+              ))}
+              {reconciled.neverMentioned.map((item) => (
+                <li key={item.id} className="visit-item">
+                  <p style={{ margin: 0 }}>Ask your doctor about: {item.text}</p>
+                  <p className="visit-source">Source: {item.sourceLabel}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      {/* 3. Questions still unasked */}
+      <Card>
+        <div className="visit-col">
+          <h3 className="visit-section-heading">3. Questions still unasked</h3>
+          {reconciled.noSpeechHeard ? (
+            <p className="visit-muted">No speech was heard, so no unasked claim is made.</p>
+          ) : !reconciled.questionsChecked ? (
+            <p className="visit-muted" data-testid="questions-not-checked">
+              {reconciled.briefPrepareError
+                ? `${reconciled.briefPrepareError.message} Planned questions were not checked.`
+                : reconciled.hasBrief
+                  ? "No planned questions were in this visit's brief."
+                  : "Not checked — no visit brief was prepared for this visit."}
+            </p>
+          ) : reconciled.questionsUnasked.length === 0 &&
+            reconciled.partlyCoveredQuestions.length === 0 ? (
+            <p className="visit-muted">
+              {reconciled.hasUntranscribedParts
+                ? "Unknown — part of the recording was not transcribed."
+                : "No planned questions were left unasked."}
+            </p>
+          ) : (
+            <ul className="visit-list" data-testid="questions-unasked-list">
+              {reconciled.partlyCoveredQuestions.map((item) => (
+                <li key={`partly-${item.id}`} className="visit-item">
+                  <div className="visit-row-between">
+                    <strong>Partly covered. Check you said all of it</strong>
+                    <span className="visit-badge">Partly covered</span>
+                  </div>
+                  <p style={{ margin: "var(--space-1) 0 0" }}>Ask your doctor: {item.text}</p>
+                  {item.heardQuote ? (
+                    <blockquote className="visit-quote">{item.heardQuote}</blockquote>
+                  ) : null}
+                  <p className="visit-source">Source: {item.sourceLabel}</p>
+                </li>
+              ))}
+              {reconciled.questionsUnasked.map((item) => (
+                <li key={item.id} className="visit-item">
+                  <p style={{ margin: 0 }}>Ask your doctor: {item.text}</p>
+                  <p className="visit-source">Source: {item.sourceLabel}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      {/* 4. Medicines never mentioned */}
+      <Card>
+        <div className="visit-col">
+          <h3 className="visit-section-heading">4. Medicines never mentioned</h3>
+          {reconciled.possiblyMentionedMedicines.length > 0 ? (
+            <ul className="visit-list" data-testid="possibly-mentioned-meds">
+              {reconciled.possiblyMentionedMedicines.map((pm) => (
+                <li key={pm.medicineId} className="visit-item">
+                  <strong>{pm.medicineName}</strong> — Heard &ldquo;{pm.matchedText}&rdquo; in
+                  the transcript; ask your doctor if this covered {pm.medicineName}.
+                  <blockquote className="visit-quote">{pm.quote}</blockquote>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {reconciled.medicinesNeverMentioned.length === 0 ? (
+            <p className="visit-muted">
+              {reconciled.noSpeechHeard
+                ? "No speech was heard, so no unmentioned claim is made."
+                : reconciled.hasUntranscribedParts
+                  ? "Unknown — part of the recording was not transcribed."
+                  : "No active medicines appear unmentioned."}
+            </p>
+          ) : (
+            <ul className="visit-list" data-testid="meds-never-mentioned-list">
+              {reconciled.medicinesNeverMentioned.map((med) => (
+                <li key={med.id} className="visit-item">
+                  <p style={{ margin: 0 }}>
+                    Ask your doctor about your active medicine: <strong>{med.name}</strong>
+                    {med.doseAsSaid ? ` (${med.doseAsSaid})` : ""}
+                  </p>
+                  <p className="visit-source">Source: {med.sourceLabel}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      {/* Unknown status when parts were not transcribed */}
+      {reconciled.unknownItems.length > 0 || reconciled.unknownMedicines.length > 0 ? (
+        <Card>
+          <div className="visit-col" data-testid="unknown-mention-section">
+            <h3 className="visit-section-heading">Could not verify (incomplete transcript)</h3>
+            <p className="visit-muted">
+              Part of the recording was not transcribed, so we cannot say whether these came up:
+            </p>
+            <ul className="visit-list">
+              {reconciled.unknownItems.map((item) => (
+                <li key={item.id} className="visit-item">
+                  {item.text} <span className="visit-muted">({item.sourceLabel})</span>
+                </li>
+              ))}
+              {reconciled.unknownMedicines.map((med) => (
+                <li key={med.id} className="visit-item">
+                  {med.name} <span className="visit-muted">({med.sourceLabel})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      ) : null}
+
+      {/* 5. Better answers using your history */}
+      <Card>
+        <div className="visit-col">
+          <h3 className="visit-section-heading">5. Better answers using your history</h3>
+          {reconciled.betterAnswers.length === 0 ? (
+            <p className="visit-muted">
+              No extra history follow-ups noted for this visit.
+            </p>
+          ) : (
+            <ul className="visit-list" data-testid="better-answers-list">
+              {reconciled.betterAnswers.map((ans) => (
+                <li key={`${ans.questionId}-${ans.historyId}`} className="visit-item">
+                  <strong>{ans.questionText}</strong>
+                  <p style={{ margin: "var(--space-1) 0 0" }}>{ans.text}</p>
+                  <p className="visit-source">Source: {ans.historySourceLabel}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      {/* Prescriptions & instructions heard */}
+      {afterError && !afterData ? (
+        <Card>
+          <div className="visit-col">
+            <h3 className="visit-section-heading">Prescriptions and instructions heard</h3>
+            <Notice>
+              {afterError.message} Could not extract prescriptions or follow-up instructions.
+            </Notice>
+          </div>
+        </Card>
+      ) : null}
+
+      {afterData &&
+      (afterData.heardPrescriptions.length > 0 ||
+        afterData.heardInstructions.length > 0 ||
+        afterData.followUp) ? (
+        <Card>
+          <div className="visit-col">
+            <h3 className="visit-section-heading">Prescriptions and instructions heard</h3>
+            {classifiedPrescriptions.length > 0 ? (
+              <div className="visit-col">
+                <ul className="visit-list" data-testid="heard-prescriptions-list">
+                  {classifiedPrescriptions.map((entry, idx) => {
+                    const rx = entry.prescription;
+                    return (
+                      <li key={`${rx.name}-${idx}`} className="visit-item">
+                        <div className="visit-row-between">
+                          <span>
+                            <strong>{rx.name}</strong>
+                            {rx.doseAsSaid ? ` · ${rx.doseAsSaid}` : ""}
+                            {rx.timingAsSaid ? ` · ${rx.timingAsSaid}` : ""}
+                          </span>
+                          {entry.status === "already_listed" ? (
+                            <span className="visit-badge">
+                              Already in your list
+                              {entry.matchedActiveName &&
+                              entry.matchedActiveName.toLowerCase() !== rx.name.trim().toLowerCase()
+                                ? ` (${entry.matchedActiveName})`
+                                : ""}
+                            </span>
+                          ) : entry.status === "changed" ? (
+                            <span className="visit-badge visit-badge-accent">
+                              Changed from {entry.matchedActiveName}
+                            </span>
+                          ) : (
+                            <span className="visit-badge">New</span>
+                          )}
+                        </div>
+                        <blockquote className="visit-quote">{rx.quote}</blockquote>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {onSaveHeardPrescriptions && unsavedPrescriptions.length > 0 ? (
+                  <div className="visit-row">
+                    <Button
+                      className="button-subtle"
+                      disabled={savingMeds}
+                      onClick={() => void handleSavePrescriptions()}
+                    >
+                      {savingMeds
+                        ? "Saving medicines..."
+                        : `Save ${unsavedPrescriptions.length} new medicine(s) to my list`}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {afterData.heardInstructions.length > 0 ? (
+              <ul className="visit-list">
+                {afterData.heardInstructions.map((inst, idx) => (
+                  <li key={`${inst.text}-${idx}`} className="visit-item">
+                    {inst.text}
+                    <blockquote className="visit-quote">{inst.quote}</blockquote>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {afterData.followUp ? (
+              <div className="visit-item">
+                <strong>Follow-up:</strong> {afterData.followUp.whenAsSaid}
+                <blockquote className="visit-quote">{afterData.followUp.quote}</blockquote>
+              </div>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
+    </div>
+  );
+}

@@ -60,11 +60,18 @@ export interface MissingAudioPart {
   error: ApiError;
 }
 
+export interface EmptyAudioSpan {
+  segmentIndex: number;
+  startMs: number;
+  endMs: number;
+}
+
 export interface FullPassResult {
   recordingId?: string;
   transcript: TaskResponseOf<"fullStt">;
   segments: TranscriptSegment[];
   missingParts: MissingAudioPart[];
+  emptySpans?: EmptyAudioSpan[];
   partial: boolean;
   durationMs: number;
 }

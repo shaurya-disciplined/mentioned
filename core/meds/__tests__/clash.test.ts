@@ -140,6 +140,42 @@ describe('Clash Engine', () => {
       expect(result.clashes).toHaveLength(0);
     });
 
+    it('treats the same product heard with and without a strength or with different spacing/hyphens as one product without false duplicates', () => {
+      const voveran = checkClashes([
+        { phrase: 'Voveran SR 100', origin: 'visit' },
+        { phrase: 'Voveran-SR 100', origin: 'visit' },
+        { phrase: 'Voveran SR', origin: 'visit' },
+        { phrase: 'Telma 40', origin: 'user' },
+      ]);
+      expect(voveran.duplicateIngredients).toHaveLength(0);
+      const telmaDiclofenacClashes = voveran.clashes.filter(
+        (c) =>
+          (c.genericA === 'diclofenac' && c.genericB === 'telmisartan') ||
+          (c.genericA === 'telmisartan' && c.genericB === 'diclofenac')
+      );
+      expect(telmaDiclofenacClashes).toHaveLength(1);
+
+      const thyro = checkClashes([
+        { phrase: 'Thyronorm 50mcg', origin: 'user' },
+        { phrase: 'Thyronorm', origin: 'visit' },
+      ]);
+      expect(thyro.duplicateIngredients).toHaveLength(0);
+
+      const voveranBareCall = checkClashes(['Voveran SR', 'Voveran SR 100', 'Voveran-SR 100']);
+      expect(voveranBareCall.duplicateIngredients).toHaveLength(0);
+    });
+
+    it('still warns for two genuinely different products sharing an ingredient or two different explicit strengths', () => {
+      const twoBrands = checkClashes(['Dolo 650', 'Combiflam']);
+      expect(twoBrands.duplicateIngredients.some((d) => d.genericId === 'paracetamol')).toBe(true);
+
+      const twoBrandStrengths = checkClashes(['Dolo 500', 'Dolo 650']);
+      expect(twoBrandStrengths.duplicateIngredients.some((d) => d.genericId === 'paracetamol')).toBe(true);
+
+      const twoGenericStrengths = checkClashes(['Paracetamol 500mg', 'Paracetamol 650mg']);
+      expect(twoGenericStrengths.duplicateIngredients.some((d) => d.genericId === 'paracetamol')).toBe(true);
+    });
+
     it('retains BOTH user and visit origins when the same product appears in both lists (Item 16)', () => {
       const result = checkClashes([
         { phrase: 'Warf 5mg', origin: 'user' },

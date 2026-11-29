@@ -1,0 +1,448 @@
+import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
+import {
+  createStoreId,
+  type HealthStore,
+  type Language,
+  type MedicineRecord,
+  type UserSettings,
+  type VisitAfterData,
+  type VisitRecord,
+} from "@mentioned/core/store";
+import { createApiClient, type ApiClient } from "../../api/client";
+import { useAudioController, type CaptureDependencies, type Mp3EncodeFn } from "../../audio";
+import { getAppStore, useStoreQuery } from "../../store";
+import { Button } from "../../ui/button";
+import { Card } from "../../ui/card";
+import { Notice } from "../../ui/notice";
+import { Screen } from "../../ui/screen";
+import { EarlyClashesPreview } from "../visit/components/CatchReportView";
+import { ConsentPanel } from "../visit/components/ConsentPanel";
+import { VisitOutcomeSection } from "../visit/components/VisitOutcomeSection";
+import {
+  completeVisitAndGenerateCatch,
+  describeVisitProcessingStep,
+  saveHeardPrescriptionsToStore,
+  SingleFlightLock,
+  type CompleteVisitOutcome,
+  type VisitClashSummary,
+  type VisitProcessingStep,
+} from "../visit/logic";
+import "../visit/visit.css";
+
+export interface UploadScreenProps {
+  store?: HealthStore;
+  api?: ApiClient;
+  captureDeps?: CaptureDependencies;
+  mp3Encode?: Mp3EncodeFn;
+}
+
+interface UploadLoaderData {
+  visits: VisitRecord[];
+  settings: UserSettings;
+  activeMedicines: MedicineRecord[];
+  activeMedicineNames: string[];
+}
+
+export function UploadScreen({
+  store: providedStore,
+  api: providedApi,
+  captureDeps,
+  mp3Encode,
+}: UploadScreenProps = {}) {
+  const store = useMemo(() => providedStore ?? getAppStore(), [providedStore]);
+  const api = useMemo(() => providedApi ?? createApiClient(), [providedApi]);
+
+  const { data, loading, error, reload } = useStoreQuery<UploadLoaderData>(
+    ["upload-screen"],
+    async (s) => {
+      const [visits, settings, activeMeds] = await Promise.all([
+        s.listVisits(),
+        s.getSettings(),
+        s.listMedicines({ activeOnly: true }),
+      ]);
+      return {
+        visits,
+        settings,
+        activeMedicines: activeMeds,
+        activeMedicineNames: activeMeds.map((m) => m.name || m.phraseAsSaid),
+      };
+    },
+    store,
+  );
+
+  const language: Language = data?.settings.language ?? "en";
+  const { state: audioState, controller } = useAudioController({
+    mode: "visit",
+    language,
+    api,
+    store,
+    captureDeps,
+    mp3Encode,
+  });
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [consentAt, setConsentAt] = useState<string | undefined>(undefined);
+  const [visitChoiceOverride, setVisitChoiceOverride] = useState<string | null>(null);
+  const [newVisitTitle, setNewVisitTitle] = useState("Uploaded visit recording");
+  const [newVisitDate, setNewVisitDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [processing, setProcessing] = useState(false);
+  const [processingStep, setProcessingStep] = useState<VisitProcessingStep | null>(null);
+  const [earlyClashes, setEarlyClashes] = useState<VisitClashSummary | null>(null);
+  const [retryingMissingParts, setRetryingMissingParts] = useState(false);
+  const [retryingReport, setRetryingReport] = useState(false);
+  const [outcome, setOutcome] = useState<CompleteVisitOutcome | null>(null);
+  const [uploadErrorMessage, setUploadErrorMessage] = useState<string | null>(null);
+
+  const runLockRef = useRef(new SingleFlightLock());
+  const saveMedsLockRef = useRef(new SingleFlightLock());
+
+  const defaultVisitChoice = useMemo(() => {
+    const visits = data?.visits ?? [];
+    return (
+      visits.find((v) => v.status === "planned")?.id ??
+      visits.find((v) => v.status === "in_progress")?.id ??
+      "new"
+    );
+  }, [data?.visits]);
+
+  const visitChoice = visitChoiceOverride ?? defaultVisitChoice;
+
+  const handleConsentChange = (checked: boolean) => {
+    setConsentChecked(checked);
+    setConsentAt(checked ? new Date().toISOString() : undefined);
+  };
+
+  const resolveOrCreateTargetVisit = async (consentTime: string): Promise<VisitRecord> => {
+    if (visitChoice !== "new") {
+      const existing = data?.visits.find((v) => v.id === visitChoice);
+      if (existing) {
+        const updated: VisitRecord = {
+          ...existing,
+          consentGiven: true,
+          consentAt: consentTime,
+          updatedAt: consentTime,
+        };
+        await store.putVisit(updated);
+        return updated;
+      }
+    }
+
+    const visitId = createStoreId("vis");
+    const created: VisitRecord = {
+      id: visitId,
+      status: "in_progress",
+      at: newVisitDate || consentTime.slice(0, 10),
+      scheduledAt: newVisitDate || consentTime.slice(0, 10),
+      title: newVisitTitle.trim() || "Uploaded visit recording",
+      consentGiven: true,
+      consentAt: consentTime,
+      transcriptSegments: [],
+      createdAt: consentTime,
+      updatedAt: consentTime,
+    };
+    await store.putVisit(created);
+    return created;
+  };
+
+  const handleUploadAndProcess = async () => {
+    if (!selectedFile || !consentChecked || !data) return;
+    await runLockRef.current.run(async () => {
+      setProcessing(true);
+      setProcessingStep(null);
+      setEarlyClashes(null);
+      setUploadErrorMessage(null);
+      try {
+        const now = new Date().toISOString();
+        const consentTime = consentAt ?? now;
+        const targetVisit = await resolveOrCreateTargetVisit(consentTime);
+
+        const fullPassResult = await controller.transcribeUpload(selectedFile, {
+          language,
+          ownerKind: "visit",
+          ownerId: targetVisit.id,
+          userMedicineNames: data.activeMedicineNames,
+        });
+
+        const latestAudioState = controller.getState();
+        if (!fullPassResult) {
+          setUploadErrorMessage(
+            latestAudioState.error?.message ?? "Could not transcribe this audio file.",
+          );
+          return;
+        }
+
+        const briefs = await store.listVisitBriefs(targetVisit.id);
+        const brief = briefs[0] ?? null;
+
+        const completed = await completeVisitAndGenerateCatch({
+          store,
+          api,
+          visit: targetVisit,
+          brief,
+          settings: data.settings,
+          language,
+          fullPassResult,
+          liveChunks: [],
+          hasRecordedAudio: true,
+          recordingId: latestAudioState.recordingId,
+          now,
+          onStep: setProcessingStep,
+          onLocalClashes: setEarlyClashes,
+        });
+
+        setOutcome(completed);
+        setVisitChoiceOverride(completed.visit.id);
+      } finally {
+        setProcessing(false);
+        setProcessingStep(null);
+        setEarlyClashes(null);
+      }
+    });
+  };
+
+  const handleRetryMissingParts = async () => {
+    if (!outcome || !data || retryingMissingParts) return;
+    setRetryingMissingParts(true);
+    try {
+      const retried = await controller.retryFullPass();
+      if (!retried) return;
+      const briefs = await store.listVisitBriefs(outcome.visit.id);
+      const completed = await completeVisitAndGenerateCatch({
+        store,
+        api,
+        visit: outcome.visit,
+        brief: briefs[0] ?? null,
+        settings: data.settings,
+        language,
+        fullPassResult: retried,
+        liveChunks: [],
+        hasRecordedAudio: true,
+        recordingId: controller.getState().recordingId ?? outcome.visit.audioId,
+      });
+      setOutcome(completed);
+    } finally {
+      setRetryingMissingParts(false);
+    }
+  };
+
+  const handleRetryReport = async () => {
+    if (!outcome || !data || retryingReport) return;
+    setRetryingReport(true);
+    try {
+      const briefs = await store.listVisitBriefs(outcome.visit.id);
+      const completed = await completeVisitAndGenerateCatch({
+        store,
+        api,
+        visit: outcome.visit,
+        brief: briefs[0] ?? null,
+        settings: data.settings,
+        language,
+        fullPassResult: controller.getState().fullPassResult,
+        liveChunks: [],
+        hasRecordedAudio: true,
+        recordingId: controller.getState().recordingId ?? outcome.visit.audioId,
+        reuseStoredTranscript: !controller.getState().fullPassResult,
+      });
+      setOutcome(completed);
+    } finally {
+      setRetryingReport(false);
+    }
+  };
+
+  const handleSaveHeardPrescriptions = async (
+    items: VisitAfterData["heardPrescriptions"],
+  ) => {
+    if (!outcome) return;
+    await saveMedsLockRef.current.run(async () => {
+      await saveHeardPrescriptionsToStore(store, items, outcome.visit.id);
+      const refreshedMeds = await store.listMedicines({ activeOnly: true });
+      setOutcome((prev) =>
+        prev ? { ...prev, activeMedicines: refreshedMeds } : prev,
+      );
+      reload();
+    });
+  };
+
+  const canStart =
+    Boolean(selectedFile) &&
+    consentChecked &&
+    (visitChoice !== "new" || newVisitTitle.trim().length > 0) &&
+    !processing;
+
+  const progressText =
+    processing || audioState.fullPassStatus === "encoding" || audioState.fullPassStatus === "transcribing"
+      ? describeVisitProcessingStep({
+          fullPassStatus: audioState.fullPassStatus,
+          fullPassProgress: audioState.fullPassProgress,
+          workflowStep: processingStep,
+        })
+      : null;
+
+  return (
+    <Screen title="Upload">
+      {error ? (
+        <Card>
+          <div className="visit-col">
+            <Notice>{error.message}</Notice>
+            <div className="visit-row">
+              <Button className="button-subtle" onClick={reload}>
+                Try again
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ) : loading && !data ? (
+        <Card>
+          <Notice>Loading your visits...</Notice>
+        </Card>
+      ) : (
+        <div className="visit-stack">
+          <Card>
+            <div className="visit-col">
+              <h2 className="visit-card-title">1. Choose an audio recording</h2>
+              <p className="visit-muted">
+                Pick a visit recording you made earlier (M4A, MP3, WAV, WebM, or OGG, up to 20
+                minutes). Your audio stays on your device except for transcription.
+              </p>
+              <label className="visit-label" htmlFor="upload-recording-input">
+                Audio file
+                <input
+                  id="upload-recording-input"
+                  className="visit-file-input"
+                  type="file"
+                  accept="audio/*"
+                  disabled={processing}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setSelectedFile(file);
+                    setUploadErrorMessage(null);
+                  }}
+                />
+              </label>
+              {selectedFile ? (
+                <p className="visit-muted">
+                  Selected: <strong>{selectedFile.name}</strong> (
+                  {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
+                </p>
+              ) : null}
+            </div>
+          </Card>
+
+          <ConsentPanel
+            idPrefix="upload"
+            consentChecked={consentChecked}
+            consentAt={consentAt}
+            onConsentChange={handleConsentChange}
+            disabled={processing}
+          />
+
+          <Card>
+            <div className="visit-col">
+              <h2 className="visit-card-title">2. Choose which visit this belongs to</h2>
+              <label className="visit-label" htmlFor="upload-visit-choice">
+                Visit
+                <select
+                  id="upload-visit-choice"
+                  className="visit-select"
+                  value={visitChoice}
+                  disabled={processing}
+                  onChange={(e) => setVisitChoiceOverride(e.target.value)}
+                >
+                  <option value="new">Create a new visit</option>
+                  {(data?.visits ?? []).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.title} ({v.at.slice(0, 10)} · {v.status.replace("_", " ")})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {visitChoice === "new" ? (
+                <div className="visit-col">
+                  <label className="visit-label" htmlFor="upload-visit-title">
+                    New visit title
+                    <input
+                      id="upload-visit-title"
+                      className="visit-input"
+                      type="text"
+                      value={newVisitTitle}
+                      disabled={processing}
+                      onChange={(e) => setNewVisitTitle(e.target.value)}
+                    />
+                  </label>
+                  <label className="visit-label" htmlFor="upload-visit-date">
+                    Visit date
+                    <input
+                      id="upload-visit-date"
+                      className="visit-input"
+                      type="date"
+                      value={newVisitDate}
+                      disabled={processing}
+                      onChange={(e) => setNewVisitDate(e.target.value)}
+                    />
+                  </label>
+                </div>
+              ) : null}
+
+              <div className="visit-row">
+                <Button
+                  className="button-primary"
+                  disabled={!canStart}
+                  onClick={() => void handleUploadAndProcess()}
+                >
+                  {processing ? "Transcribing..." : "Transcribe and check visit"}
+                </Button>
+              </div>
+
+              {progressText ? (
+                <p className="notice" role="status" data-testid="upload-processing-step">
+                  {progressText}
+                </p>
+              ) : null}
+
+              {processing ? <EarlyClashesPreview summary={earlyClashes} /> : null}
+
+              {uploadErrorMessage ? (
+                <div className="visit-callout" role="alert">
+                  <Notice>{uploadErrorMessage}</Notice>
+                </div>
+              ) : null}
+            </div>
+          </Card>
+
+          {outcome ? (
+            <div className="visit-stack">
+              <Card>
+                <div className="visit-row-between">
+                  <Notice>
+                    Saved under <strong>{outcome.visit.title}</strong>.
+                  </Notice>
+                  <Link className="nav-link" to={`/visit?id=${encodeURIComponent(outcome.visit.id)}`}>
+                    Open in Visit
+                  </Link>
+                </div>
+              </Card>
+              <VisitOutcomeSection
+                outcome={outcome}
+                canRetryMissingParts={
+                  audioState.fullPassStatus === "partial" ||
+                  audioState.fullPassStatus === "failed" ||
+                  outcome.mergedTranscript.uncertainRanges.some((r) => !r.emptyFullPass) ||
+                  outcome.mergedTranscript.hasUntranscribedAudio
+                }
+                retryingMissingParts={retryingMissingParts}
+                onRetryMissingParts={() => void handleRetryMissingParts()}
+                onRetryReport={() => void handleRetryReport()}
+                retryingReport={retryingReport}
+                onSaveHeardPrescriptions={handleSaveHeardPrescriptions}
+                activeMedicines={data?.activeMedicines ?? outcome.activeMedicines}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
+    </Screen>
+  );
+}

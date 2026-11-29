@@ -583,6 +583,7 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         transcript: { segments: [] },
         segments: [],
         missingParts: [],
+        emptySpans: [],
         partial: false,
         durationMs: 0,
       };
@@ -720,6 +721,7 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         transcript: assembled.transcript,
         segments: assembled.segments,
         missingParts: assembled.missingParts,
+        emptySpans: assembled.emptySpans,
         partial: assembled.partial,
         durationMs: buffer.getDurationMs(),
       };
@@ -1265,6 +1267,7 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
             transcript: assembled.transcript,
             segments: assembled.segments,
             missingParts: assembled.missingParts,
+            emptySpans: assembled.emptySpans,
             partial: assembled.partial,
             durationMs: loaded.getDurationMs(),
           }

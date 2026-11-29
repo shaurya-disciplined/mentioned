@@ -64,17 +64,48 @@ function getFamilyWord(item: ResolvedMedicine): string | undefined {
   return undefined;
 }
 
+function getVariantKey(item: ResolvedMedicine): string {
+  if (item.brand) return parseMedicineIdentity(item.brand.name).variantKey;
+  if (item.matchedName) return parseMedicineIdentity(item.matchedName).variantKey;
+  if (item.familyName) return item.familyName.toLowerCase().trim();
+  return parseMedicineIdentity(item.phrase).variantKey;
+}
+
+function getStrengthSignature(item: ResolvedMedicine): string {
+  if (item.statedStrengths && item.statedStrengths.length > 0) {
+    return item.statedStrengths.join(',');
+  }
+  const ingStrengths = item.ingredients
+    .map((i) => (i.strength ?? '').toLowerCase().replace(/\s+/g, ''))
+    .filter(Boolean);
+  if (ingStrengths.length > 0) {
+    return ingStrengths.join('+');
+  }
+  if (item.brand) {
+    const parsed = parseMedicineIdentity(item.brand.name).strengths;
+    if (parsed.length > 0) return parsed.join(',');
+  }
+  const phraseStrengths = parseMedicineIdentity(item.phrase).strengths;
+  return phraseStrengths.join(',');
+}
+
+function hasExplicitStrength(item: ResolvedMedicine): boolean {
+  return getStrengthSignature(item).length > 0;
+}
+
 function getProductSignature(item: ResolvedMedicine): string {
   if (item.brand) {
     return `brand:${item.brand.id}`;
   }
   if (item.generic) {
-    return `generic:${item.generic.id}`;
+    const strengthSig = getStrengthSignature(item);
+    return strengthSig ? `generic:${item.generic.id}|${strengthSig}` : `generic:${item.generic.id}`;
   }
   const ingSig = getIngredientSetSignature(item);
   if (item.familyName || item.matchedName) {
-    const label = (item.matchedName ?? item.familyName ?? '').toLowerCase().trim();
-    return `variant:${label}|${ingSig}`;
+    const vk = getVariantKey(item) || (item.matchedName ?? item.familyName ?? '').toLowerCase().trim();
+    const strengthSig = getStrengthSignature(item);
+    return strengthSig ? `variant:${vk}|${strengthSig}|${ingSig}` : `variant:${vk}|${ingSig}`;
   }
   return `phrase:${item.phrase.toLowerCase().trim()}`;
 }
@@ -172,18 +203,66 @@ export function checkClashes(
     }
   }
 
-  // 2b. Merge visit-only unbranded family/generic references into matching user products
-  const absorbedVisitSignatures = new Set<string>();
+  // 2b. Merge visit-only strengthless / unbranded references into matching explicit products
+  // (e.g. "Voveran SR" into "Voveran SR 100mg", "Thyronorm" into "Thyronorm 50mcg",
+  // "Paracetamol" into "Paracetamol 500mg" or matching user brand). Two separate entries in
+  // the user's own medicine list are kept separate so user duplicates still warn.
+  const absorbedSignatures = new Set<string>();
+  const absorbOrigins = (target: MergedProduct, origins: readonly string[]) => {
+    for (const o of origins) {
+      target.origins = mergeOrigins(target.origins, o);
+    }
+    target.originLabel = formatOriginLabel(target.origins);
+  };
+
   for (const entry of rawDistinctProducts) {
     const isVisitOnly = entry.origins.length === 1 && entry.origins[0] === 'visit';
-    if (!isVisitOnly) continue;
     const prod = entry.product;
     if (prod.brand || prod.ingredients.length === 0) continue;
+    const refIngSig = getIngredientSetSignature(prod);
+    const refVariantKey = getVariantKey(prod);
+    const refVariantWordsCount = parseMedicineIdentity(prod.matchedName ?? prod.phrase).variantWords.length;
+    const entryStrengthless = !hasExplicitStrength(prod);
+    if (!entryStrengthless) continue;
+
+    if (!prod.generic && refVariantKey && (isVisitOnly || refVariantWordsCount > 1)) {
+      const sameVariantTargets = rawDistinctProducts.filter((candidate) => {
+        if (candidate === entry) return false;
+        if (getIngredientSetSignature(candidate.product) !== refIngSig) return false;
+        if (getVariantKey(candidate.product) !== refVariantKey) return false;
+        return Boolean(candidate.product.brand) || hasExplicitStrength(candidate.product);
+      });
+      if (sameVariantTargets.length > 0) {
+        for (const target of sameVariantTargets) {
+          absorbOrigins(target, entry.origins);
+        }
+        absorbedSignatures.add(entry.signature);
+        continue;
+      }
+    }
+
+    if (!isVisitOnly) continue;
+
+    if (prod.generic) {
+      const sameGenericWithStrength = rawDistinctProducts.filter(
+        (candidate) =>
+          candidate !== entry &&
+          candidate.product.generic?.id === prod.generic?.id &&
+          hasExplicitStrength(candidate.product)
+      );
+      if (sameGenericWithStrength.length > 0) {
+        for (const target of sameGenericWithStrength) {
+          absorbOrigins(target, entry.origins);
+        }
+        absorbedSignatures.add(entry.signature);
+        continue;
+      }
+    }
+
     const isGenericRef = Boolean(prod.generic);
     const isFamilyRef = !isGenericRef && Boolean(prod.familyName);
     if (!isGenericRef && !isFamilyRef) continue;
 
-    const refIngSig = getIngredientSetSignature(prod);
     const refFamily = prod.familyName;
 
     const matchingUserProducts = rawDistinctProducts.filter((candidate) => {
@@ -198,15 +277,14 @@ export function checkClashes(
 
     if (matchingUserProducts.length > 0) {
       for (const target of matchingUserProducts) {
-        target.origins = mergeOrigins(target.origins, 'visit');
-        target.originLabel = formatOriginLabel(target.origins);
+        absorbOrigins(target, entry.origins);
       }
-      absorbedVisitSignatures.add(entry.signature);
+      absorbedSignatures.add(entry.signature);
     }
   }
 
   const distinctProducts = rawDistinctProducts.filter(
-    (entry) => !absorbedVisitSignatures.has(entry.signature)
+    (entry) => !absorbedSignatures.has(entry.signature)
   );
 
   // 3. Detect duplicate ingredients across DIFFERENT products

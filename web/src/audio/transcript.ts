@@ -8,7 +8,7 @@ import {
 } from "@mentioned/core/contract";
 import { truncateSafe, type TranscriptSegment } from "@mentioned/core/store";
 import type { FullPassSegmentSpan } from "./chunker";
-import type { LiveChunkEntry, MissingAudioPart } from "./types";
+import type { EmptyAudioSpan, LiveChunkEntry, MissingAudioPart } from "./types";
 
 export function assembleLiveTranscript(chunks: readonly LiveChunkEntry[]): string {
   return chunks
@@ -44,11 +44,13 @@ export function assembleFullTranscript(outcomes: readonly FullPassSegmentOutcome
   transcript: TaskResponseOf<"fullStt">;
   segments: TranscriptSegment[];
   missingParts: MissingAudioPart[];
+  emptySpans: EmptyAudioSpan[];
   partial: boolean;
 } {
   const sorted = outcomes.slice().sort((a, b) => a.span.segmentIndex - b.span.segmentIndex);
   const rawSegments: TranscriptSegment[] = [];
   const missingParts: MissingAudioPart[] = [];
+  const emptySpans: EmptyAudioSpan[] = [];
 
   for (const item of sorted) {
     if (!item.segments) {
@@ -63,6 +65,7 @@ export function assembleFullTranscript(outcomes: readonly FullPassSegmentOutcome
       continue;
     }
 
+    let spanSegmentCount = 0;
     for (const seg of item.segments) {
       const cleaned = sanitizeSegmentText(seg.text);
       if (cleaned.length === 0) continue;
@@ -83,6 +86,15 @@ export function assembleFullTranscript(outcomes: readonly FullPassSegmentOutcome
         text,
         ...(startMs !== undefined ? { startMs } : {}),
         ...(endMs !== undefined ? { endMs } : {}),
+      });
+      spanSegmentCount += 1;
+    }
+
+    if (spanSegmentCount === 0) {
+      emptySpans.push({
+        segmentIndex: item.span.segmentIndex,
+        startMs: item.span.startMs,
+        endMs: item.span.endMs,
       });
     }
   }
@@ -115,6 +127,7 @@ export function assembleFullTranscript(outcomes: readonly FullPassSegmentOutcome
     transcript: { segments: finalSegments },
     segments: finalSegments,
     missingParts,
+    emptySpans,
     partial: missingParts.length > 0,
   };
 }

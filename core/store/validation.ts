@@ -1,4 +1,12 @@
-import { idSchema, isoSchema, languageSchema } from "../contract";
+import {
+  ERROR_MESSAGE_MAX_CHARS,
+  ERROR_MESSAGES,
+  RETRY_AFTER_MAX_SECONDS,
+  VISIT_MAX_MS,
+  idSchema,
+  isoSchema,
+  languageSchema,
+} from "../contract";
 import { storeError } from "./errors";
 import type {
   AllergyRecord,
@@ -14,6 +22,7 @@ import type {
   VisitBriefRecord,
   VisitQuestionRecord,
   VisitRecord,
+  VisitUncertainRange,
 } from "./types";
 
 function assertId(value: unknown, field: string): void {
@@ -37,6 +46,62 @@ function assertNonEmptyString(value: unknown, field: string): void {
 function assertOptionalString(value: unknown, field: string): void {
   if (value !== undefined && (typeof value !== "string" || value.includes("\u0000"))) {
     throw storeError("validation_failed", `Invalid ${field}.`);
+  }
+}
+
+function assertUncertainRange(range: VisitUncertainRange, index: number): void {
+  const field = `visit.uncertainRanges[${index}]`;
+  if (!range || typeof range !== "object") {
+    throw storeError("validation_failed", `Invalid ${field}.`);
+  }
+  if (!Number.isInteger(range.segmentIndex) || range.segmentIndex < 0 || range.segmentIndex > 10_000) {
+    throw storeError("validation_failed", `Invalid ${field}.segmentIndex.`);
+  }
+  if (
+    typeof range.startMs !== "number" ||
+    !Number.isFinite(range.startMs) ||
+    range.startMs < 0 ||
+    range.startMs > VISIT_MAX_MS
+  ) {
+    throw storeError("validation_failed", `Invalid ${field}.startMs.`);
+  }
+  if (
+    typeof range.endMs !== "number" ||
+    !Number.isFinite(range.endMs) ||
+    range.endMs < range.startMs ||
+    range.endMs > VISIT_MAX_MS
+  ) {
+    throw storeError("validation_failed", `Invalid ${field}.endMs.`);
+  }
+  if (typeof range.usedLiveFallback !== "boolean") {
+    throw storeError("validation_failed", `Invalid ${field}.usedLiveFallback.`);
+  }
+  if (range.emptyFullPass !== undefined && typeof range.emptyFullPass !== "boolean") {
+    throw storeError("validation_failed", `Invalid ${field}.emptyFullPass.`);
+  }
+  const needsErrorReason =
+    !range.emptyFullPass || range.reasonCode !== undefined || range.reasonMessage !== undefined;
+  if (needsErrorReason) {
+    if (!range.reasonCode || !(range.reasonCode in ERROR_MESSAGES)) {
+      throw storeError("validation_failed", `Invalid ${field}.reasonCode.`);
+    }
+    if (
+      typeof range.reasonMessage !== "string" ||
+      range.reasonMessage.length === 0 ||
+      range.reasonMessage.length > ERROR_MESSAGE_MAX_CHARS ||
+      range.reasonMessage.includes("\u0000")
+    ) {
+      throw storeError("validation_failed", `Invalid ${field}.reasonMessage.`);
+    }
+  }
+  if (range.retryAfterSeconds !== undefined) {
+    if (
+      !Number.isInteger(range.retryAfterSeconds) ||
+      range.retryAfterSeconds < 0 ||
+      range.retryAfterSeconds > RETRY_AFTER_MAX_SECONDS
+    ) {
+      throw storeError("validation_failed", `Invalid ${field}.retryAfterSeconds.`);
+    }
   }
 }
 
@@ -107,6 +172,24 @@ export function validateVisitRecord(visit: VisitRecord): void {
   if (visit.consentAt !== undefined) assertIso(visit.consentAt, "visit.consentAt");
   if (!Array.isArray(visit.transcriptSegments)) {
     throw storeError("validation_failed", "Invalid visit.transcriptSegments.");
+  }
+  if (visit.uncertainRanges !== undefined) {
+    if (!Array.isArray(visit.uncertainRanges)) {
+      throw storeError("validation_failed", "Invalid visit.uncertainRanges.");
+    }
+    visit.uncertainRanges.forEach((range, index) => assertUncertainRange(range, index));
+  }
+  if (
+    visit.hasUntranscribedParts !== undefined &&
+    typeof visit.hasUntranscribedParts !== "boolean"
+  ) {
+    throw storeError("validation_failed", "Invalid visit.hasUntranscribedParts.");
+  }
+  if (visit.usedLiveFallback !== undefined && typeof visit.usedLiveFallback !== "boolean") {
+    throw storeError("validation_failed", "Invalid visit.usedLiveFallback.");
+  }
+  if (visit.crisisDetected !== undefined && typeof visit.crisisDetected !== "boolean") {
+    throw storeError("validation_failed", "Invalid visit.crisisDetected.");
   }
   assertOptionalString(visit.afterNotes, "visit.afterNotes");
   if (visit.audioId !== undefined) assertId(visit.audioId, "visit.audioId");

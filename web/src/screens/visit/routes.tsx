@@ -1,5 +1,5 @@
-import { UnbuiltScreen } from "../../ui/screen";
 import type { ScreenRoute } from "../types";
+import { VisitScreen } from "./VisitScreen";
 
 export const visitRoutes: ScreenRoute[] = [
   {
@@ -8,6 +8,6 @@ export const visitRoutes: ScreenRoute[] = [
     label: "Visit",
     section: "body",
     nav: true,
-    element: <UnbuiltScreen title="Visit" />,
+    element: <VisitScreen />,
   },
 ];

@@ -1,5 +1,5 @@
-import { UnbuiltScreen } from "../../ui/screen";
 import type { ScreenRoute } from "../types";
+import { UploadScreen } from "./UploadScreen";
 
 export const uploadRoutes: ScreenRoute[] = [
   {
@@ -8,6 +8,6 @@ export const uploadRoutes: ScreenRoute[] = [
     label: "Upload",
     section: "body",
     nav: true,
-    element: <UnbuiltScreen title="Upload" />,
+    element: <UploadScreen />,
   },
 ];
