@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./contract": "./contract/index.ts",
     "./contract/*": "./contract/*.ts",
@@ -10,5 +11,8 @@
     "./meds/*": "./meds/*.ts",
     "./store": "./store/index.ts",
     "./store/*": "./store/*.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }
