@@ -10,7 +10,9 @@
     "./meds": "./meds/index.ts",
     "./meds/*": "./meds/*.ts",
     "./store": "./store/index.ts",
-    "./store/*": "./store/*.ts"
+    "./store/*": "./store/*.ts",
+    "./safety": "./safety/index.ts",
+    "./safety/*": "./safety/*.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

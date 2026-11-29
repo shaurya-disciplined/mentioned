@@ -33,6 +33,8 @@ Workers and audio worklets must be same-origin. The policy sets `worker-src 'sel
 - `npm start` serves the built app on `PORT` (default 3000).
 - `npm run check` runs typecheck, lint, unit tests, build, and the ban check.
 - `npm test` runs unit tests. `npm run e2e` builds, then runs Playwright, including `e2e/journeys/` when specs exist.
+- `npm run start:test` serves the built app on port 3100 with the test-only model stub. It does not read `.env`. Playwright starts it for `e2e/journeys/` when those specs exist. The screen and mic projects stay on port 3000 and the real server.
+- `npm run smoke:real` runs one real provider call per task. It is not part of CI.
 - `docker compose up --build` starts the app with no environment file.
 
 `data/**/*.ts` is typechecked with `tsconfig.data.json` when any TypeScript file exists under `data/`. JSON imports are allowed there. Build scripts under `data/` are Node TypeScript.

@@ -1,6 +1,10 @@
-import { healthBody, notFoundBody } from "@mentioned/core/contract";
+import { apiError, ERROR_STATUS, healthBody, notFoundBody } from "@mentioned/core/contract";
 import { Hono } from "hono";
+import { readConfig } from "./config";
 import { applySecurityHeaders } from "./headers";
+import { createMemoryLimits } from "./limits/store";
+import { createRuntime, type Runtime } from "./runtime";
+import { mountTasks } from "./routes";
 import { safeRelativePath } from "./safe-path";
 
 export type Asset = {
@@ -21,7 +25,14 @@ function bodyBytes(data: Uint8Array): Uint8Array<ArrayBuffer> {
   return new Uint8Array(copy);
 }
 
-export function createApp(options?: { staticHost?: StaticHost }): Hono {
+export function createApp(options?: { staticHost?: StaticHost; runtime?: Runtime }): Hono {
+  const runtime =
+    options?.runtime ??
+    createRuntime({
+      config: readConfig({}, false),
+      limits: createMemoryLimits(),
+      clientIp: () => null,
+    });
   const app = new Hono();
 
   app.use("*", async (c, next) => {
@@ -32,14 +43,16 @@ export function createApp(options?: { staticHost?: StaticHost }): Hono {
     }
   });
 
-  app.onError((err, c) => {
-    console.error(err.name || "Error");
-    const response = c.json({ error: "internal" }, 500);
+  app.onError((_err, c) => {
+    console.error("unhandled");
+    const response = c.json({ error: apiError("ai_busy") }, ERROR_STATUS.ai_busy);
     applySecurityHeaders(response.headers);
     return response;
   });
 
   app.get("/api/health", (c) => c.json(healthBody()));
+
+  mountTasks(app, runtime);
 
   app.all("/api/*", (c) => c.json(notFoundBody(), 404));
 

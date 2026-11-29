@@ -17,6 +17,8 @@
     "dev": "npm run dev -w @mentioned/web",
     "build": "node scripts/build.mjs",
     "start": "node server/dist/index.js",
+    "start:test": "node server/dist/test-server.js",
+    "smoke:real": "node scripts/smoke-real.mjs",
     "typecheck": "node scripts/typecheck.mjs",
     "lint": "eslint .",
     "test": "vitest run --config vitest.node.config.ts && vitest run --config vitest.web.config.ts",
@@ -41,6 +43,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.8",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "wrangler": "4.163.0"
   }
 }

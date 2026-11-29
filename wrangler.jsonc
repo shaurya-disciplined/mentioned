@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mentioned",
+  "main": "server/dist/worker.js",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITS", "class_name": "Limits" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limits"] }]
+}

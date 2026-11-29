@@ -33,6 +33,7 @@ const journeys = hasJourneySpecs(journeysDir)
         testMatch: "**/*.spec.ts",
         use: {
           ...devices["Desktop Chrome"],
+          baseURL: "http://127.0.0.1:3100",
           launchOptions: { args: fakeMicArgs },
         },
       },
@@ -49,13 +50,26 @@ export default defineConfig({
   },
   webServer: process.env.E2E_NO_SERVER
     ? undefined
-    : {
-        command: "node server/dist/index.js",
-        cwd: root,
-        url: "http://127.0.0.1:3000/api/health",
-        reuseExistingServer: false,
-        timeout: 60_000,
-      },
+    : [
+        {
+          command: "node server/dist/index.js",
+          cwd: root,
+          url: "http://127.0.0.1:3000/api/health",
+          reuseExistingServer: false,
+          timeout: 60_000,
+        },
+        ...(journeys.length > 0
+          ? [
+              {
+                command: "node server/dist/test-server.js",
+                cwd: root,
+                url: "http://127.0.0.1:3100/api/health",
+                reuseExistingServer: false,
+                timeout: 60_000,
+              },
+            ]
+          : []),
+      ],
   projects: [
     {
       name: "screen",
