@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEEPSEEK_MODEL, DEFAULT_DAILY_BUDGET_USD, DEFAULT_PROVIDER_BASE, HAIKU_MODEL, modelsForTask, readConfig } from "./config";
+import { DEEPSEEK_MODEL, DEFAULT_DAILY_BUDGET_USD, DEFAULT_PROVIDER_BASE, HAIKU_MODEL,
+  VISIT_MODEL, modelsForTask, readConfig } from "./config";
 import { startupModeLine } from "./log";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -41,7 +42,7 @@ describe("configuration", () => {
       expect(config.voiceKey).toBeUndefined();
       expect(config.hosted).toBeUndefined();
       expect(config.baseUrl).toBe(DEFAULT_PROVIDER_BASE);
-      expect(config.primaryModel).toBe(HAIKU_MODEL);
+      expect(config.primaryModel).toBe(VISIT_MODEL);
       expect(config.budgetUsd).toBe(DEFAULT_DAILY_BUDGET_USD);
     }
   });
@@ -62,16 +63,21 @@ describe("configuration", () => {
     expect(config.backupModel).toBe(HAIKU_MODEL);
   });
 
-  it("uses DeepSeek first for tell and mind, and Haiku first otherwise, unless a provider is named", () => {
+  it("uses DeepSeek first for tell and mind, Gemini first for visits, and Haiku first otherwise, unless a provider is named", () => {
     const table = readConfig({}, true);
     expect(table.reasoning).toBe("table");
     expect(modelsForTask(table.reasoning, "tellTurn")).toEqual({ primary: DEEPSEEK_MODEL, backup: HAIKU_MODEL });
     expect(modelsForTask(table.reasoning, "mindTurn").primary).toBe(DEEPSEEK_MODEL);
     expect(modelsForTask(table.reasoning, "safetyScreen").primary).toBe(HAIKU_MODEL);
-    expect(modelsForTask(table.reasoning, "visitCatch").backup).toBe(DEEPSEEK_MODEL);
+    for (const task of ["visitPrepare", "visitCatch", "visitAfter"]) {
+      expect(modelsForTask(table.reasoning, task)).toEqual({ primary: VISIT_MODEL, backup: HAIKU_MODEL });
+    }
+    expect(modelsForTask(table.reasoning, "visitChecklist").primary).toBe(HAIKU_MODEL);
+    expect(modelsForTask(table.reasoning, "sessionAfter")).toEqual({ primary: HAIKU_MODEL, backup: DEEPSEEK_MODEL });
     expect(modelsForTask(table.reasoning, "medicineNormalise").primary).toBe(HAIKU_MODEL);
     const haiku = readConfig({ AI_REASONING_PROVIDER: "haiku" }, true);
     expect(modelsForTask(haiku.reasoning, "tellTurn").primary).toBe(HAIKU_MODEL);
+    expect(modelsForTask(haiku.reasoning, "visitCatch").primary).toBe(HAIKU_MODEL);
     const deepseek = readConfig({ AI_REASONING_PROVIDER: "deepseek" }, true);
     expect(modelsForTask(deepseek.reasoning, "visitAfter").primary).toBe(DEEPSEEK_MODEL);
   });

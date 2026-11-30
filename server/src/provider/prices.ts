@@ -1,7 +1,7 @@
 import { DEEPSEEK_MODEL, FULL_STT_MODEL, HAIKU_MODEL, SPEECH_GATE_MODEL } from "../config";
 
 const PER_MILLION: Record<string, { in: number; out: number }> = {
-  [SPEECH_GATE_MODEL]: { in: 0.25, out: 1.5 },
+  [SPEECH_GATE_MODEL]: { in: 0.3, out: 2.5 },
   [FULL_STT_MODEL]: { in: 0.75, out: 3.75 },
   [HAIKU_MODEL]: { in: 0.1, out: 0.5 },
   [DEEPSEEK_MODEL]: { in: 0.14, out: 0.42 },

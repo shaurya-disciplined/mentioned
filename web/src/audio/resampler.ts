@@ -2,6 +2,21 @@ import { WAV_SAMPLE_RATE_HZ } from "@mentioned/core/contract";
 import { float32ToInt16Sample, mixChannelsToMono } from "./wav";
 
 const DEFAULT_HALF_TAPS = 32;
+/** Rate pairs needing more distinct phases than this compute the filter per sample. */
+const MAX_CACHED_PHASES = 1_024;
+
+/**
+ * The filter depends only on the fractional position. For whole-number rates that takes
+ * outputRate / gcd distinct values (1 for 48 kHz, 160 for 44.1 kHz), so each is built once.
+ */
+function phaseCountFor(inputRate: number, outputRate: number): number {
+  if (!Number.isInteger(inputRate) || !Number.isInteger(outputRate)) return 0;
+  let a = inputRate;
+  let b = outputRate;
+  while (b !== 0) [a, b] = [b, a % b];
+  const phases = outputRate / a;
+  return phases <= MAX_CACHED_PHASES ? phases : 0;
+}
 
 /**
  * Stateful Blackman-windowed sinc FIR resampler.
@@ -13,6 +28,8 @@ export class StreamingResampler {
   private readonly step: number;
   private readonly cutoff: number;
   private readonly halfTaps: number;
+  private readonly phaseCount: number;
+  private readonly kernels: (Float64Array | undefined)[] = [];
 
   private buffer: Float32Array;
   private filled: number;
@@ -34,6 +51,8 @@ export class StreamingResampler {
     this.halfTaps = DEFAULT_HALF_TAPS;
     // Cutoff placed below output Nyquist so transition band reaches strong stopband attenuation by Nyquist.
     this.cutoff = inputRate > outputRate ? Math.min(0.45, (0.375 * outputRate) / inputRate) : 0.45;
+
+    this.phaseCount = phaseCountFor(inputRate, outputRate);
 
     this.buffer = new Float32Array(this.halfTaps * 2 + 4096);
     this.filled = this.halfTaps;
@@ -123,35 +142,54 @@ export class StreamingResampler {
   }
 
   private interpolateAt(position: number): number {
-    const center = Math.floor(position);
-    const start = center - this.halfTaps;
-    const end = center + this.halfTaps;
-    const span = this.halfTaps * 2;
-    const twoFc = 2 * this.cutoff;
+    let center = Math.floor(position);
+    let kernel: Float64Array;
+    if (this.phaseCount > 0) {
+      let phase = Math.round((position - center) * this.phaseCount);
+      if (phase === this.phaseCount) {
+        phase = 0;
+        center += 1;
+      }
+      kernel = this.kernels[phase] ??= this.buildKernel(phase / this.phaseCount);
+    } else {
+      kernel = this.buildKernel(position - center);
+    }
 
+    const buffer = this.buffer;
+    const start = center - this.halfTaps;
     let acc = 0;
+    for (let tap = 0; tap < kernel.length; tap += 1) {
+      acc += (buffer[start + tap] ?? 0) * (kernel[tap] ?? 0);
+    }
+    return acc;
+  }
+
+  /** Normalised Blackman-windowed sinc weights for one fractional position. */
+  private buildKernel(fraction: number): Float64Array {
+    const span = this.halfTaps * 2;
+    const kernel = new Float64Array(span + 1);
     let weightSum = 0;
 
-    for (let idx = start; idx <= end; idx += 1) {
-      const delta = idx - position;
-      let sincVal: number;
-      if (Math.abs(delta) < 1e-8) {
-        sincVal = twoFc;
-      } else {
-        const piDelta = Math.PI * delta;
-        sincVal = Math.sin(2 * Math.PI * this.cutoff * delta) / piDelta;
-      }
+    for (let tap = 0; tap <= span; tap += 1) {
+      const delta = tap - this.halfTaps - fraction;
+      const sincVal =
+        Math.abs(delta) < 1e-8
+          ? 2 * this.cutoff
+          : Math.sin(2 * Math.PI * this.cutoff * delta) / (Math.PI * delta);
       const u = (delta + this.halfTaps) / span;
       const win =
         u >= 0 && u <= 1
           ? 0.42 - 0.5 * Math.cos(2 * Math.PI * u) + 0.08 * Math.cos(4 * Math.PI * u)
           : 0;
       const weight = sincVal * win;
-      acc += (this.buffer[idx] ?? 0) * weight;
+      kernel[tap] = weight;
       weightSum += weight;
     }
 
-    return weightSum === 0 ? 0 : acc / weightSum;
+    for (let tap = 0; tap <= span; tap += 1) {
+      kernel[tap] = weightSum === 0 ? 0 : (kernel[tap] ?? 0) / weightSum;
+    }
+    return kernel;
   }
 }
 

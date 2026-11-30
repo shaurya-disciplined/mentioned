@@ -14,6 +14,7 @@ import captureWorkletUrl from "./capture-worklet?worker&url";
 import {
   LiveChunker,
   msToSamples,
+  fullPassPlanFor,
   planFullPassSegments,
   type LiveChunkData,
   type LiveChunkerOptions,
@@ -206,6 +207,9 @@ function constraintsForMode(mode: CaptureMode): MediaTrackConstraints {
     autoGainControl: false,
   };
 }
+
+/** Full-pass segments sent at the same time. */
+const FULL_PASS_CONCURRENCY = 4;
 
 export function createAudioController(options: AudioControllerOptions = {}): AudioController {
   const api = options.api ?? createApiClient();
@@ -608,15 +612,17 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
     }
     const controller = new AbortController();
     fullPassAbortController = controller;
-    fullPassQueue = new BoundedQueue(maxConcurrency);
+    fullPassQueue = new BoundedQueue(options.maxConcurrency ? maxConcurrency : FULL_PASS_CONCURRENCY);
 
     let persistedMetas = buffer.getFullPassSegments();
     if (!retryOnlyMissing || persistedMetas.length === 0) {
       // Preload contiguous spans for pause scanning when needed.
       const fullSamples = await buffer.readRange(0, totalSamples);
       if (epoch !== sessionEpoch || controller.signal.aborted) return null;
-      const spans = planFullPassSegments(totalSamples, (start, end) =>
-        fullSamples.subarray(start, end),
+      const spans = planFullPassSegments(
+        totalSamples,
+        (start, end) => fullSamples.subarray(start, end),
+        fullPassPlanFor(totalSamples),
       );
       persistedMetas = spans.map((span) => ({
         span,

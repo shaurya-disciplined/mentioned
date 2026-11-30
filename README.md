@@ -124,11 +124,12 @@ All AI model calls go through Rapid Router (`AI_PROVIDER_BASE_URL`, default `htt
 
 | Role | Primary model | Backup / gate | Notes |
 | :--- | :--- | :--- | :--- |
-| Speech activity gate | `google/gemini-3.1-flash-lite` | — | Filters silence/noise before STT runs. |
+| Speech activity gate | `google/gemini-3.5-flash-lite` | — | Runs beside STT. A "no speech" answer stops the transcription and discards its text. |
 | Live chunk STT (<= 15 s WAV) | `google/gemini-3.8-flash` | — | Runs in parallel with the speech gate. |
-| Full-pass STT (<= 3 min MP3/WAV) | `google/gemini-3.8-flash` | — | Speaker-labelled (`doctor` / `patient` / `other`). |
+| Full-pass STT (<= 3 min MP3/WAV) | `google/gemini-3.8-flash` | — | The browser splits a recording into about four parts and sends them together. Speaker-labelled (`doctor` / `patient` / `other`). |
 | `tellTurn` & `mindTurn` | `deepinfra/deepseek-ai/deepseek-v4.1-flash` | `anthropic/claude-haiku-5-5` | Parallel `safetyScreen` has a **3 s** grace window (`SCREEN_GRACE_MS`) once the turn is ready. |
-| All other reasoning tasks | `anthropic/claude-haiku-5-5` | `deepinfra/deepseek-ai/deepseek-v4.1-flash` | Includes `visitPrepare`, `visitChecklist`, `visitCatch`, `visitAfter`, `mindPatterns`, `therapyPrepare`, `sessionCheck`, `sessionAfter`, `medicineNormalise`, `safetyScreen`, `researchLookup`. |
+| `visitPrepare`, `visitCatch` & `visitAfter` | `google/gemini-3.8-flash` | `anthropic/claude-haiku-5-5` | Someone is waiting on these after a visit, so they use the faster model. |
+| All other reasoning tasks | `anthropic/claude-haiku-5-5` | `deepinfra/deepseek-ai/deepseek-v4.1-flash` | Includes `visitChecklist`, `mindPatterns`, `therapyPrepare`, `sessionCheck`, `sessionAfter`, `medicineNormalise`, `safetyScreen`, `researchLookup`. |
 | Voice output (optional) | Sarvam `bulbul:v3` (`shubh`) | Text on screen | Active only when `SARVAM_API_KEY` is set. |
 
 - Override primary reasoning model across all tasks with `AI_REASONING_PROVIDER=haiku` or `deepseek`.
@@ -171,8 +172,8 @@ Derived from the server price table (`server/src/provider/prices.ts`) at **₹93
 
 | Rate table (`server/src/provider/prices.ts`) | Input (₹ / 1M tokens) | Output (₹ / 1M tokens) |
 | :--- | :--- | :--- |
-| `google/gemini-3.1-flash-lite` (speech gate) | ₹23.29 | ₹139.73 |
-| `google/gemini-3.8-flash` (live & full STT) | ₹69.86 | ₹349.31 |
+| `google/gemini-3.5-flash-lite` (speech gate) | ₹27.95 | ₹232.88 |
+| `google/gemini-3.8-flash` (live & full STT, visit tasks) | ₹69.86 | ₹349.31 |
 | `anthropic/claude-haiku-5-5` | ₹9.32 | ₹46.58 |
 | `deepinfra/deepseek-ai/deepseek-v4.1-flash` | ₹13.04 | ₹39.12 |
 
@@ -202,13 +203,13 @@ Derived from the server price table (`server/src/provider/prices.ts`) at **₹93
 | **1 Mind check-in** (3 typed turns, smoke+real baseline) | **~₹0.09** | >1,000 check-ins / day |
 | **1 Mind check-in** (3 spoken turns) | **~₹0.39** | ~230 check-ins / day |
 | **Mind Patterns / Therapy prepare** (1 call each, sample profile) | **~₹0.09–₹0.11** | ~850–1,000 calls / day |
-| **1 ten-minute Live Visit** (75 live chunks + safety + checklist + 10m fullStt + prepare/after/catch) | **~₹11–₹14** | **~6–8 live visits / day** |
-| **1 ten-minute Upload Visit** (10m fullStt + prepare/after/catch + safety) | **~₹3.07** | **~30 uploads / day** |
+| **1 ten-minute Live Visit** (75 live chunks + safety + checklist + 10m fullStt + prepare/after/catch) | **~₹12–₹15** | **~6–7 live visits / day** |
+| **1 ten-minute Upload Visit** (10m fullStt + prepare/after/catch + safety) | **~₹3.90** | **~23 uploads / day** |
 | **1 twenty-minute Live Therapy session** (at the 20-min live cap; prepare + 150 chunks/checks + 20m fullStt + after) | **~₹22–₹25** | **~3–4 full 20-min sessions / day** (`~7–8` for 10-min) |
 
 **Public demo suitability (`DAILY_BUDGET_USD=1`, `RATE_LIMIT_PER_MINUTE=60`):**
 
-These are the server defaults. The hosted Worker runs with `DAILY_BUDGET_USD=3` (about **₹280** a day) and `RATE_LIMIT_PER_MINUTE=120`.
+These are the server defaults. The hosted Worker runs with `DAILY_BUDGET_USD=1.61` (about **₹150** a day), `IP_DAILY_BUDGET_USD=0.54` (about **₹50** per IP per day) and `RATE_LIMIT_PER_MINUTE=60`.
 
 - **Per-IP rate limit:** A live Visit recording sends **about 3 requests per ~8 s chunk** (`liveStt`, `safetyScreen`, `visitChecklist`), i.e., **~22–25 requests/minute** (up to ~30/min near the 6 s interval floor). At default `RATE_LIMIT_PER_MINUTE=60`, **one public IP supports at most ~2 concurrent live Visit recordings** (a 3rd starts hitting rate-limit `503`/`429` errors). On shared venue Wi-Fi where many judges share one public IP, raise `RATE_LIMIT_PER_MINUTE` (up to `600`, e.g., `240` or `600`).
 - **Daily budget:** `DAILY_BUDGET_USD=1` (the default) is a cap of **₹93.15** a day at that rate — the number you put in the variable counts US dollars. It protects against runaway keys and easily covers an individual judge's tour; for a multi-judge demo day with live 10–20 minute recordings, raise `DAILY_BUDGET_USD` (e.g., to `5` = **₹465.75** or `10` = **₹931.50**).
@@ -226,7 +227,7 @@ Live app: **[https://mentioned-web.pages.dev](https://mentioned-web.pages.dev)**
   - Before forwarding on either path, the Pages Function checks any `Origin` header: requests with no `Origin` (such as the Docker relay or `curl`) and requests from `https://mentioned-web.pages.dev`, `https://<preview>.mentioned-web.pages.dev`, or the request's own origin (for local `wrangler pages dev`) pass; cross-site or `null` origins receive `403` (`invalid_request`).
   - **Production path:** `pages/wrangler.jsonc` configures the **`API` Service Binding** to Worker `"mentioned"`. Requests to `/api/*` stay edge-internal and preserve each visitor's `cf-connecting-ip` for per-IP rate limiting.
   - **`HOSTED_API_URL` fallback (split-host / local preview):** If `HOSTED_API_URL` is set on Pages, it is used instead of the Service Binding and `pages/functions/api/[[path]].ts` proxies via `fetch` to that origin. Because the upstream Worker then sees the Pages proxy's address rather than the visitor's `cf-connecting-ip`, **all visitors share a single per-IP rate-limit bucket** under this fallback.
-- **Hosted Worker limits:** Deployed with `DAILY_BUDGET_USD=3` (counting US dollars — **₹279.45**, about **₹280** at the **₹93.15** rate above) and `RATE_LIMIT_PER_MINUTE=120`.
+- **Hosted Worker limits:** Deployed with `DAILY_BUDGET_USD=1.61` (counting US dollars — about **₹150** at the **₹93.15** rate above), `IP_DAILY_BUDGET_USD=0.54` (about **₹50**) and `RATE_LIMIT_PER_MINUTE=60`.
 
 ### Secrets, variables, and one-time Pages project setup
 1. Authenticate Wrangler (`npx wrangler login` or `CLOUDFLARE_API_TOKEN` in your shell).
@@ -242,7 +243,7 @@ Live app: **[https://mentioned-web.pages.dev](https://mentioned-web.pages.dev)**
    - `AI_REASONING_PROVIDER` (empty = task table; `haiku` or `deepseek`)
    - `DAILY_BUDGET_USD` (server default `1`; hosted Worker set to `3`)
    - `IP_DAILY_BUDGET_USD` (most one client IP may spend per UTC day; default 10% of `DAILY_BUDGET_USD`, never above it)
-   - `RATE_LIMIT_PER_MINUTE` (server default `60`, max `600`; hosted Worker set to `120`)
+   - `RATE_LIMIT_PER_MINUTE` (server default `60`, max `600`; hosted Worker set to `60`)
 
 ### Deploy command
 Running without `--confirm` prints the full ordered plan (including the one-time `pages project create` command) and refuses to deploy:
@@ -262,7 +263,7 @@ HOSTED_API_URL=none docker compose up --build
 ```
 
 ### Verification status
-- **Hosted deploy (30 November 2026):** Deployed Cloudflare Pages (`https://mentioned-web.pages.dev`) and Worker `mentioned` connected via the `API` Service Binding with `DAILY_BUDGET_USD=3` and `RATE_LIMIT_PER_MINUTE=120`; `/api/health` returns `ok`.
+- **Hosted deploy (30 November 2026):** Deployed Cloudflare Pages (`https://mentioned-web.pages.dev`) and Worker `mentioned` connected via the `API` Service Binding with `DAILY_BUDGET_USD=1.61`, `IP_DAILY_BUDGET_USD=0.54` and `RATE_LIMIT_PER_MINUTE=60`; `/api/health` returns `ok`.
 - **Verified locally:**
   - `wrangler dev` (Worker) + `wrangler pages dev` (Pages serving `web/dist`, `_headers`, and `pages/functions/api/[[path]].ts`) tested in headless Chromium: `/` and `/tell` return `200` with full CSP and `Permissions-Policy` headers; same-origin browser `fetch('/api/...')` succeeds through Pages → Worker with zero CSP errors, while cross-site `Origin` requests return `403`.
   - `node scripts/deploy-hosted.mjs` verified by unit tests (`scripts/deploy-hosted.test.ts`): refuses without `--confirm`, prints the plan, and never prints secrets.

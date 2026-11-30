@@ -1444,8 +1444,9 @@ describe("X3 round 3 regressions", () => {
       },
     });
 
-    expect(callOrder[0]).toBe("/api/visit/prepare");
-    expect(callOrder).toContain("/api/visit/catch");
+    expect(callOrder.indexOf("/api/visit/prepare")).toBeGreaterThanOrEqual(0);
+    expect(callOrder.indexOf("/api/visit/prepare")).toBeLessThan(callOrder.indexOf("/api/visit/catch"));
+    expect(callOrder.filter((url) => url === "/api/visit/catch")).toHaveLength(1);
     expect(steps).toEqual(["saving", "checking_medicines", "preparing_brief", "writing_report"]);
     expect(earlyClashCount).toBeGreaterThanOrEqual(1);
     expect(outcomeA.reconciled.hasBrief).toBe(true);

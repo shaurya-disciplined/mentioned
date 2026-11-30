@@ -13,6 +13,22 @@ export const DEFAULT_FULL_TARGET_SEGMENT_MS = 120_000;
 export const DEFAULT_FULL_MAX_SEGMENT_MS = 165_000;
 export const FULL_CONTRACT_CAP_MS = FULL_PASS_MAX_SECONDS * 1000;
 
+const FULL_PARALLEL_SEGMENTS = 4;
+const MIN_FULL_TARGET_SEGMENT_MS = 30_000;
+/** Recordings up to this long are one segment: splitting them would save little. */
+const SINGLE_FULL_SEGMENT_MS = 45_000;
+
+/** Splits a recording into about four segments that transcribe side by side, without sending more of them for long ones. */
+export function fullPassPlanFor(totalSamples: number): { targetMs: number; maxMs: number } {
+  const totalMs = samplesToMs(totalSamples);
+  const targetMs = Math.min(
+    DEFAULT_FULL_TARGET_SEGMENT_MS,
+    Math.max(MIN_FULL_TARGET_SEGMENT_MS, Math.ceil(totalMs / FULL_PARALLEL_SEGMENTS)),
+  );
+  const maxMs = Math.min(DEFAULT_FULL_MAX_SEGMENT_MS, Math.round(targetMs * 1.375));
+  return { targetMs, maxMs: Math.max(maxMs, SINGLE_FULL_SEGMENT_MS) };
+}
+
 const FRAME_MS = 20;
 const SAMPLES_PER_FRAME = (WAV_SAMPLE_RATE_HZ * FRAME_MS) / 1000; // 320 samples
 const PAUSE_RMS_THRESHOLD = 0.012;
@@ -244,7 +260,7 @@ export function planFullPassSegments(
   const targetMs = Math.min(options?.targetMs ?? DEFAULT_FULL_TARGET_SEGMENT_MS, maxMs);
   const targetSamples = Math.max(SAMPLES_PER_FRAME, msToSamples(targetMs));
   const maxSamples = Math.max(targetSamples, msToSamples(maxMs));
-  const searchBeforeTarget = msToSamples(20_000);
+  const searchBeforeTarget = msToSamples(Math.min(20_000, targetMs / 4));
 
   const spans: FullPassSegmentSpan[] = [];
   let start = 0;

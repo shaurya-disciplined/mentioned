@@ -172,6 +172,21 @@ export async function completeVisitAndGenerateCatch(input: {
   });
   input.onLocalClashes?.(preliminaryClashSummary);
 
+  // The after-visit and safety calls need only the transcript, so they start now, alongside the brief.
+  const needsAfter = boundedSegments.length > 0 && safeSafetyText.length > 0;
+  let afterSettled = !needsAfter;
+  const afterCalls = needsAfter
+    ? Promise.all([
+        input.api.visitAfter({ language: input.language, transcript: { segments: boundedSegments } }),
+        input.api.safetyScreen({ text: safeSafetyText }),
+      ])
+    : null;
+  // Both outcomes are read again at step 5; this only notes that they have arrived.
+  const noteSettled = () => {
+    afterSettled = true;
+  };
+  void afterCalls?.then(noteSettled, noteSettled);
+
   // 4. If the visit has no brief yet and there is speech + Body history/open questions, prepare & save one before Catch
   let effectiveBrief: VisitBriefRecord | null = input.brief;
   let briefPrepareError: ApiError | undefined;
@@ -214,19 +229,24 @@ export async function completeVisitAndGenerateCatch(input: {
     }
   }
 
-  // 5. Run visitAfter + safetyScreen in parallel when transcript has text.
+  // 5. Start Catch with the clashes known so far, unless the after-visit answer is already here to add to them.
+  const briefForWire: BriefItem[] = sanitizeBriefItemsForWire(effectiveBrief?.items ?? []);
+  const askCatch = (clashes: VisitClashSummary["wireClashes"]) =>
+    input.api.visitCatch({
+      language: input.language,
+      brief: briefForWire,
+      transcript: { segments: boundedSegments },
+      history,
+      clashes,
+    });
+  const earlyCatch = afterCalls && !afterSettled ? askCatch(preliminaryClashSummary.wireClashes) : null;
+  earlyCatch?.catch(() => undefined);
+
+  // Read the visitAfter + safetyScreen answers.
   // The keyword check above already ran. A failed safety call must not clear it.
   input.onStep?.("writing_report");
-  if (boundedSegments.length > 0 && safeSafetyText.length > 0) {
-    const [afterRes, safetyRes] = await Promise.all([
-      input.api.visitAfter({
-        language: input.language,
-        transcript: { segments: boundedSegments },
-      }),
-      input.api.safetyScreen({
-        text: safeSafetyText,
-      }),
-    ]);
+  if (afterCalls) {
+    const [afterRes, safetyRes] = await afterCalls;
 
     if (afterRes.ok) {
       afterData = afterRes.data;
@@ -265,19 +285,15 @@ export async function completeVisitAndGenerateCatch(input: {
         })
       : preliminaryClashSummary;
 
-  // 7. Call visitCatch only when we have transcript text (never send empty transcript to fabricate gaps)
-  const briefForWire: BriefItem[] = sanitizeBriefItemsForWire(effectiveBrief?.items ?? []);
+  // 7. Call visitCatch only when we have transcript text (never send empty transcript to fabricate gaps).
+  // The early answer stands only if the after-visit answer left the clash list exactly as it was.
   let aiCatch: VisitCatchData | null = null;
   let catchError: ApiError | undefined;
 
   if (boundedSegments.length > 0) {
-    const catchRes = await input.api.visitCatch({
-      language: input.language,
-      brief: briefForWire,
-      transcript: { segments: boundedSegments },
-      history,
-      clashes: clashSummary.wireClashes,
-    });
+    const clashesUnchanged =
+      JSON.stringify(clashSummary.wireClashes) === JSON.stringify(preliminaryClashSummary.wireClashes);
+    const catchRes = await (earlyCatch && clashesUnchanged ? earlyCatch : askCatch(clashSummary.wireClashes));
     if (catchRes.ok) {
       aiCatch = catchRes.data;
     } else {

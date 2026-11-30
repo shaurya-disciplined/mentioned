@@ -409,44 +409,28 @@ async function speech<N extends "liveStt" | "fullStt">(
     };
     const context: AcceptContext = { audioDurationMs: checked.durationMs };
 
-    if (live) {
-      const gateAbort = new AbortController();
-      const liveSignal = AbortSignal.any([signal, gateAbort.signal]);
-      const gatePromise = speechGate(runtime, body.audioBase64, body.format, audioSeconds, deadline, signal).then(
-        (gate) => {
-          if (!("hasSpeech" in gate) || !gate.hasSpeech) {
-            gateAbort.abort();
-          }
-          return gate;
-        },
-      );
-      const sttPromise = accepted(name, request, { ...attempt, signal: liveSignal }, context);
-      const [gate, result] = await Promise.all([gatePromise, sttPromise]);
-      if (!("hasSpeech" in gate)) return gate;
-      const sttIn = result.ok ? result.inTokens : 0;
-      const sttOut = result.ok ? result.outTokens : 0;
-      if (!gate.hasSpeech) {
-        const parsed = parseTaskResponse(name, request, { text: "" });
-        return parsed.ok
-          ? { ok: true, data: parsed.data, inTokens: gate.inTokens + sttIn, outTokens: gate.outTokens + sttOut }
-          : busy();
-      }
-      if (!result.ok) return result;
-      return {
-        ok: true,
-        data: result.data,
-        inTokens: gate.inTokens + result.inTokens,
-        outTokens: gate.outTokens + result.outTokens,
-      };
-    }
-
-    const gate = await speechGate(runtime, body.audioBase64, body.format, audioSeconds, deadline, signal);
+    // The gate and the transcription run together; a "no speech" answer stops the transcription and wins.
+    const gateAbort = new AbortController();
+    const sttSignal = AbortSignal.any([signal, gateAbort.signal]);
+    const gatePromise = speechGate(runtime, body.audioBase64, body.format, audioSeconds, deadline, signal).then(
+      (gate) => {
+        if (!("hasSpeech" in gate) || !gate.hasSpeech) {
+          gateAbort.abort();
+        }
+        return gate;
+      },
+    );
+    const sttPromise = accepted(name, request, { ...attempt, signal: sttSignal }, context);
+    const [gate, result] = await Promise.all([gatePromise, sttPromise]);
     if (!("hasSpeech" in gate)) return gate;
+    const sttIn = result.ok ? result.inTokens : 0;
+    const sttOut = result.ok ? result.outTokens : 0;
     if (!gate.hasSpeech) {
-      const parsed = parseTaskResponse(name, request, { segments: [] });
-      return parsed.ok ? { ok: true, data: parsed.data, inTokens: gate.inTokens, outTokens: gate.outTokens } : busy();
+      const parsed = parseTaskResponse(name, request, live ? { text: "" } : { segments: [] });
+      return parsed.ok
+        ? { ok: true, data: parsed.data, inTokens: gate.inTokens + sttIn, outTokens: gate.outTokens + sttOut }
+        : busy();
     }
-    const result = await accepted(name, request, attempt, context);
     if (!result.ok) return result;
     return {
       ok: true,

@@ -4,9 +4,10 @@ export const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
 export const MAX_RATE_LIMIT_PER_MINUTE = 600;
 export const DEFAULT_PROVIDER_BASE = "https://rapidrouter.ai/api/v1";
 
-export const SPEECH_GATE_MODEL = "google/gemini-3.1-flash-lite";
+export const SPEECH_GATE_MODEL = "google/gemini-3.5-flash-lite";
 export const LIVE_STT_MODEL = "google/gemini-3.8-flash";
 export const FULL_STT_MODEL = "google/gemini-3.8-flash";
+export const VISIT_MODEL = "google/gemini-3.8-flash";
 export const HAIKU_MODEL = "anthropic/claude-haiku-5-5";
 export const DEEPSEEK_MODEL = "deepinfra/deepseek-ai/deepseek-v4.1-flash";
 
@@ -115,12 +116,16 @@ export function reasoningChoice(raw: string | undefined): ReasoningChoice {
   return "haiku";
 }
 
-/** Empty provider uses DeepSeek first for tell and mind, and Haiku first for every other task. */
+/** The calls someone waits on in a row after a visit (visitChecklist runs often during one, so it stays on the cheaper model). Haiku's hidden reasoning makes each of them 8 to 12 seconds. */
+const VISIT_TASKS = new Set(["visitPrepare", "visitCatch", "visitAfter"]);
+
+/** Empty provider: DeepSeek first for tell and mind, Gemini first for visits, Haiku first for the rest. */
 export function modelsForTask(choice: ReasoningChoice, task: string): { primary: string; backup: string } {
   const interview = task === "tellTurn" || task === "mindTurn";
   if (choice === "deepseek" || (choice === "table" && interview)) {
     return { primary: DEEPSEEK_MODEL, backup: HAIKU_MODEL };
   }
+  if (choice === "table" && VISIT_TASKS.has(task)) return { primary: VISIT_MODEL, backup: HAIKU_MODEL };
   return { primary: HAIKU_MODEL, backup: DEEPSEEK_MODEL };
 }
 

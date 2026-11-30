@@ -948,13 +948,21 @@ describe("task guards", () => {
     });
     expect(noSpeechRes.status).toBe(200);
     expect(await noSpeechRes.json()).toEqual({ segments: [] });
-    expect(quietModels).toHaveLength(1);
-    expect(quietModels[0]).not.toBe(FULL_STT_MODEL);
+    // Both calls start together. The gate's "no speech" wins, whatever the transcription answered.
+    expect(quietModels.filter((model) => model === SPEECH_GATE_MODEL)).toHaveLength(1);
 
     const failModels: string[] = [];
     const gateFail = build({
       completer: async (args) => {
         failModels.push(args.model);
+        if (args.model === FULL_STT_MODEL) {
+          return {
+            text: JSON.stringify({ speech: true, segments: [{ speaker: "patient", text: "Invented words." }] }),
+            inTokens: 2,
+            outTokens: 1,
+            truncated: false,
+          };
+        }
         return { text: "{}", inTokens: 2, outTokens: 1, truncated: false };
       },
     });
@@ -966,14 +974,13 @@ describe("task guards", () => {
     });
     expect(gateFailRes.status).toBe(503);
     expect((await readJson(gateFailRes)).error?.code).toBe("ai_busy");
-    expect(failModels).toEqual([failModels[0], failModels[0]]);
-    expect(failModels[0]).not.toBe(FULL_STT_MODEL);
+    expect(failModels.filter((model) => model === SPEECH_GATE_MODEL)).toHaveLength(2);
 
     const passModels: string[] = [];
     const hasSpeech = build({
       completer: async (args) => {
         passModels.push(args.model);
-        if (passModels.length === 1) {
+        if (args.model === SPEECH_GATE_MODEL) {
           return { text: JSON.stringify({ speech: true, sample: "I have a headache" }), inTokens: 5, outTokens: 4, truncated: false };
         }
         return {
@@ -992,8 +999,7 @@ describe("task guards", () => {
     });
     expect(hasSpeechRes.status).toBe(200);
     expect(await hasSpeechRes.json()).toEqual({ segments: [{ speaker: "patient", text: "I have a headache." }] });
-    expect(passModels).toHaveLength(2);
-    expect(passModels[1]).toBe(FULL_STT_MODEL);
+    expect([...passModels].sort()).toEqual([SPEECH_GATE_MODEL, FULL_STT_MODEL].sort());
   });
 
   it("uses PubMed relevance sort, prefers human reviews, and fails to ai_busy on unusable relevant summaries", async () => {
@@ -1126,7 +1132,7 @@ describe("task guards", () => {
     expect(failedPrep.status).toBe(503);
 
     expect(LIVE_STT_MODEL).toBe("google/gemini-3.8-flash");
-    expect(SPEECH_GATE_MODEL).toBe("google/gemini-3.1-flash-lite");
+    expect(SPEECH_GATE_MODEL).toBe("google/gemini-3.5-flash-lite");
     const liveModels: string[] = [];
     const concurrentSeen: string[] = [];
     const loud = wav(0.1);
@@ -1192,14 +1198,25 @@ describe("task guards", () => {
     expect(await discardedRes.json()).toEqual({ text: "" });
     expect(sttAbortedWhenGateFalse).toBe(true);
 
-    const fullModelsOnNoise: string[] = [];
-    const fullSequentialGate = build({
+    let fullSttAborted = false;
+    const fullParallelGate = build({
       completer: async (args) => {
-        fullModelsOnNoise.push(args.model);
+        if (args.model === FULL_STT_MODEL) {
+          return await new Promise((_resolve, reject) => {
+            args.signal.addEventListener(
+              "abort",
+              () => {
+                fullSttAborted = true;
+                reject(new DOMException("Aborted", "AbortError"));
+              },
+              { once: true },
+            );
+          });
+        }
         return { text: JSON.stringify({ speech: false, sample: "" }), inTokens: 3, outTokens: 2, truncated: false };
       },
     });
-    const fullNoiseRes = await post(fullSequentialGate.app, "/api/stt/full", {
+    const fullNoiseRes = await post(fullParallelGate.app, "/api/stt/full", {
       language: "en",
       format: "wav",
       audioBase64: Buffer.from(loud).toString("base64"),
@@ -1207,7 +1224,7 @@ describe("task guards", () => {
     });
     expect(fullNoiseRes.status).toBe(200);
     expect(await fullNoiseRes.json()).toEqual({ segments: [] });
-    expect(fullModelsOnNoise).toEqual([SPEECH_GATE_MODEL]);
+    expect(fullSttAborted).toBe(true);
 
     let sttAbortedWhenGateFails = false;
     const gateFailureAbortsStt = build({
@@ -1237,7 +1254,7 @@ describe("task guards", () => {
     expect(sttAbortedWhenGateFails).toBe(true);
 
     expect(listCostUsd(LIVE_STT_MODEL, 1_000_000, 0)).toBeCloseTo(0.75, 4);
-    expect(listCostUsd(SPEECH_GATE_MODEL, 1_000_000, 0)).toBeCloseTo(0.25, 4);
+    expect(listCostUsd(SPEECH_GATE_MODEL, 1_000_000, 0)).toBeCloseTo(0.3, 4);
   });
 
   it("runs the safety screen beside a tell turn without waiting for it to finish", async () => {

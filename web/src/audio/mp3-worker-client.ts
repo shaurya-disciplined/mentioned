@@ -15,11 +15,12 @@ interface PendingJob {
 }
 
 /**
- * Manages a dedicated Web Worker running @breezystack/lamejs using same-origin module URL
+ * Manages a few dedicated Web Workers (one per segment, up to half the cores) running @breezystack/lamejs using same-origin module URL
  * so CSP worker-src 'self' holds in production builds.
  */
 export function createMp3WorkerClient(): Mp3WorkerHandle {
-  let worker: Worker | null = null;
+  const poolSize = Math.min(4, Math.max(1, Math.floor((globalThis.navigator?.hardwareConcurrency ?? 2) / 2)));
+  const workers: Worker[] = [];
   let nextId = 1;
   let terminated = false;
   const pending = new Map<number, PendingJob>();
@@ -31,11 +32,16 @@ export function createMp3WorkerClient(): Mp3WorkerHandle {
     pending.clear();
   };
 
+  const stopWorkers = () => {
+    for (const worker of workers.splice(0)) worker.terminate();
+  };
+
   const ensureWorker = (): Worker => {
     if (terminated) {
       throw new Error("MP3 worker was terminated.");
     }
-    if (worker) return worker;
+    const existing = workers[nextId % poolSize];
+    if (workers.length === poolSize && existing) return existing;
     const instance = new Worker(new URL("./mp3-worker.ts", import.meta.url), {
       type: "module",
     });
@@ -52,10 +58,9 @@ export function createMp3WorkerClient(): Mp3WorkerHandle {
     });
     instance.addEventListener("error", () => {
       rejectAll("MP3 encoder worker failed.");
-      instance.terminate();
-      if (worker === instance) worker = null;
+      stopWorkers();
     });
-    worker = instance;
+    workers.push(instance);
     return instance;
   };
 
@@ -82,10 +87,7 @@ export function createMp3WorkerClient(): Mp3WorkerHandle {
     terminate() {
       terminated = true;
       rejectAll("MP3 worker terminated.");
-      if (worker) {
-        worker.terminate();
-        worker = null;
-      }
+      stopWorkers();
     },
   };
 }

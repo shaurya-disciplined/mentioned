@@ -4,7 +4,7 @@ import {
   WAV_SAMPLE_RATE_HZ,
 } from "@mentioned/core/contract";
 import { describe, expect, it } from "vitest";
-import { isSilentPcm, LiveChunker, msToSamples, planFullPassSegments, samplesToMs } from "../chunker";
+import { fullPassPlanFor, isSilentPcm, LiveChunker, msToSamples, planFullPassSegments, samplesToMs } from "../chunker";
 
 function speechBurst(seconds: number, amplitude = 0.25): Int16Array {
   const len = Math.round(seconds * WAV_SAMPLE_RATE_HZ);
@@ -129,6 +129,32 @@ describe("LiveChunker and full-pass segmentation", () => {
       expect(samplesToMs(span.endSample - span.startSample)).toBeLessThanOrEqual(
         FULL_PASS_MAX_SECONDS * 1000,
       );
+    }
+  });
+});
+
+describe("fullPassPlanFor", () => {
+  const spansFor = (seconds: number) => {
+    const total = msToSamples(seconds * 1000);
+    return planFullPassSegments(total, (start, end) => new Int16Array(end - start), fullPassPlanFor(total));
+  };
+
+  it("keeps a short recording whole and splits a longer one so the parts run side by side", () => {
+    expect(spansFor(20)).toHaveLength(1);
+    expect(spansFor(45)).toHaveLength(1);
+    expect(spansFor(107).length).toBeGreaterThanOrEqual(3);
+    expect(spansFor(240).length).toBeLessThanOrEqual(6);
+  });
+
+  it("covers every sample once, with no gap or overlap, and never exceeds the contract cap", () => {
+    for (const seconds of [46, 107, 240, 480, 1_500]) {
+      const spans = spansFor(seconds);
+      expect(spans[0]!.startSample).toBe(0);
+      expect(spans.at(-1)!.endSample).toBe(msToSamples(seconds * 1000));
+      for (let i = 1; i < spans.length; i += 1) {
+        expect(spans[i]!.startSample).toBe(spans[i - 1]!.endSample);
+      }
+      for (const span of spans) expect(span.endMs - span.startMs).toBeLessThanOrEqual(180_000);
     }
   });
 });
