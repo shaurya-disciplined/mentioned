@@ -355,6 +355,13 @@ audio {
   mask: url("/thread-line.svg") left bottom / 1200px 96px no-repeat;
   opacity: 0.6;
   pointer-events: none;
+  /* The spoken line writes itself in once, left to right, when Home opens. */
+  animation: line-write 1600ms var(--ease) 200ms both;
+}
+
+@keyframes line-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 .home-hero-title {
@@ -408,18 +415,13 @@ audio {
   color: var(--thread-on);
   font-size: var(--text-lg);
   font-weight: 650;
-  box-shadow: 0 0 0 6px rgb(242 165 22 / 0.16);
-}
-
-[data-section="mind"] .mic-link.button,
-[data-section="mind"] .button.mic-button {
-  box-shadow: 0 0 0 6px rgb(169 155 255 / 0.18);
+  box-shadow: 0 0 0 6px var(--thread-halo);
 }
 
 .mic-link.button:hover,
 .button.mic-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 0 0 9px rgb(242 165 22 / 0.2);
+  box-shadow: 0 0 0 9px var(--thread-halo);
 }
 
 .mic-link-icon {
@@ -611,8 +613,8 @@ audio {
 }
 
 @keyframes mic-breathe {
-  0%, 100% { box-shadow: 0 0 0 4px rgb(242 165 22 / 0.18); }
-  50% { box-shadow: 0 0 0 12px rgb(242 165 22 / 0.08); }
+  0%, 100% { box-shadow: 0 0 0 4px var(--thread-halo); }
+  50% { box-shadow: 0 0 0 12px var(--thread-halo-wide); }
 }
 
 .talk-turns {

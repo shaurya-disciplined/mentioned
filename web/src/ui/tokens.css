@@ -71,6 +71,8 @@
   --thread-ink: #8a5600;
   --thread-soft: #fdf1d8;
   --thread-on: #1a1203;
+  --thread-halo: rgb(242 165 22 / 0.18);
+  --thread-halo-wide: rgb(242 165 22 / 0.08);
 
   /* Safety: never themed away */
   --color-crisis: #9b1c2c;
@@ -120,4 +122,6 @@
   --thread-ink: #4f3fb8;
   --thread-soft: #eeebff;
   --thread-on: #140f33;
+  --thread-halo: rgb(169 155 255 / 0.22);
+  --thread-halo-wide: rgb(169 155 255 / 0.1);
 }
