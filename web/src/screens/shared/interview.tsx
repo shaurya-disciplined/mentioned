@@ -249,6 +249,7 @@ export function InterviewView<TSaved, TDone, TExtra>({
     status === "processing";
   const liveSpoken = recordingLive(status) ? mic.view.liveTranscript : "";
   const shownDraft = viewWords(session, liveSpoken);
+  const hasUnsentWords = shownDraft.trim() !== "";
 
   useEffect(() => {
     if (ready) return;
@@ -436,7 +437,7 @@ export function InterviewView<TSaved, TDone, TExtra>({
       carriedUnchecked: false,
       retryable: false,
     };
-    const base = mode === "retry" ? cleared : withUserTurn(cleared, trimmed);
+    const base = mode === "retry" ? latest : withUserTurn(cleared, trimmed);
     if (userWords(base).length === 0) return;
 
     const unack = unacknowledgedUserText(base);
@@ -785,38 +786,39 @@ export function InterviewView<TSaved, TDone, TExtra>({
         {header}
         {settingsQuery.loading && !settingsQuery.data ? <p role="status">Loading your settings.</p> : null}
         {settingsQuery.error ? <p role="alert">{settingsQuery.error.message}</p> : null}
-        <div className="row">
-          {micBusy ? (
-            <Button
-              className="button-primary"
-              onClick={() => void finishRecording("stop")}
-              disabled={checking || status === "stopping" || status === "processing"}
-            >
-              Stop
-            </Button>
-          ) : (
-            <Button
-              className="button-primary"
-              onClick={() => void onRecord()}
-              disabled={
-                !settingsReady ||
-                pending ||
-                session.finished ||
-                session.crisisPaused ||
-                checking ||
-                finishing ||
-                retrying
-              }
-            >
-              Record
-            </Button>
-          )}
-          {session.retryable && !session.finished && !session.crisisPaused ? (
-            <Button onClick={() => void onRetryRecording()} disabled={retrying || pending || checking || finishing}>
-              Send the recording again
-            </Button>
-          ) : null}
-        </div>
+        {!session.finished || micBusy ? (
+          <div className="row">
+            {micBusy ? (
+              <Button
+                className="button-primary"
+                onClick={() => void finishRecording("stop")}
+                disabled={checking || status === "stopping" || status === "processing"}
+              >
+                Stop
+              </Button>
+            ) : (
+              <Button
+                className="button-primary"
+                onClick={() => void onRecord()}
+                disabled={
+                  !settingsReady ||
+                  pending ||
+                  session.crisisPaused ||
+                  checking ||
+                  finishing ||
+                  retrying
+                }
+              >
+                Record
+              </Button>
+            )}
+            {session.retryable && !session.crisisPaused ? (
+              <Button onClick={() => void onRetryRecording()} disabled={retrying || pending || checking || finishing}>
+                Send the recording again
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
         {checking || finishing ? <p role="status">{CHECKING}</p> : null}
         <MicStatus view={mic.view} arming={arming} suppressFinalCheck={checking || finishing} />
         {status === "recording" || status === "paused" ? (
@@ -862,46 +864,51 @@ export function InterviewView<TSaved, TDone, TExtra>({
             </Button>
           </div>
         ) : null}
-        <TextField
-          id={`${queryKeyPrefix}-words`}
-          label="Your words"
-          value={shownDraft}
-          onChange={(value) => {
-            const current = sessionStore.read();
-            const live = recordingLive(status) ? mic.view.liveTranscript : "";
-            const speech = (live || current.spoken).trim();
-            const stripped = typedWithoutSpoken(value, speech);
-            const lead = current.lead ?? (speech && !current.draft.trim() ? "spoken" : "typed");
-            const nextDraft = stripped ?? value;
-            const preview = viewWords(
-              { ...current, draft: nextDraft, spoken: speech || current.spoken, hold: "", lead },
-              live,
-            );
-            if (speech && (stripped === null || preview !== value)) {
-              publish({ ...current, draft: value, hold: speech, lead });
-              return;
-            }
-            publish({ ...current, draft: nextDraft, hold: "", lead });
-          }}
-          multiline
-        />
-        <div className="row">
-          <Button
-            onClick={() => void onSend()}
-            disabled={
-              pending ||
-              session.finished ||
-              session.crisisPaused ||
-              checking ||
-              finishing ||
-              retrying ||
-              status === "processing" ||
-              status === "stopping"
-            }
-          >
-            Send
-          </Button>
-        </div>
+        {!session.finished || hasUnsentWords ? (
+          <>
+            <TextField
+              id={`${queryKeyPrefix}-words`}
+              label="Your words"
+              value={shownDraft}
+              onChange={(value) => {
+                const current = sessionStore.read();
+                const live = recordingLive(status) ? mic.view.liveTranscript : "";
+                const speech = (live || current.spoken).trim();
+                const stripped = typedWithoutSpoken(value, speech);
+                const lead = current.lead ?? (speech && !current.draft.trim() ? "spoken" : "typed");
+                const nextDraft = stripped ?? value;
+                const preview = viewWords(
+                  { ...current, draft: nextDraft, spoken: speech || current.spoken, hold: "", lead },
+                  live,
+                );
+                if (speech && (stripped === null || preview !== value)) {
+                  publish({ ...current, draft: value, hold: speech, lead });
+                  return;
+                }
+                publish({ ...current, draft: nextDraft, hold: "", lead });
+              }}
+              multiline
+            />
+            {!session.finished ? (
+              <div className="row">
+                <Button
+                  onClick={() => void onSend()}
+                  disabled={
+                    pending ||
+                    session.crisisPaused ||
+                    checking ||
+                    finishing ||
+                    retrying ||
+                    status === "processing" ||
+                    status === "stopping"
+                  }
+                >
+                  Send
+                </Button>
+              </div>
+            ) : null}
+          </>
+        ) : null}
         {session.saved
           ? renderSaved({
               session,

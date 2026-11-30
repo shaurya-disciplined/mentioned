@@ -3,6 +3,7 @@
   "name": "mentioned",
   "main": "server/dist/worker.js",
   "compatibility_date": "2026-11-01",
+  "keep_vars": true,
   "durable_objects": {
     "bindings": [{ "name": "LIMITS", "class_name": "Limits" }]
   },

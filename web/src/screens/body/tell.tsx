@@ -78,7 +78,6 @@ export function TellInterview({ mic }: { mic: TellMic }) {
       const saved = await store.putAllergy(record);
       return {
         ...base,
-        draft: "",
         finished: true,
         notice: null,
         extra: { ...base.extra, offers },
@@ -97,7 +96,6 @@ export function TellInterview({ mic }: { mic: TellMic }) {
       const saved = await store.putReport(record);
       return {
         ...base,
-        draft: "",
         finished: true,
         notice: null,
         extra: { ...base.extra, offers },
@@ -119,7 +117,6 @@ export function TellInterview({ mic }: { mic: TellMic }) {
     const saved = await store.putEntry(body);
     return {
       ...base,
-      draft: "",
       finished: true,
       notice: null,
       extra: { ...base.extra, offers },
@@ -198,7 +195,14 @@ export function TellInterview({ mic }: { mic: TellMic }) {
           const key = offer.phrase.trim().toLowerCase();
           return !added.has(key) && !listed.has(key);
         });
-        const knownOffers = session.extra.offers.filter((offer) => listed.has(offer.phrase.trim().toLowerCase()));
+        const knownOffers = session.extra.offers.filter((offer) => {
+          const key = offer.phrase.trim().toLowerCase();
+          return listed.has(key) && !added.has(key);
+        });
+        const addedOffers = session.extra.offers.filter((offer) => {
+          const key = offer.phrase.trim().toLowerCase();
+          return listed.has(key) && added.has(key);
+        });
         const currentOffer = pendingOffers[0];
         const laterOffers = pendingOffers.slice(1);
         return (
@@ -206,6 +210,9 @@ export function TellInterview({ mic }: { mic: TellMic }) {
             <SavedCard pointer={saved} onChange={publish} onDelete={onDelete} />
             {knownOffers.map((offer) => (
               <p key={offer.phrase}>{offer.phrase} is already on your medicine list.</p>
+            ))}
+            {addedOffers.map((offer) => (
+              <p key={offer.phrase}>Added {offer.phrase} to your medicine list.</p>
             ))}
             {currentOffer ? (
               <OfferMatch

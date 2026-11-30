@@ -29,6 +29,15 @@ export function dayLabel(iso: string): string {
   }).format(date);
 }
 
+export function shortDayLabel(iso: string): string {
+  const date = parseLocal(iso);
+  if (!date) return iso.slice(0, 10);
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
 export function timeValue(iso: string): number {
   const date = parseLocal(iso);
   return date ? date.getTime() : 0;

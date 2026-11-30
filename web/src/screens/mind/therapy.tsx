@@ -444,7 +444,7 @@ export function TherapyScreen({
       });
       if (!aliveRef.current || seqRef.current !== token) return;
       if (isRefresh) {
-        setBriefNotice("Brief refreshed from your Mind history. Your own topics were kept.");
+        setBriefNotice("Brief refreshed from your Mind check-ins and current medicine list. Your own topics were kept.");
       }
     } finally {
       if (aliveRef.current && seqRef.current === token) {

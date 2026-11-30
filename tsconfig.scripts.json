@@ -14,5 +14,5 @@
     "forceConsistentCasingInFileNames": true,
     "allowJs": true
   },
-  "include": ["scripts/**/*.ts", "scripts/**/*.d.ts", "e2e/**/*.ts"]
+  "include": ["scripts/**/*.ts", "scripts/**/*.d.ts", "e2e/**/*.ts", "pages/functions/**/*.ts"]
 }

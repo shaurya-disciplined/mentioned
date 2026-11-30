@@ -57,7 +57,7 @@ beforeEach(() => {
 
 describe("crisis pause in shared interview", () => {
   it("pauses on 'Mujhe ab jeene ka mann nahi karta', suppresses follow-up and voice, and supports continue with repeat signal", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.updateSettings({ language: "hinglish", voiceEnabled: true }, NOW);
     let voiceCalls = 0;
@@ -127,7 +127,7 @@ describe("crisis pause in shared interview", () => {
   });
 
   it("shows warm Hindi text when AI is busy, preserves words across leave and return, and can save a plain note or stop", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.updateSettings({ language: "hi" }, NOW);
     const previousIdb = globalThis.indexedDB;

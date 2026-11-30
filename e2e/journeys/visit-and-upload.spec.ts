@@ -51,10 +51,10 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       const turnsList = page.locator("ol.list > li");
 
       await expect(async () => {
-        const done = await savedNotice.isVisible();
+        if (await savedNotice.isVisible()) return;
         const turns = await turnsList.count();
-        const enabled = await sendBtn.isEnabled();
-        expect(done || (turns >= 2 && enabled)).toBe(true);
+        const enabled = (await sendBtn.count()) > 0 && (await sendBtn.isEnabled({ timeout: 1_000 }).catch(() => false));
+        expect((await savedNotice.isVisible()) || (turns >= 2 && enabled)).toBe(true);
       }).toPass({ timeout: realMode ? 45_000 : 25_000 });
 
       const followUpAnswers = [
@@ -70,10 +70,10 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
         await wordsBox.fill(answer);
         await sendBtn.click();
         await expect(async () => {
-          const done = await savedNotice.isVisible();
+          if (await savedNotice.isVisible()) return;
           const turns = await turnsList.count();
-          const enabled = await sendBtn.isEnabled();
-          expect(done || (turns > beforeTurns + 1 && enabled)).toBe(true);
+          const enabled = (await sendBtn.count()) > 0 && (await sendBtn.isEnabled({ timeout: 1_000 }).catch(() => false));
+          expect((await savedNotice.isVisible()) || (turns > beforeTurns + 1 && enabled)).toBe(true);
         }).toPass({ timeout: realMode ? 45_000 : 25_000 });
       }
       await expect(savedNotice).toBeVisible({ timeout: realMode ? 45_000 : 25_000 });
@@ -102,7 +102,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
         }
         break;
       }
-      await expect(page.getByText(/Ecosprin 75 is already on your medicine list\./i)).toBeVisible({
+      await expect(page.getByText(/Added Ecosprin 75 to your medicine list\./i)).toBeVisible({
         timeout: 15_000,
       });
       await captureBothWidths(page, shotsDir, "02-tell-saved");
@@ -338,10 +338,10 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
 
         // After stop, the first transcript goes through mindTurn → first question appears
         await expect(async () => {
-          const done = await savedNotice.isVisible();
+          if (await savedNotice.isVisible()) return;
           const turns = await turnsList.count();
-          const enabled = await sendBtn.isEnabled();
-          expect(done || (turns >= 2 && enabled)).toBe(true);
+          const enabled = (await sendBtn.count()) > 0 && (await sendBtn.isEnabled({ timeout: 1_000 }).catch(() => false));
+          expect((await savedNotice.isVisible()) || (turns >= 2 && enabled)).toBe(true);
         }).toPass({ timeout: realMode ? 45_000 : 25_000 });
 
         const mindAnswers = [
@@ -357,10 +357,10 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
           await wordsBox.fill(answer);
           await sendBtn.click();
           await expect(async () => {
-            const done = await savedNotice.isVisible();
+            if (await savedNotice.isVisible()) return;
             const turns = await turnsList.count();
-            const enabled = await sendBtn.isEnabled();
-            expect(done || (turns > beforeTurns + 1 && enabled)).toBe(true);
+            const enabled = (await sendBtn.count()) > 0 && (await sendBtn.isEnabled({ timeout: 1_000 }).catch(() => false));
+            expect((await savedNotice.isVisible()) || (turns > beforeTurns + 1 && enabled)).toBe(true);
           }).toPass({ timeout: realMode ? 45_000 : 25_000 });
         }
 

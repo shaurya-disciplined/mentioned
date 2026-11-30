@@ -38,6 +38,8 @@ export const REQUEST_BUDGET_MS = 82_000;
 export const REASON_TIMEOUTS = [45_000, 30_000] as const;
 export const LIVE_TIMEOUTS = [25_000, 15_000] as const;
 export const FULL_TIMEOUTS = [55_000, 25_000] as const;
+/** After the interview turn is ready, this is the longest the safety screen may still hold the answer. */
+export const SCREEN_GRACE_MS = 3_000;
 const GATE_TIMEOUTS = [15_000, 10_000] as const;
 const MIN_ATTEMPT_MS = 8_000;
 const REASON_TOKENS = 4_096;
@@ -253,6 +255,29 @@ async function alongsideScreen(
   }
 }
 
+async function screenAfterTurn(
+  screenPromise: Promise<{ crisis: boolean; inTokens: number; outTokens: number }>,
+  control: AbortController | null,
+): Promise<{ crisis: boolean; inTokens: number; outTokens: number }> {
+  const empty = { crisis: false, inTokens: 0, outTokens: 0 };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let settled = false;
+  const grace = new Promise<{ crisis: boolean; inTokens: number; outTokens: number }>((resolve) => {
+    timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      control?.abort();
+      resolve(empty);
+    }, SCREEN_GRACE_MS);
+  });
+  const finished = screenPromise.then((value) => {
+    settled = true;
+    if (timer) clearTimeout(timer);
+    return value;
+  });
+  return Promise.race([finished, grace]);
+}
+
 function candidateKey(item: { brand?: string; generics: readonly string[] }): string {
   return `${(item.brand ?? "").toLowerCase()}|${item.generics.map((name) => name.toLowerCase()).join(",")}`;
 }
@@ -465,38 +490,58 @@ async function reason(
     : "";
   const deadline = runtime.now() + REQUEST_BUDGET_MS;
   const interview = name === "tellTurn" || name === "mindTurn";
-  const screenPromise = interview ? alongsideScreen(runtime, text, signal, deadline) : null;
-  const result = await accepted(
-    name,
-    request,
-    {
-      runtime,
-      models: reasonModels(runtime, name),
-      system: systemPrompt(name, "language" in request ? request.language : undefined, `${note} ${finishNote}`.trim()),
-      user: dataMessage(request, reasonInstruction(name, request)),
-      maxTokens: REASON_TOKENS,
-      audioSeconds: 0,
-      timeouts: REASON_TIMEOUTS,
-      deadline,
-      signal,
-    },
-    { mustFinish },
-  );
-  const screen = screenPromise ? await screenPromise : { crisis: false, inTokens: 0, outTokens: 0 };
-  const problem = failed(result);
-  if (problem) return problem;
-  if (!result.ok || result.data === null) return busy();
-  if (interview || name === "sessionAfter") {
-    const data = result.data as { safety: { crisis: boolean } };
-    const crisis = data.safety.crisis || screen.crisis;
-    return {
-      ...result,
-      data: withCrisis({ ...data, safety: { crisis } }, text),
-      inTokens: result.inTokens + screen.inTokens,
-      outTokens: result.outTokens + screen.outTokens,
-    };
+  const screenControl = interview ? new AbortController() : null;
+  const onAbort = () => screenControl?.abort();
+  if (screenControl) {
+    if (signal.aborted) screenControl.abort();
+    else signal.addEventListener("abort", onAbort, { once: true });
   }
-  return result;
+  const screenPromise = screenControl
+    ? alongsideScreen(runtime, text, screenControl.signal, deadline)
+    : null;
+  try {
+    const result = await accepted(
+      name,
+      request,
+      {
+        runtime,
+        models: reasonModels(runtime, name),
+        system: systemPrompt(name, "language" in request ? request.language : undefined, `${note} ${finishNote}`.trim()),
+        user: dataMessage(request, reasonInstruction(name, request)),
+        maxTokens: REASON_TOKENS,
+        audioSeconds: 0,
+        timeouts: REASON_TIMEOUTS,
+        deadline,
+        signal,
+      },
+      { mustFinish },
+    );
+    const problem = failed(result);
+    if (problem) {
+      screenControl?.abort();
+      return problem;
+    }
+    if (!result.ok || result.data === null) {
+      screenControl?.abort();
+      return busy();
+    }
+    const screen = screenPromise
+      ? await screenAfterTurn(screenPromise, screenControl)
+      : { crisis: false, inTokens: 0, outTokens: 0 };
+    if (interview || name === "sessionAfter") {
+      const data = result.data as { safety: { crisis: boolean } };
+      const crisis = data.safety.crisis || screen.crisis;
+      return {
+        ...result,
+        data: withCrisis({ ...data, safety: { crisis } }, text),
+        inTokens: result.inTokens + screen.inTokens,
+        outTokens: result.outTokens + screen.outTokens,
+      };
+    }
+    return result;
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
 }
 
 async function screen(

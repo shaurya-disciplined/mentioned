@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TaskRequestOf } from "@mentioned/core/contract";
+import { createMedicineRecord } from "@mentioned/core/store";
 import { describe, expect, it, vi } from "vitest";
 import {
   encodePcmToMp3,
@@ -87,9 +88,9 @@ function speechSamples(seconds = 1.5): Float32Array {
 }
 
 describe("therapy prepare and session", () => {
-  it("builds prepare brief from Mind history only, allows editing/adding topics, and persists with session", async () => {
+  it("builds prepare brief from Mind check-ins and active medicines without body entries, allows editing/adding topics, and persists with session", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.putEntry({
       id: "body-secret-1",
@@ -99,6 +100,17 @@ describe("therapy prepare and session", () => {
       createdAt: NOW,
       updatedAt: NOW,
     });
+    await store.putMedicine(
+      createMedicineRecord({
+        id: "med-active-1",
+        phraseAsSaid: "Sertraline 50mg",
+        doseAsSaid: "1 tablet",
+        timingAsSaid: "morning",
+        startedAt: "2026-10-01",
+        origin: "user",
+        now: NOW,
+      }),
+    );
     await store.saveMindCheckIn({
       id: "chk-1",
       at: "2026-11-26T10:00:00.000Z",
@@ -130,13 +142,23 @@ describe("therapy prepare and session", () => {
     expect(await screen.findByText("Setting a 9:30 pm logoff boundary")).toBeInTheDocument();
     expect(screen.getByText("Late Slack pings disrupted sleep")).toBeInTheDocument();
     expect(screen.getByText("Left phone outside the bedroom")).toBeInTheDocument();
+    expect(
+      screen.getByText("Built from your Mind check-ins and current medicine list. What to bring up and your own topics stay as your session checklist."),
+    ).toBeInTheDocument();
 
-    // Privacy: Body entries are NEVER included in Mind history digest
+    // Privacy: Body entries/visits/allergies are excluded, while check-ins and active medicines are sent
     expect(prepRequests).toHaveLength(1);
     expect(prepRequests[0]?.history.entries).toEqual([]);
     expect(prepRequests[0]?.history.pastVisits).toEqual([]);
     expect(prepRequests[0]?.history.allergies).toEqual([]);
     expect(prepRequests[0]?.history.checkIns).toHaveLength(1);
+    expect(prepRequests[0]?.history.medicines.map((m) => m.name)).toContain("Sertraline 50mg");
+
+    // Refresh brief confirms updated notice copy
+    await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+    expect(
+      await screen.findByText("Brief refreshed from your Mind check-ins and current medicine list. Your own topics were kept."),
+    ).toBeInTheDocument();
 
     // Edit first topic
     const editButtons = screen.getAllByRole("button", { name: "Edit" });
@@ -163,7 +185,7 @@ describe("therapy prepare and session", () => {
 
   it("gates recording on explicit consent, shows provisional Pause check, deletes audio after full pass, and supports After edit/tick/delete", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.putTherapySession({
       id: "th-1",
@@ -297,7 +319,7 @@ describe("therapy prepare and session", () => {
 
   it("shows warm message and helplines first on After when a crisis signal is present, and renders sample notice", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await sampleStore();
     const { captureDeps, triggerWorkletPcm } = createFakeCaptureDeps();
     const api = apiFrom(async (url) => {
@@ -347,7 +369,7 @@ describe("therapy prepare and session", () => {
 
   it("treats an empty full pass as nobody spoke and deletes the audio", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.putTherapySession({
       id: "th-empty",
@@ -391,7 +413,7 @@ describe("therapy prepare and session", () => {
 
   it("blocks Start new recording beside retained audio, requires discard confirm, saves transcript before deleting audio, and keeps audio if save fails", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.putTherapySession({
       id: "th-audio-order",
@@ -508,7 +530,7 @@ describe("therapy prepare and session", () => {
 
   it("keeps a raised topic raised on later pause checks and hides identical quotes while showing differing quotes", async () => {
     resetTherapyPrepCache();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.putTherapySession({
       id: "th-monotonic",
@@ -618,7 +640,7 @@ describe("therapy prepare and session", () => {
     const previousIdb = globalThis.indexedDB;
     globalThis.indexedDB = new IDBFactory();
     try {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       const store = await freshStore();
       await store.putTherapySession({
         id: "th-crisis-after",
@@ -682,6 +704,9 @@ describe("therapy prepare and session", () => {
 
       // Choose Stop for now -> saving transcript as a plain note must STILL be possible
       await user.click(screen.getByRole("button", { name: "Stop for now" }));
+      await waitFor(() =>
+        expect(screen.queryByText(/We have paused the session notes for now/)).not.toBeInTheDocument(),
+      );
       expect(screen.queryByText("Secret reflection that must stay paused")).not.toBeInTheDocument();
       const savePlainBtn = await screen.findByRole("button", { name: "Save transcript as a plain note" });
       await user.click(savePlainBtn);

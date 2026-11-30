@@ -346,7 +346,7 @@ export function TherapyPreparePanel({
                 <div>
                   <h2>Therapy brief</h2>
                   <p className="muted">
-                    Built from your Mind history only. What to bring up and your own topics stay as your session checklist.
+                    Built from your Mind check-ins and current medicine list. What to bring up and your own topics stay as your session checklist.
                   </p>
                 </div>
                 <div className="row">
@@ -370,7 +370,7 @@ export function TherapyPreparePanel({
 
               {!hasAnyBrief ? (
                 <p className="muted">
-                  No topics yet. Create a brief from your Mind history or add your own topic below.
+                  No topics yet. Create a brief from your check-ins and current medicines, or add your own topic below.
                 </p>
               ) : (
                 <div className="stack">

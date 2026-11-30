@@ -6,7 +6,7 @@ import { PatternsScreen } from "./patterns";
 
 describe("patterns", () => {
   it("shows a kind empty state and too-little-data state without calling AI", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     let aiCalls = 0;
     const api = apiFrom(async (url) => {
       if (url === "/api/mind/patterns") aiCalls += 1;
@@ -42,7 +42,7 @@ describe("patterns", () => {
   });
 
   it("shows timeline without AI, fetches observations when asked, links to check-ins, and handles AI busy", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.saveMindCheckIn({
       id: "chk-a",
@@ -107,7 +107,7 @@ describe("patterns", () => {
   });
 
   it("edits and deletes check-ins on the timeline with crisis checking and shows sample notice", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await sampleStore();
     const api = apiFrom(async () => busyResponse());
     renderScreen(<PatternsScreen />, { store, api, section: "mind", path: "/patterns" });
@@ -133,5 +133,55 @@ describe("patterns", () => {
     await user.click(screen.getByRole("button", { name: "Delete check-in Updated calm evening note" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(screen.queryByText("Updated calm evening note")).not.toBeInTheDocument());
+  });
+
+  it("keeps linked check-ins compact when an observation links nine check-ins and keeps every one reachable", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    const ids: string[] = [];
+    for (let day = 1; day <= 9; day += 1) {
+      const id = `chk-${day}`;
+      ids.push(id);
+      await store.saveMindCheckIn({
+        id,
+        at: `2026-11-${String(day).padStart(2, "0")}T10:00:00.000Z`,
+        mood: "steady",
+        themes: ["sleep"],
+        summary: `Check-in summary ${day}`,
+        createdAt: NOW,
+        updatedAt: NOW,
+      });
+    }
+
+    const api = apiFrom(async (url) => {
+      if (url === "/api/mind/patterns") {
+        return jsonResponse(200, {
+          observations: [
+            {
+              text: "Sleep stayed steady across these nine days.",
+              checkInIds: ids,
+            },
+          ],
+        });
+      }
+      return busyResponse();
+    });
+
+    renderScreen(<PatternsScreen />, { store, api, section: "mind", path: "/patterns" });
+    await user.click(await screen.findByRole("button", { name: "Look for patterns" }));
+    expect(await screen.findByText("Sleep stayed steady across these nine days.")).toBeInTheDocument();
+
+    expect(screen.getAllByRole("button", { name: /Check-in:/ })).toHaveLength(3);
+    const moreBtn = screen.getByRole("button", { name: "+6 more" });
+    expect(moreBtn).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(moreBtn);
+    const expandedLinks = screen.getAllByRole("button", { name: /Check-in:/ });
+    expect(expandedLinks).toHaveLength(9);
+    expect(screen.getByRole("button", { name: "Show fewer" })).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(expandedLinks[8]!);
+    expect(await screen.findByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Check-in summary 9" })).toBeInTheDocument();
   });
 });

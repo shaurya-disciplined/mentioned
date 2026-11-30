@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMedicineRecord, type BodyEntry } from "@mentioned/core/store";
+import { resolveMedicine } from "@mentioned/core/meds";
+import { createMedicineRecord, resolutionFromResolvedMedicine, type BodyEntry } from "@mentioned/core/store";
 import { describe, expect, it } from "vitest";
 import { MemoryScreen } from "./memory";
 import { NOW, freshStore, renderScreen, sampleStore } from "../test-utils";
@@ -139,5 +140,26 @@ describe("memory", () => {
     await user.click(screen.getByRole("button", { name: "Check this medicine" }));
     expect(await screen.findByText(/matches more than one medicine/)).toBeInTheDocument();
     expect(normalise).toBe(0);
+  });
+
+  it("shows the resolved medicine name consistently with Medicines", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    await store.putMedicine(
+      createMedicineRecord({
+        id: "med-eco",
+        phraseAsSaid: "Ecosprin",
+        origin: "user",
+        now: NOW,
+        resolved: resolutionFromResolvedMedicine(resolveMedicine("Ecosprin 75")),
+      }),
+    );
+
+    renderScreen(<MemoryScreen />, { store });
+    expect(await screen.findByText("Ecosprin 75")).toBeInTheDocument();
+    expect(screen.queryByText("Ecosprin")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "View medicine Ecosprin 75" }));
+    expect(await screen.findByRole("heading", { name: "Ecosprin 75" })).toBeInTheDocument();
   });
 });

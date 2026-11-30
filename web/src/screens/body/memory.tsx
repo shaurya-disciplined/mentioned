@@ -303,7 +303,7 @@ function visibleTimeline(data: Bundle, filters: Filters): Item[] {
         id: medicine.id,
         kind: "medicine",
         at: medicine.startedAt ?? medicine.createdAt,
-        title: medicine.phraseAsSaid,
+        title: medicine.name || medicine.phraseAsSaid,
         label: "medicine",
       });
     }
@@ -342,7 +342,7 @@ function findItem(data: Bundle, id: string): Item | null {
       id: medicine.id,
       kind: "medicine",
       at: medicine.startedAt ?? medicine.createdAt,
-      title: medicine.phraseAsSaid,
+      title: medicine.name || medicine.phraseAsSaid,
       label: "medicine",
     };
   }

@@ -147,7 +147,7 @@ beforeEach(() => {
 
 describe("mind check-in", () => {
   it("runs a spoken and typed check-in, saves with themes and summary, and supports edit and delete", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     const requests: TaskRequestOf<"mindTurn">[] = [];
     const api = apiFrom(async (url, init) => {
@@ -195,7 +195,10 @@ describe("mind check-in", () => {
     expect(
       await screen.findByRole("heading", { name: "A short 5-hour night after a late release left energy low." }),
     ).toBeInTheDocument();
-    expect(screen.getByText("tired and tense")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Your words" })).not.toBeInTheDocument();
+    expect(await screen.findByText("tired and tense")).toBeInTheDocument();
     expect(screen.getByText("work stress, sleep")).toBeInTheDocument();
     expect(requests).toHaveLength(2);
 
@@ -225,10 +228,11 @@ describe("mind check-in", () => {
 
     await user.click(screen.getByRole("button", { name: "Another check-in" }));
     expect(screen.queryByText("Feeling drained from a late work release.")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Record" })).toBeEnabled());
   });
 
   it("keeps words when AI is busy, allows retry or plain note save, and explains denied mic", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     let busy = true;
     const api = apiFrom(async (url) => {
@@ -271,7 +275,7 @@ describe("mind check-in", () => {
   });
 
   it("speaks questions only when voice is available and pauses on crisis with continue, save note, or stop", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await freshStore();
     await store.updateSettings({ language: "hinglish", voiceEnabled: true }, NOW);
     let voiceCalls = 0;
@@ -338,7 +342,7 @@ describe("mind check-in", () => {
   });
 
   it("shows the sample notice when running on the seeded sample profile and keeps full-pass failures for retry", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const store = await sampleStore();
     const api = apiFrom(async () => jsonResponse(200, { ai: false, voice: false }));
     const { control } = renderMind(store, api);
@@ -358,5 +362,77 @@ describe("mind check-in", () => {
     await user.click(screen.getByRole("button", { name: "Stop" }));
     expect(await screen.findByText("Unchecked preview. These words are not the final transcription.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send the recording again" })).toBeInTheDocument();
+  });
+
+  it("keeps unsent words visible after Stop at a crisis pause and hides them once saved as a plain note", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    const api = apiFrom(async (url) => {
+      if (url === "/api/mind/turn") {
+        return jsonResponse(200, {
+          safety: { crisis: true },
+          outcome: { done: false, question: "How long have you felt this way?" },
+        });
+      }
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+
+    renderMind(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "I want to die");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "Zero sleep for three nights");
+    await user.click(screen.getByRole("button", { name: "Stop for now" }));
+
+    const wordsBox = screen.getByRole("textbox", { name: "Your words" }) as HTMLTextAreaElement;
+    expect(wordsBox).toBeInTheDocument();
+    expect(wordsBox.value).toContain("Zero sleep for three nights");
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Save as a plain note" }));
+    await waitFor(async () => expect(await store.listMindCheckIns()).toHaveLength(1));
+    const checkIns = await store.listMindCheckIns();
+    expect(checkIns[0]?.whatHappened).toContain("Zero sleep for three nights");
+    expect(screen.queryByRole("textbox", { name: "Your words" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+  });
+
+  it("keeps words typed during a crisis pause visible when Continue saves a stashed finished check-in", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    const api = apiFrom(async (url) => {
+      if (url === "/api/mind/turn") {
+        return jsonResponse(200, {
+          safety: { crisis: true },
+          outcome: {
+            done: true,
+            checkIn: {
+              summary: "Heavy night after poor sleep",
+              mood: "overwhelmed",
+              themes: ["sleep"],
+            },
+          },
+        });
+      }
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+
+    renderMind(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "I want to end my life");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "Follow up about boundary with manager");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("heading", { name: "Heavy night after poor sleep" })).toBeInTheDocument();
+    const wordsBox = screen.getByRole("textbox", { name: "Your words" }) as HTMLTextAreaElement;
+    expect(wordsBox).toBeInTheDocument();
+    expect(wordsBox.value).toBe("Follow up about boundary with manager");
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
   });
 });

@@ -33,7 +33,6 @@ export function MindCheckInInterview({ mic }: { mic: InterviewMic }) {
     const saved = await store.saveMindCheckIn(record);
     return {
       ...base,
-      draft: "",
       finished: true,
       notice: null,
       saved: { id: saved.id, summary: saved.summary, at: saved.at },

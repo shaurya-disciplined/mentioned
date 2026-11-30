@@ -21,10 +21,13 @@ import { ConfirmPanel } from "../../ui/confirm";
 import { Notice } from "../../ui/notice";
 import { Screen } from "../../ui/screen";
 import { ScrollTarget } from "../../ui/scroll-target";
-import { dayLabel, timeValue } from "../body/format";
+import { dayLabel, shortDayLabel, timeValue } from "../body/format";
 import { SampleNotice } from "../sample-notice";
 import { useScreenServices } from "../services";
 import { CheckInEditorCard, CheckInFacts } from "./check-in-editor";
+import "./mind.css";
+
+const COMPACT_CHECKIN_LINKS = 3;
 
 type Observation = TaskResponseOf<"mindPatterns">["observations"][number];
 
@@ -204,25 +207,11 @@ export function PatternsScreen() {
                 <ul className="list">
                   {observations.map((obs, index) => (
                     <li key={`${index}-${obs.checkInIds.join(",")}`}>
-                      <Card>
-                        <div className="stack">
-                          <p>{obs.text}</p>
-                          <div className="row">
-                            {obs.checkInIds.map((id) => {
-                              const linked = checkInById.get(id);
-                              if (!linked) return null;
-                              return (
-                                <Button
-                                  key={id}
-                                  onClick={() => setManual({ id: linked.id, mode: "view" })}
-                                >
-                                  Check-in: {dayLabel(linked.at)}
-                                </Button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </Card>
+                      <ObservationCard
+                        observation={obs}
+                        checkInById={checkInById}
+                        onOpenCheckIn={(id) => setManual({ id, mode: "view" })}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -339,5 +328,57 @@ export function PatternsScreen() {
         </section>
       </div>
     </Screen>
+  );
+}
+
+function ObservationCard({
+  observation,
+  checkInById,
+  onOpenCheckIn,
+}: {
+  observation: Observation;
+  checkInById: Map<string, MindCheckInRecord>;
+  onOpenCheckIn: (id: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const seen = new Set<string>();
+  const linked: MindCheckInRecord[] = [];
+  for (const id of observation.checkInIds) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const record = checkInById.get(id);
+    if (record) linked.push(record);
+  }
+  const hasMore = linked.length > COMPACT_CHECKIN_LINKS;
+  const visible = expanded || !hasMore ? linked : linked.slice(0, COMPACT_CHECKIN_LINKS);
+  const hiddenCount = linked.length - COMPACT_CHECKIN_LINKS;
+
+  return (
+    <Card>
+      <div className="stack">
+        <p>{observation.text}</p>
+        <div className="mind-checkin-links">
+          {visible.map((item) => (
+            <Button
+              key={item.id}
+              className="mind-checkin-chip"
+              aria-label={`Check-in: ${dayLabel(item.at)}`}
+              onClick={() => onOpenCheckIn(item.id)}
+            >
+              {shortDayLabel(item.at)}
+            </Button>
+          ))}
+          {hasMore ? (
+            <Button
+              className="mind-checkin-chip"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((current) => !current)}
+            >
+              {expanded ? "Show fewer" : `+${hiddenCount} more`}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </Card>
   );
 }

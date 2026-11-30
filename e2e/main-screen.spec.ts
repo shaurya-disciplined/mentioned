@@ -47,6 +47,15 @@ for (const viewport of [
 test("deep link and unknown route", async ({ page }) => {
   await page.goto("/tell");
   await expect(page.getByRole("heading", { name: "Tell" })).toBeVisible();
+  await page.goto("/medicines");
+  await expect(page.getByRole("heading", { level: 1, name: "Medicines" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Listed clash" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "DDInter 2.0" }).first()).toBeVisible();
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start fresh" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete everything" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Restore sample" })).toBeVisible();
   await page.goto("/this-page-is-not-real");
   await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
   await expect(page.getByText("This page doesn't exist.")).toBeVisible();

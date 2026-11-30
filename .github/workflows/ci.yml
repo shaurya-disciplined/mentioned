@@ -117,11 +117,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Check the main screen
+      - name: Verify README Docker URL and no-key status
+        run: |
+          node -e '
+            Promise.all([
+              fetch("http://localhost:3000/").then(async (r) => ({ ok: r.ok, text: await r.text() })),
+              fetch("http://localhost:3000/api/health").then((r) => r.json()),
+              fetch("http://localhost:3000/api/status").then((r) => r.json()),
+            ]).then(([home, health, status]) => {
+              if (!home.ok || !home.text.includes("Mentioned")) throw new Error("Main page failed");
+              if (!health.ok) throw new Error("Health check failed");
+              if (status.ai !== false || status.voice !== false) throw new Error("Expected no-key ai/voice false: " + JSON.stringify(status));
+            }).catch((err) => { console.error(err); process.exit(1); });
+          '
+      - name: Check the main screen and mic against Docker
         env:
           E2E_NO_SERVER: "1"
           CI: "true"
-        run: npx playwright test --config e2e/playwright.config.ts --project=screen
+        run: npx playwright test --config e2e/playwright.config.ts --project=screen --project=mic
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -134,6 +147,27 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose down --remove-orphans --volumes
+      - name: Verify README local Node commands
+        run: |
+          npm run check
+          npm start &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          node -e '
+            Promise.all([
+              fetch("http://127.0.0.1:3000/api/health").then((r) => r.json()),
+              fetch("http://127.0.0.1:3000/api/status").then((r) => r.json()),
+            ]).then(([health, status]) => {
+              if (!health.ok) throw new Error("npm start health failed");
+              if (status.ai !== false || status.voice !== false) throw new Error("Unexpected status: " + JSON.stringify(status));
+            }).catch((err) => { console.error(err); process.exit(1); });
+          '
 
   fake-mic-e2e:
     name: fake-mic e2e

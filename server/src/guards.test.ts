@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
 import { DEEPSEEK_MODEL, FULL_STT_MODEL, HAIKU_MODEL, LIVE_STT_MODEL, SPEECH_GATE_MODEL, readConfig } from "./config";
 import { estimateCallUsd, listCostUsd } from "./provider/prices";
-import { FULL_TIMEOUTS, LIVE_TIMEOUTS, REASON_TIMEOUTS, REQUEST_BUDGET_MS } from "./tasks/run";
+import { FULL_TIMEOUTS, LIVE_TIMEOUTS, REASON_TIMEOUTS, REQUEST_BUDGET_MS, SCREEN_GRACE_MS } from "./tasks/run";
 import { createClosedLimits, createMemoryLimits, type LimitStore } from "./limits/store";
 import { completeChat, type Completion } from "./provider/rapid";
 import { clearResearchCache } from "./research/lookup";
@@ -1389,6 +1389,122 @@ describe("task guards", () => {
     expect(body.outcome.done).toBe(true);
     expect(body.outcome.checkIn.summary).toContain("Answer 6");
     expect(body.outcome.checkIn.themes).toEqual(["check-in"]);
+  });
+
+  function pause(ms: number, signal: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, ms);
+      const stop = () => {
+        clearTimeout(timer);
+        reject(new Error("aborted"));
+      };
+      if (signal.aborted) stop();
+      else signal.addEventListener("abort", stop, { once: true });
+    });
+  }
+
+  it("answers a tell or mind turn without waiting out a slow safety screen", async () => {
+    const slowTell = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) {
+          await pause(15_000, args.signal);
+          return answering({ crisis: true })(args);
+        }
+        return answering({
+          safety: { crisis: false },
+          outcome: { done: false, question: "When did the stomach pain start?" },
+        })(args);
+      },
+    });
+    const slowMind = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) {
+          await pause(15_000, args.signal);
+          return answering({ crisis: true })(args);
+        }
+        return answering({
+          safety: { crisis: true },
+          outcome: { done: false, question: "I hear how heavy today has been." },
+        })(args);
+      },
+    });
+    const keywords = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) {
+          await pause(15_000, args.signal);
+          return answering({ crisis: false })(args);
+        }
+        return answering({
+          safety: { crisis: false },
+          outcome: { done: false, question: "When did it start?" },
+        })(args);
+      },
+    });
+    const began = Date.now();
+    const [tellRes, mindRes, tellFlagged, mindFlagged] = await Promise.all([
+      post(slowTell.app, "/api/tell/turn", {
+        language: "en",
+        turns: [{ role: "user", text: "My stomach has hurt since morning." }],
+        knownMedicineNames: [],
+      }),
+      post(slowMind.app, "/api/mind/turn", {
+        language: "en",
+        turns: [{ role: "user", text: "Everything feels too heavy today." }],
+      }),
+      post(keywords.app, "/api/tell/turn", {
+        language: "en",
+        turns: [{ role: "user", text: "this headache is killing me" }],
+        knownMedicineNames: [],
+      }),
+      post(keywords.app, "/api/mind/turn", {
+        language: "hinglish",
+        turns: [{ role: "user", text: "ab jeene ka mann nahi hai" }],
+      }),
+    ]);
+    expect(Date.now() - began).toBeLessThan(SCREEN_GRACE_MS + 3_000);
+    expect(tellRes.status).toBe(200);
+    expect(await tellRes.json()).toEqual({
+      safety: { crisis: false },
+      outcome: { done: false, question: "When did the stomach pain start?" },
+    });
+    expect(mindRes.status).toBe(200);
+    expect(await mindRes.json()).toEqual({
+      safety: { crisis: true },
+      outcome: { done: false, question: "I hear how heavy today has been." },
+    });
+    expect(tellFlagged.status).toBe(200);
+    expect((await readJson(tellFlagged)).safety?.crisis).toBe(true);
+    expect(mindFlagged.status).toBe(200);
+    expect((await readJson(mindFlagged)).safety?.crisis).toBe(true);
+  }, 15_000);
+
+  it("fails immediately when a tell or mind turn fails during a slow safety screen", async () => {
+    const failed = build({
+      completer: async (args) => {
+        if (args.system.startsWith("Task: safetyScreen")) {
+          await pause(15_000, args.signal);
+          return answering({ crisis: true })(args);
+        }
+        throw new Error("down");
+      },
+    });
+    const began = Date.now();
+    const [tellDown, mindDown] = await Promise.all([
+      post(failed.app, "/api/tell/turn", {
+        language: "en",
+        turns: [{ role: "user", text: "My stomach has hurt since morning." }],
+        knownMedicineNames: [],
+      }),
+      post(failed.app, "/api/mind/turn", {
+        language: "en",
+        turns: [{ role: "user", text: "Could not sleep last night." }],
+      }),
+    ]);
+    expect(tellDown.status).toBe(503);
+    expect((await readJson(tellDown)).error?.code).toBe("ai_busy");
+    expect(mindDown.status).toBe(503);
+    expect((await readJson(mindDown)).error?.code).toBe("ai_busy");
+    expect(Date.now() - began).toBeLessThan(2000);
   });
 });
 

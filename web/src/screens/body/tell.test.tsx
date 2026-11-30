@@ -211,15 +211,17 @@ describe("tell", () => {
     expect(screen.getByText("Monday")).toBeInTheDocument();
     expect(screen.getByText("Onset")).toBeInTheDocument();
     expect(screen.getByText("Saved in this browser.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Record" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Record" })).toHaveClass("button-primary");
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Your words" })).not.toBeInTheDocument();
     expect(bodies[0]?.knownMedicineNames).toContain("Crocin Advance");
     expect(screen.queryByText("Dolo 650 is already on your medicine list.")).not.toBeInTheDocument();
     const saveMatch =
       screen.queryByRole("button", { name: "Save this match" }) ??
       screen.getByRole("button", { name: "Save the name as typed" });
     await user.click(saveMatch);
+    expect(await screen.findByText("Added Dolo 650 to your medicine list.")).toBeInTheDocument();
+    expect(screen.queryByText("Dolo 650 is already on your medicine list.")).not.toBeInTheDocument();
     expect((await store.listMedicines()).some((medicine) => /dolo/i.test(medicine.phraseAsSaid) || /dolo/i.test(medicine.name))).toBe(true);
 
     await user.click(screen.getByRole("button", { name: "Edit this record" }));
@@ -235,7 +237,7 @@ describe("tell", () => {
     });
     expect(screen.queryByRole("heading", { name: "Sore knee tonight" })).not.toBeInTheDocument();
     expect(screen.getByText("Knee started Monday")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Record" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Another mention" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Record" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Record" }));
@@ -1065,6 +1067,105 @@ describe("tell", () => {
     expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
     expect(turns).toBe(0);
     expect((screen.getByRole("textbox", { name: "Your words" }) as HTMLTextAreaElement).value).toContain("I want to die");
+  });
+
+  it("distinguishes an already-listed medicine from one just added during this Tell", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    await store.putMedicine(createMedicineRecord({ id: "med-crocin", phraseAsSaid: "Crocin Advance", origin: "user", now: NOW }));
+    const api = apiFrom(async (url) => {
+      if (url === "/api/tell/turn") {
+        return jsonResponse(200, {
+          safety: { crisis: false },
+          outcome: {
+            done: true,
+            entry: {
+              kind: "symptom",
+              title: "Chest tightness",
+              medicines: [{ name: "Crocin Advance" }, { name: "Ecosprin 75" }],
+            },
+          },
+        });
+      }
+      if (url === "/api/meds/normalise") return jsonResponse(200, { candidates: [] });
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+
+    renderTell(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "Took Crocin Advance and Ecosprin 75");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByText("Crocin Advance is already on your medicine list.")).toBeInTheDocument();
+    expect(screen.queryByText("Ecosprin 75 is already on your medicine list.")).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: "Save this match" }));
+    expect(await screen.findByText("Added Ecosprin 75 to your medicine list.")).toBeInTheDocument();
+    expect(screen.queryByText("Ecosprin 75 is already on your medicine list.")).not.toBeInTheDocument();
+  });
+
+  it("keeps unsent words visible after Stop at a crisis pause and hides words once saved or empty", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    const api = apiFrom(async (url) => {
+      if (url === "/api/tell/turn") {
+        return jsonResponse(200, {
+          safety: { crisis: true },
+          outcome: { done: false, question: "Kab se aisa lag raha hai?" },
+        });
+      }
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+
+    renderTell(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "Mujhe ab jeene ka mann nahi karta");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "Also my knee has been swelling");
+    await user.click(screen.getByRole("button", { name: "Stop for now" }));
+
+    const wordsBox = screen.getByRole("textbox", { name: "Your words" }) as HTMLTextAreaElement;
+    expect(wordsBox).toBeInTheDocument();
+    expect(wordsBox.value).toContain("Also my knee has been swelling");
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Save as a plain note" }));
+    await waitFor(async () => expect(await store.listEntries()).toHaveLength(1));
+    const entries = await store.listEntries();
+    expect(entries[0]?.notes).toContain("Also my knee has been swelling");
+    expect(screen.queryByRole("textbox", { name: "Your words" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+  });
+
+  it("keeps words typed during a crisis pause visible when Continue saves a stashed finished outcome", async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = await freshStore();
+    const api = apiFrom(async (url) => {
+      if (url === "/api/tell/turn") {
+        return jsonResponse(200, {
+          safety: { crisis: true },
+          outcome: { done: true, entry: { kind: "symptom", title: "Low mood" } },
+        });
+      }
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+
+    renderTell(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "I feel hopeless");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "Need to ask about vitamin D");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("heading", { name: "Low mood" })).toBeInTheDocument();
+    const wordsBox = screen.getByRole("textbox", { name: "Your words" }) as HTMLTextAreaElement;
+    expect(wordsBox).toBeInTheDocument();
+    expect(wordsBox.value).toBe("Need to ask about vitamin D");
+    expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
   });
 });
 
