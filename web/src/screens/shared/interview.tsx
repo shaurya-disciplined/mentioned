@@ -14,6 +14,7 @@ import { Button } from "../../ui/button";
 import { ConfirmPanel } from "../../ui/confirm";
 import { useCrisis } from "../../ui/crisis";
 import { TextField } from "../../ui/field";
+import { DEMO_WORDS_TEXT_MAX } from "../../ui/limits";
 import { MicIcon } from "../../ui/icons";
 import { Screen } from "../../ui/screen";
 import { useScreenServices } from "../services";
@@ -876,6 +877,7 @@ export function InterviewView<TSaved, TDone, TExtra>({
               id={`${queryKeyPrefix}-words`}
               label="Your words"
               value={shownDraft}
+              maxLength={DEMO_WORDS_TEXT_MAX}
               onChange={(value) => {
                 const current = sessionStore.read();
                 const live = recordingLive(status) ? mic.view.liveTranscript : "";

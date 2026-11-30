@@ -1,4 +1,16 @@
 import type { ReactNode } from "react";
+import { DEMO_LONG_TEXT_MAX, DEMO_SHORT_TEXT_MAX, demoLimitMessage } from "./limits";
+import "./field-limit.css";
+
+/** A quiet line that appears once a text box is full. */
+export function LimitNote({ length, max }: { length: number; max: number }) {
+  if (length < max) return null;
+  return (
+    <span className="field-limit" role="status">
+      {demoLimitMessage(max)}
+    </span>
+  );
+}
 
 export function TextField({
   id,
@@ -7,6 +19,7 @@ export function TextField({
   onChange,
   multiline = false,
   type = "text",
+  maxLength,
 }: {
   id: string;
   label: string;
@@ -14,16 +27,21 @@ export function TextField({
   onChange: (value: string) => void;
   multiline?: boolean;
   type?: "text" | "date";
+  maxLength?: number;
 }) {
+  const limit =
+    type === "date" ? undefined : (maxLength ?? (multiline ? DEMO_LONG_TEXT_MAX : DEMO_SHORT_TEXT_MAX));
   const shared = {
     id,
     value,
+    maxLength: limit,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {multiline ? <textarea {...shared} rows={4} /> : <input {...shared} type={type} />}
+      {limit === undefined ? null : <LimitNote length={value.length} max={limit} />}
     </div>
   );
 }

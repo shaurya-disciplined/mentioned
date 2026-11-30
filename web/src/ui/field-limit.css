@@ -1,0 +1,10 @@
+/* Shown under a text box once it reaches the demo character limit. */
+.field-limit,
+.field > span.field-limit {
+  display: block;
+  max-width: 40rem;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-muted);
+}

@@ -14,6 +14,8 @@ import { useAudioController, type CaptureDependencies, type Mp3EncodeFn } from "
 import { getAppStore, useStoreQuery } from "../../store";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
+import { LimitNote } from "../../ui/field";
+import { DEMO_SHORT_TEXT_MAX } from "../../ui/limits";
 import { Notice } from "../../ui/notice";
 import { Screen } from "../../ui/screen";
 import { EarlyClashesPreview } from "../visit/components/CatchReportView";
@@ -415,9 +417,11 @@ export function UploadScreen({
                       className="visit-input"
                       type="text"
                       value={newVisitTitle}
+                      maxLength={DEMO_SHORT_TEXT_MAX}
                       disabled={processing}
                       onChange={(e) => setNewVisitTitle(e.target.value)}
                     />
+                    <LimitNote length={newVisitTitle.length} max={DEMO_SHORT_TEXT_MAX} />
                   </label>
                   <label className="visit-label" htmlFor="upload-visit-date">
                     Visit date

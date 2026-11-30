@@ -4,6 +4,7 @@ import type { ConfirmedAfterVisit, MedicineRecord, VisitAfterData, VisitResearch
 import { Button } from "../../../ui/button";
 import { Card } from "../../../ui/card";
 import { Notice } from "../../../ui/notice";
+import { DEMO_LONG_TEXT_MAX, DEMO_SHORT_TEXT_MAX } from "../../../ui/limits";
 import {
   classifyHeardPrescriptions,
   confirmedMedicineByHeardRow,
@@ -186,6 +187,7 @@ export function AfterVisitSection({
                   <input
                     className="visit-input"
                     value={item.name}
+                    maxLength={DEMO_SHORT_TEXT_MAX}
                     onChange={(event) => {
                       const name = event.target.value;
                       setDraft((current) =>
@@ -206,6 +208,7 @@ export function AfterVisitSection({
                   <input
                     className="visit-input"
                     value={item.doseAsSaid}
+                    maxLength={DEMO_SHORT_TEXT_MAX}
                     onChange={(event) => {
                       const doseAsSaid = event.target.value;
                       setDraft((current) =>
@@ -226,6 +229,7 @@ export function AfterVisitSection({
                   <input
                     className="visit-input"
                     value={item.timingAsSaid}
+                    maxLength={DEMO_SHORT_TEXT_MAX}
                     onChange={(event) => {
                       const timingAsSaid = event.target.value;
                       setDraft((current) =>
@@ -284,6 +288,7 @@ export function AfterVisitSection({
                   className="visit-textarea visit-textarea-compact"
                   rows={2}
                   value={item.text}
+                  maxLength={DEMO_LONG_TEXT_MAX}
                   onChange={(event) => {
                     const text = event.target.value;
                     setDraft((current) =>

@@ -5,6 +5,8 @@ import type { ApiClient } from "../../../api/client";
 import { useAudioController, type CaptureDependencies } from "../../../audio";
 import { Button } from "../../../ui/button";
 import { Card } from "../../../ui/card";
+import { LimitNote } from "../../../ui/field";
+import { DEMO_LONG_TEXT_MAX, DEMO_SHORT_TEXT_MAX } from "../../../ui/limits";
 import { Notice } from "../../../ui/notice";
 import {
   BRIEF_KIND_LABELS,
@@ -164,10 +166,12 @@ export function PreparePanel({
                   className="visit-input"
                   type="text"
                   value={newTitle}
+                  maxLength={DEMO_SHORT_TEXT_MAX}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Physician follow-up"
                   required
                 />
+                <LimitNote length={newTitle.length} max={DEMO_SHORT_TEXT_MAX} />
               </label>
               <label className="visit-label" htmlFor="new-visit-date">
                 Date
@@ -262,8 +266,10 @@ export function PreparePanel({
                                   aria-label="Edit brief item"
                                   className="visit-textarea"
                                   value={editingText}
+                                  maxLength={DEMO_LONG_TEXT_MAX}
                                   onChange={(e) => setEditingText(e.target.value)}
                                 />
+                                <LimitNote length={editingText.length} max={DEMO_LONG_TEXT_MAX} />
                                 <div className="visit-row">
                                   <Button
                                     className="button-primary"
@@ -385,10 +391,12 @@ export function PreparePanel({
                   id="add-brief-text"
                   className="visit-textarea"
                   value={addText}
+                  maxLength={DEMO_LONG_TEXT_MAX}
                   onChange={(e) => setAddText(e.target.value)}
                   placeholder="Write or dictate what you want to bring up..."
                   disabled={atBriefLimit}
                 />
+                <LimitNote length={addText.length} max={DEMO_LONG_TEXT_MAX} />
               </label>
 
               <div className="visit-row">
