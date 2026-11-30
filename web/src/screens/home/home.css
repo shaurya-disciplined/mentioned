@@ -1,0 +1,1239 @@
+/*
+  Home screen styles, scoped under .screen.home.
+  Beats shell.css, story.css, and screens.css regardless of stylesheet order.
+  Only animates transform, opacity, and stroke-dashoffset.
+*/
+
+.screen.home {
+  --band-paper: #f6f1ea;
+  --band-blush: #fbe6e3;
+  --band-butter: #fbeecb;
+  --band-white: #ffffff;
+  --band-night: var(--color-night);
+  --home-ink: #17141a;
+  --home-muted: #4a4450;
+  --home-night-ink: #f6f1ea;
+  --home-night-muted: #cdc4da;
+  /* Keep total gap before .close at or below 96px despite shell .stage/.close margins */
+  margin-bottom: -4.25rem;
+}
+
+.screen.home > section {
+  animation: none;
+}
+
+/* Kill leftover .home-hero rounded frame and waveform line from screens.css */
+.screen.home .home-hero,
+.screen.home .home-opener {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.screen.home .home-hero::after,
+.screen.home .home-opener::after {
+  content: none;
+  display: none;
+}
+
+/* ---------- Full-bleed calm ground bands (zero horizontal overflow) ---------- */
+.screen.home .home-band {
+  position: relative;
+}
+
+.screen.home .home-band-paper {
+  --band-bg: var(--band-paper);
+}
+
+.screen.home .home-band-blush {
+  --band-bg: var(--band-blush);
+}
+
+.screen.home .home-band-butter {
+  --band-bg: var(--band-butter);
+}
+
+.screen.home .home-band-white {
+  --band-bg: var(--band-white);
+}
+
+.screen.home .home-band-night {
+  --band-bg: var(--band-night);
+  color: var(--home-night-ink);
+}
+
+.screen.home .home-band-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--band-bg);
+  box-shadow: 0 0 0 100vmax var(--band-bg);
+  clip-path: inset(0 -100vmax);
+  pointer-events: none;
+}
+
+.screen.home .home-band-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Sample notice: flat marigold sticker (no gradient) ---------- */
+.screen.home .sample-note.notice {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--home-ink);
+  border-radius: var(--radius-pill);
+  background: #ffd666;
+  color: var(--home-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 6px 14px rgb(23 20 26 / 0.12);
+  transform: rotate(-2deg);
+}
+
+/* ---------- Travelling thread across the middle of the page ---------- */
+.screen.home .home-journey {
+  --thread-p: 1;
+  position: relative;
+  isolation: isolate;
+}
+
+.screen.home .home-thread-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.screen.home .home-thread-track {
+  fill: none;
+  stroke: var(--thread);
+  stroke-opacity: 0.22;
+  stroke-width: 30px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-thread-ink {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 30px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--thread-p, 1));
+}
+
+/* ---------- Device 1: Staggered Full-Width Hero + 520px Mom Overlap ---------- */
+.screen.home .home-opener-stage {
+  position: relative;
+  padding: clamp(0.5rem, 1.5vw, 1.25rem) 0 clamp(4.5rem, 8vw, 7.25rem);
+}
+
+.screen.home .home-opener-question {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(4.875rem, 12.2vw + 1.5rem, 13.25rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  color: var(--home-ink);
+}
+
+.screen.home .home-opener-lines {
+  display: grid;
+  gap: 0.04em;
+}
+
+.screen.home .home-opener-line {
+  display: flex;
+}
+
+.screen.home .home-opener-line-left {
+  justify-content: flex-start;
+}
+
+.screen.home .home-opener-line-right {
+  justify-content: flex-end;
+  padding-right: clamp(0rem, 8.5vw, 7.5rem);
+}
+
+.screen.home .home-opener-line-words {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.screen.home .home-opener-word {
+  display: inline-block;
+  animation: home-word-in 620ms var(--ease) both;
+}
+
+.screen.home .home-opener-accent {
+  color: var(--thread);
+}
+
+/* Tilted ink pills placed in open edges/pockets, never covering words */
+.screen.home .home-ink-pill {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--home-ink);
+  color: #f6f1ea;
+  font-family: var(--font-sans);
+  font-size: clamp(0.82rem, 0.72rem + 0.38vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  box-shadow:
+    0 0 0 3px var(--band-paper),
+    0 8px 18px rgb(23 20 26 / 0.16);
+}
+
+.screen.home .home-ink-pill-after-line {
+  top: 0.12em;
+  left: calc(100% + 0.55rem);
+}
+
+.screen.home .home-ink-pill-before-line {
+  top: 0.22em;
+  right: calc(100% + 0.65rem);
+}
+
+.screen.home .home-ink-pill-phone-space {
+  bottom: 0.18em;
+  left: calc(100% + 0.65rem);
+}
+
+.screen.home .home-ink-pill[data-tilt="-5"] {
+  transform: rotate(-5deg);
+}
+
+.screen.home .home-ink-pill[data-tilt="-4"] {
+  transform: rotate(-4deg);
+}
+
+.screen.home .home-ink-pill[data-tilt="-3"] {
+  transform: rotate(-3deg);
+}
+
+.screen.home .home-ink-pill[data-tilt="3"] {
+  transform: rotate(3deg);
+}
+
+.screen.home .home-ink-pill[data-tilt="4"] {
+  transform: rotate(4deg);
+}
+
+.screen.home .home-opener-foot {
+  position: relative;
+  z-index: 3;
+  margin-top: var(--space-5);
+  max-width: 34rem;
+}
+
+.screen.home .home-opener-promise {
+  margin: 0;
+  max-width: 26ch;
+  color: var(--home-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.24;
+  animation: home-rise-in 600ms var(--ease) 280ms both;
+}
+
+.screen.home .home-opener-action {
+  margin-top: var(--space-5);
+  animation: home-rise-in 600ms var(--ease) 360ms both;
+}
+
+.screen.home .home-mic-link.button {
+  min-height: 62px;
+  padding: 0 var(--space-6) 0 var(--space-5);
+  border: 0;
+  background: var(--thread);
+  color: var(--thread-on);
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 7px var(--thread-halo),
+    0 14px 28px var(--thread-halo);
+  transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+.screen.home .home-mic-link.button:hover {
+  background: var(--thread-ink);
+  transform: translateY(-2px);
+}
+
+/* Mom large (~520px tall at 1440) standing in front overlapping lower-right */
+.screen.home .home-opener-mom {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.5rem;
+  z-index: 2;
+  height: 520px;
+  width: auto;
+  pointer-events: none;
+}
+
+.screen.home .home-mom-stage {
+  position: relative;
+  height: 100%;
+  width: auto;
+}
+
+.screen.home .home-opener-mom-svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+/* The continuous travelling thread replaces Mom's short standalone tail */
+.screen.home .home-opener-mom-svg .m-thread-tail {
+  display: none;
+}
+
+.screen.home .home-mom-hand-anchor {
+  position: absolute;
+  left: 84%;
+  top: 37.65%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  pointer-events: none;
+}
+
+.screen.home .home-opener-bubble {
+  position: absolute;
+  top: 7%;
+  left: -4.5rem;
+  z-index: 3;
+  width: max-content;
+  max-width: 15ch;
+  margin: 0;
+  padding: 0.72rem 1.1rem;
+  border: 3px solid var(--home-ink);
+  border-radius: 22px 22px 6px 22px;
+  background: #ffffff;
+  color: var(--home-ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.18;
+  box-shadow: 0 8px 20px rgb(23 20 26 / 0.12);
+  transform: rotate(-3deg);
+  animation: home-rise-in 520ms var(--ease) 420ms both;
+}
+
+/* ---------- Device 3: Four Alternating Stops ---------- */
+.screen.home .home-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.screen.home .home-stop {
+  padding-block: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.screen.home .home-stop-inner {
+  padding-inline: clamp(1rem, 3.2vw, 3.5rem);
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.screen.home .home-stop-knot {
+  position: absolute;
+  top: clamp(1.5rem, 3vw, 2.5rem);
+  z-index: 4;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+
+.screen.home .home-stop-left .home-stop-knot {
+  left: 16px;
+}
+
+.screen.home .home-stop-right .home-stop-knot {
+  right: 16px;
+}
+
+.screen.home .home-stop-knot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.screen.home .home-knot-loop,
+.screen.home .home-knot-tail {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-origin: 24px 24px;
+  transition:
+    transform 460ms var(--ease),
+    opacity 280ms ease;
+}
+
+.screen.home .home-knot-loop {
+  stroke-dasharray: 76 110;
+  transform: rotate(-28deg) scale(1.12);
+}
+
+.screen.home .home-knot-core {
+  fill: var(--thread);
+  stroke: var(--home-ink);
+  stroke-width: 3.5;
+  transform-origin: 24px 24px;
+  transform: scale(0);
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.screen.home .home-band-night .home-knot-core {
+  stroke: var(--home-night-ink);
+}
+
+.screen.home .home-stop-knot[data-tied="true"] .home-knot-loop {
+  transform: rotate(0deg) scale(0.6);
+  opacity: 0;
+}
+
+.screen.home .home-stop-knot[data-tied="true"] .home-knot-tail {
+  opacity: 0;
+}
+
+.screen.home .home-stop-knot[data-tied="true"] .home-knot-core {
+  transform: scale(1);
+}
+
+.screen.home .home-stop-head {
+  display: flex;
+  flex-direction: column;
+  padding-top: 1.5rem;
+}
+
+.screen.home .home-stop-left .home-stop-head {
+  align-items: flex-start;
+}
+
+.screen.home .home-stop-right .home-stop-head {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.screen.home .home-stop-title {
+  margin: 0;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 1.35rem + 7.4vw, 8.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--home-ink);
+}
+
+.screen.home .home-stop-right .home-stop-title {
+  justify-content: flex-end;
+}
+
+.screen.home .home-band-night .home-stop-title {
+  color: var(--home-night-ink);
+}
+
+.screen.home .home-stop-object {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(3.5rem, 2.2rem + 4.4vw, 7.5rem);
+  width: auto;
+  flex: none;
+}
+
+.screen.home .home-stop-object .home-drawing {
+  height: 100%;
+  width: auto;
+}
+
+/* Tilted caption bubble below the baseline area, left-aligned, max 2 lines */
+.screen.home .home-stop-bubble {
+  position: relative;
+  z-index: 3;
+  margin: clamp(0.95rem, 1.8vw, 1.85rem) 0 0;
+  max-width: min(100%, 36ch);
+  padding: 0.62rem 1.25rem;
+  border: 2.5px solid var(--home-ink);
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: var(--home-ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 0.9rem + 0.45vw, 1.25rem);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  box-shadow:
+    0 0 0 3px var(--band-bg),
+    0 8px 18px rgb(23 20 26 / 0.14);
+}
+
+.screen.home .home-stop-left .home-stop-bubble {
+  margin-left: clamp(0.5rem, 3vw, 2.5rem);
+  transform: rotate(-3.5deg);
+}
+
+.screen.home .home-stop-right .home-stop-bubble {
+  margin-right: clamp(0.5rem, 3vw, 2.5rem);
+  transform: rotate(4deg);
+}
+
+.screen.home .home-band-night .home-stop-bubble {
+  background: var(--color-night-2);
+  color: var(--home-night-ink);
+  border-color: var(--home-night-ink);
+}
+
+/* Opaque rounded cards above the thread so record text never sits over the line */
+.screen.home .home-stop-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 50rem;
+  padding: clamp(20px, 2.8vw, 32px);
+  border-radius: 28px;
+  background: #ffffff;
+  border: 2px solid rgb(23 20 26 / 0.08);
+  box-shadow: 0 10px 28px rgb(23 20 26 / 0.07);
+}
+
+.screen.home .home-band-night .home-stop-body {
+  background: #241c33;
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.26);
+}
+
+.screen.home .home-stop-body:has(> .token) {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.screen.home .home-stop-right .home-stop-body {
+  justify-self: end;
+  width: 100%;
+  max-width: 50rem;
+  text-align: left;
+}
+
+/* ---------- Stop body & real data surfaces ---------- */
+.screen.home .home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.screen.home .home-said {
+  margin: 0;
+  padding: 0;
+}
+
+.screen.home .home-said p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
+  line-height: 1.18;
+  color: var(--home-night-ink);
+}
+
+.screen.home .home-said p::before {
+  content: "“";
+  color: var(--thread);
+}
+
+.screen.home .home-said p::after {
+  content: "”";
+  color: var(--thread);
+}
+
+.screen.home .home-said footer {
+  margin-top: var(--space-3);
+  color: var(--home-night-muted);
+  font-size: var(--text-sm);
+}
+
+.screen.home .home-band-night .dial figcaption strong {
+  color: #ff7a6e;
+}
+
+.screen.home[data-section="mind"] .home-band-night .dial figcaption strong {
+  color: #b8a8ff;
+}
+
+.screen.home .home-kept {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  max-width: 48rem;
+}
+
+.screen.home .home-kept li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 2px solid rgb(23 20 26 / 0.18);
+}
+
+.screen.home .home-kept li:last-child {
+  border-bottom: 2px solid rgb(23 20 26 / 0.18);
+}
+
+.screen.home .home-kept li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  color: var(--home-ink);
+  text-decoration-color: var(--thread);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.screen.home .home-kept li a:hover {
+  color: var(--thread-ink);
+}
+
+.screen.home .home-kept-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+}
+
+.screen.home .home-kept li > span:last-child {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--home-muted);
+}
+
+.screen.home .home-kept-night li {
+  border-color: var(--color-night-line);
+}
+
+.screen.home .home-kept-night li > span:last-child {
+  color: var(--home-night-muted);
+}
+
+.screen.home .home-tides {
+  max-width: 48rem;
+}
+
+.screen.home .home-tides .tide-count {
+  color: var(--home-muted);
+}
+
+.screen.home .token {
+  max-width: 48rem;
+  border: 2.5px solid var(--home-ink);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgb(23 20 26 / 0.08);
+}
+
+.screen.home .home-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 156px;
+  gap: var(--space-5);
+  align-items: end;
+}
+
+.screen.home .home-close-mom {
+  position: relative;
+  justify-self: end;
+  width: 156px;
+}
+
+.screen.home .home-chapter-mom {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screen.home .home-thread-end {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.screen.home .home-chapter-promise {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem);
+  line-height: 1.2;
+  color: var(--home-ink);
+}
+
+.screen.home .home-empty {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.screen.home .home-chapter-aside {
+  margin: var(--space-4) 0 0;
+}
+
+.screen.home .home-chapter-aside a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target);
+  font-weight: 600;
+}
+
+.screen.home .home-band-night a:not(.button) {
+  color: var(--home-night-ink);
+  text-decoration-color: var(--thread);
+}
+
+/* Override white-on-red LooseEnds rules from story.css for Stop 4's white ground */
+.screen.home .loose-line {
+  stroke: var(--home-ink);
+}
+
+.screen.home .loose-knot.is-loose path {
+  stroke: var(--home-ink);
+}
+
+.screen.home .loose-knot.is-loose circle {
+  fill: #ffffff;
+  stroke: var(--thread);
+  stroke-width: 3.5;
+}
+
+.screen.home .loose-mark {
+  border-color: var(--home-ink);
+}
+
+.screen.home .loose-list li.is-tied {
+  opacity: 0.85;
+}
+
+.screen.home .loose-more {
+  color: var(--home-muted);
+}
+
+/* ---------- Device 4: Full-Bleed Leaf-Green Curved Ribbon ---------- */
+.screen.home .home-ribbon-slot {
+  list-style: none;
+}
+
+.screen.home .home-band-ribbon {
+  padding-block: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.screen.home .home-ribbon-bleed {
+  position: relative;
+  z-index: 2;
+  width: var(--home-vw, 100%);
+  margin-left: calc(50% - var(--home-vw, 100%) / 2);
+  overflow: hidden;
+}
+
+.screen.home .home-ribbon-svg {
+  display: block;
+  width: 100%;
+  height: clamp(132px, 23.5vw, 340px);
+}
+
+.screen.home .home-ribbon-band {
+  fill: none;
+  stroke: #1f6f4d;
+  stroke-width: 152;
+  stroke-linecap: butt;
+}
+
+.screen.home .home-ribbon-text {
+  fill: #f6f1ea;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 72px;
+  letter-spacing: -0.02em;
+}
+
+.screen.home .home-ribbon-spinner {
+  transform-origin: 0 0;
+  animation: home-ribbon-glide 24s ease-in-out infinite alternate;
+}
+
+/* ---------- Device 5: FAQ Section on the Home Page ---------- */
+.screen.home .home-faq {
+  padding: clamp(2.5rem, 4.2vw, 3.5rem) 0 1.75rem;
+}
+
+.screen.home .home-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.screen.home .home-faq-heading {
+  margin: 0;
+  max-width: 10ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.15rem, 1.2rem + 5.8vw, 6.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--home-ink);
+}
+
+.screen.home .home-faq-art {
+  margin-top: var(--space-4);
+  width: min(100%, 340px);
+}
+
+.screen.home .home-faq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Soft blush pills, no black outline, one corner square, 20px text */
+.screen.home .home-faq-pill {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.9rem 1.4rem;
+  border: 0;
+  border-radius: 28px 28px 28px 6px;
+  background: #fbe6e3;
+  color: var(--home-ink);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    transform 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+
+.screen.home .home-faq-pill:hover {
+  background: #f7d9d5;
+  transform: translateY(-1px);
+}
+
+.screen.home .home-faq-pill[aria-expanded="true"] {
+  background: #f5cec8;
+  color: var(--home-ink);
+}
+
+.screen.home .home-faq-sign {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.screen.home .home-faq-answer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-left: var(--space-2);
+  animation: home-rise-in 240ms var(--ease) both;
+}
+
+.screen.home .home-faq-avatar {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.screen.home .home-faq-avatar .mom-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.screen.home .home-faq-bubble {
+  max-width: 54ch;
+  padding: 0.9rem 1.25rem;
+  border: 2px solid var(--home-ink);
+  border-radius: 6px 22px 22px 22px;
+  background: #ffffff;
+  color: var(--home-ink);
+  box-shadow: 0 8px 20px rgb(23 20 26 / 0.08);
+}
+
+.screen.home .home-faq-bubble p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* ---------- Hand-drawn inline SVG artwork tokens ---------- */
+.screen.home .home-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.screen.home .home-drawing .hd-white {
+  fill: #ffffff;
+}
+
+.screen.home .home-drawing .hd-paper {
+  fill: #f6f1ea;
+}
+
+.screen.home .home-drawing .hd-marigold {
+  fill: #ffb020;
+}
+
+.screen.home .home-drawing .hd-lilac {
+  fill: #c6b6ff;
+}
+
+.screen.home .home-drawing .hd-green-fill {
+  fill: #2f8f63;
+}
+
+.screen.home .home-drawing .hd-thread-fill {
+  fill: var(--thread);
+}
+
+.screen.home .home-drawing .hd-ink-fill {
+  fill: var(--home-ink);
+}
+
+.screen.home .home-drawing .hd-ink {
+  stroke: var(--home-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-ink-thin {
+  stroke: var(--home-ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-stroke {
+  fill: none;
+  stroke: var(--home-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-stroke-thin {
+  fill: none;
+  stroke: var(--home-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-clock-hand {
+  fill: none;
+  stroke: var(--home-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-clock-thin {
+  fill: none;
+  stroke: var(--home-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-dash {
+  fill: none;
+  stroke: var(--home-ink);
+  stroke-width: 2.4;
+  stroke-dasharray: 4 4;
+}
+
+.screen.home .home-drawing .hd-green-stroke {
+  fill: none;
+  stroke: #2f8f63;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-marigold-stroke {
+  fill: none;
+  stroke: #ffb020;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-thread-stroke {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-thread-stroke-wide {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Mom's kalava red stays red in FAQ armchair drawing even on Mind */
+.screen.home .home-drawing .hd-mom-red {
+  fill: #e5372a;
+}
+
+.screen.home .home-drawing .hd-mom-red-stroke {
+  fill: none;
+  stroke: #e5372a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screen.home .home-drawing .hd-mom-thread {
+  fill: none;
+  stroke: #e5372a;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* On the night band, keep the clock outer rim crisp light while inner hands stay dark on white */
+.screen.home .home-band-night .home-drawing-clock .hd-stroke,
+.screen.home .home-band-night .home-drawing-clock .hd-ink,
+.screen.home .home-band-night .home-drawing-clock .hd-ink-thin {
+  stroke: var(--home-night-ink);
+}
+
+/* ---------- Pause off-screen CSS animations ---------- */
+.screen.home .home-band[data-inview="false"] .home-ribbon-spinner,
+.screen.home .home-band[data-inview="false"] .home-opener-word,
+.screen.home .home-band[data-inview="false"] .home-opener-promise,
+.screen.home .home-band[data-inview="false"] .home-opener-action,
+.screen.home .home-band[data-inview="false"] .home-opener-bubble,
+.screen.home .home-band[data-inview="false"] .dial-mention,
+.screen.home .home-band[data-inview="false"] .token-digit,
+.screen.home .home-band[data-inview="false"] .tide,
+.screen.home .home-band[data-inview="false"] .loose-knot,
+.screen.home .home-band[data-inview="false"] .loose-line,
+.screen.home .home-band[data-inview="false"] .mom-v2 .m-thread {
+  animation-play-state: paused;
+}
+
+/* ---------- Keyframes (transform, opacity, stroke-dashoffset only) ---------- */
+@keyframes home-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.28em);
+  }
+}
+
+@keyframes home-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes home-ribbon-glide {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(-12deg);
+  }
+}
+
+/* ---------- Responsive: Tablet & Phone (390, 768) ---------- */
+@media (max-width: 1024px) {
+  .screen.home .home-thread-track,
+  .screen.home .home-thread-ink {
+    stroke-width: 20px;
+  }
+
+  .screen.home .home-opener-mom {
+    height: clamp(290px, 40vw, 430px);
+  }
+
+  .screen.home .home-faq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .screen.home .home-thread-track,
+  .screen.home .home-thread-ink {
+    stroke-width: 14px;
+  }
+
+  .screen.home .home-opener-stage {
+    padding-bottom: var(--space-5);
+  }
+
+  .screen.home .home-opener-line-right {
+    padding-right: 0;
+  }
+
+  .screen.home .home-ink-pill {
+    display: none;
+  }
+
+  .screen.home .home-ink-pill.is-phone-pill {
+    display: inline-block;
+    font-size: 0.6875rem;
+    padding: 0.22rem 0.5rem;
+    bottom: 0.28em;
+    left: calc(100% + 0.35rem);
+  }
+
+  .screen.home .home-opener-mom {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    height: auto;
+    width: min(76%, 260px);
+    margin: var(--space-5) 0 0 auto;
+    pointer-events: auto;
+  }
+
+  .screen.home .home-opener-bubble {
+    left: -3.25rem;
+    top: 4%;
+    font-size: 1rem;
+  }
+
+  .screen.home .home-stop-knot {
+    width: 38px;
+    height: 38px;
+    top: 1.25rem;
+  }
+
+  .screen.home .home-stop-left .home-stop-knot {
+    left: 6px;
+  }
+
+  .screen.home .home-stop-right .home-stop-knot {
+    right: 6px;
+  }
+
+  .screen.home .home-stop-inner {
+    padding-inline: 1.5rem;
+  }
+
+  .screen.home .home-stop-right .home-stop-body {
+    max-width: 100%;
+  }
+
+  .screen.home .home-split,
+  .screen.home .home-close {
+    grid-template-columns: 1fr;
+  }
+
+  .screen.home .home-close-mom {
+    width: 118px;
+  }
+
+  .screen.home .home-kept li {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .screen.home .home-faq-art {
+    width: min(100%, 280px);
+  }
+}
+
+/* ---------- Reduced Motion: everything finished and still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .screen.home .home-opener-word,
+  .screen.home .home-opener-promise,
+  .screen.home .home-opener-action,
+  .screen.home .home-opener-bubble,
+  .screen.home .home-ribbon-spinner,
+  .screen.home .home-faq-answer {
+    animation: none;
+  }
+
+  .screen.home .home-mic-link.button,
+  .screen.home .home-faq-pill,
+  .screen.home .home-knot-loop,
+  .screen.home .home-knot-tail,
+  .screen.home .home-knot-core {
+    transition: none;
+  }
+
+  .screen.home .home-mic-link.button:hover,
+  .screen.home .home-faq-pill:hover {
+    transform: none;
+  }
+
+  .screen.home .home-thread-ink {
+    stroke-dashoffset: 0;
+  }
+
+  .screen.home .home-stop-knot .home-knot-loop,
+  .screen.home .home-stop-knot .home-knot-tail {
+    opacity: 0;
+  }
+
+  .screen.home .home-stop-knot .home-knot-core {
+    transform: scale(1);
+  }
+}
+
+.screen.home .home-journey[data-reduced="true"] .home-thread-ink {
+  stroke-dashoffset: 0;
+}
+
+.screen.home .home-journey[data-reduced="true"] .home-ribbon-spinner {
+  animation: none;
+}

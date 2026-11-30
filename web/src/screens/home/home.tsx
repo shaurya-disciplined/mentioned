@@ -10,13 +10,20 @@ import type {
   VisitRecord,
 } from "@mentioned/core/store";
 import { useSection } from "../../app/section";
+import { useStoreQuery } from "../../store";
 import { MicIcon } from "../../ui/icons";
 import { MomIllustration } from "../../ui/mom";
-import { Chapter, LooseEnds, MentionDial, StoryThread, VisitToken } from "../../ui/story";
-import { useScreenServices } from "../services";
-import { SampleNotice } from "../sample-notice";
-import { useStoreQuery } from "../../store";
+import { LooseEnds, MentionDial, VisitToken } from "../../ui/story";
 import { dayLabel, soonestFuture } from "../body/format";
+import { SampleNotice } from "../sample-notice";
+import { useScreenServices } from "../services";
+import { BriefSlipDrawing, ClockDrawing, PillStripDrawing, VoiceNotesDrawing } from "./drawings";
+import { HomeFaq } from "./faq";
+import { Hero, type HeroLine } from "./hero";
+import { CurvedRibbon } from "./ribbon";
+import { StoryStop } from "./stops";
+import { TravellingThreadLayer, useJourneyMotion } from "./travel-thread";
+import "./home.css";
 
 const DAY_MS = 86_400_000;
 
@@ -28,9 +35,47 @@ function newest(briefs: readonly VisitBriefRecord[]): VisitBriefRecord | null {
   return [...briefs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
 }
 
+const BODY_HERO_LINES: readonly HeroLine[] = [
+  {
+    text: "Kuch reh",
+    align: "left",
+    sticker: { text: "at 3 AM", place: "after-line", tilt: -5 },
+  },
+  {
+    text: "toh nahi",
+    align: "right",
+    sticker: { text: "in your words", place: "before-line", tilt: 4 },
+  },
+  {
+    text: "gaya?",
+    align: "left",
+    accentWord: "gaya?",
+    sticker: { text: "English · Hindi · Hinglish", place: "phone-space", tilt: -3, showOnPhone: true },
+  },
+];
+
+const MIND_HERO_LINES: readonly HeroLine[] = [
+  {
+    text: "Sab theek",
+    align: "left",
+    sticker: { text: "between sessions", place: "after-line", tilt: -4 },
+  },
+  {
+    text: "hai",
+    align: "right",
+    sticker: { text: "in your words", place: "before-line", tilt: 4 },
+  },
+  {
+    text: "na?",
+    align: "left",
+    accentWord: "na?",
+    sticker: { text: "stays on device", place: "phone-space", tilt: -3, showOnPhone: true },
+  },
+];
+
 /*
   Home tells the whole story once, the way every Indian mom asks it at the door: "kuch reh toh nahi gaya?"
-  Mom holds the end of a red thread (a kalava). It runs down four short beats and ties a knot at each one.
+  Mom holds the end of a red kalava thread. It sweeps across the page through four stops and ties a knot at each one.
 */
 export function HomeScreen() {
   const section = useSection();
@@ -68,9 +113,10 @@ export function HomeScreen() {
     : null;
 
   const sample = data ? <SampleNotice lifecycle={data.meta?.lifecycle} /> : null;
+  const motionDeps = `${section}:${Boolean(data)}:${data?.entries.length ?? 0}:${data?.checkIns.length ?? 0}:${nextVisit?.id ?? ""}:${nextSession?.id ?? ""}`;
 
   return (
-    <section className="screen home">
+    <section className="screen home" data-section={section}>
       <h1 className="visually-hidden">Home</h1>
       {loading && !data ? <p className="working" role="status">Loading your records.</p> : null}
       {error ? <p role="alert">{error.message}</p> : null}
@@ -84,6 +130,7 @@ export function HomeScreen() {
           clock={clock}
           ready={Boolean(data)}
           sample={sample}
+          motionDeps={motionDeps}
         />
       ) : (
         <MindStory
@@ -93,59 +140,11 @@ export function HomeScreen() {
           clock={clock}
           ready={Boolean(data)}
           sample={sample}
+          motionDeps={motionDeps}
         />
       )}
+      <HomeFaq />
     </section>
-  );
-}
-
-/* The opening: Mom at the door with her question, holding the end of the thread. One line, one action. */
-function Doorway({
-  question,
-  accent,
-  bubble,
-  promise,
-  action,
-  sample,
-}: {
-  question: string;
-  /* The last word of the question, set in the thread colour. */
-  accent: string;
-  bubble: string;
-  promise: string;
-  action: ReactNode;
-  sample: ReactNode;
-}) {
-  const words = question.split(" ");
-  return (
-    <div className="doorway">
-      <div className="doorway-words">
-        {sample}
-        <p className="doorway-question">
-          <span className="visually-hidden">{question}</span>
-          <span aria-hidden="true">
-            {words.map((word, index) => (
-              <span
-                key={`${word}-${index}`}
-                className={word === accent ? "doorway-word doorway-accent" : "doorway-word"}
-                style={{ animationDelay: `${120 + index * 90}ms` }}
-              >
-                {word}
-                {index < words.length - 1 ? " " : ""}
-              </span>
-            ))}
-          </span>
-        </p>
-        <p className="doorway-promise">{promise}</p>
-        <div className="doorway-action">{action}</div>
-      </div>
-      <div className="doorway-mom">
-        <p className="doorway-bubble" aria-hidden="true">
-          {bubble}
-        </p>
-        <MomIllustration className="doorway-figure" />
-      </div>
-    </div>
   );
 }
 
@@ -158,6 +157,7 @@ function BodyStory({
   clock,
   ready,
   sample,
+  motionDeps,
 }: {
   entries: BodyEntry[];
   nextVisit: VisitRecord | null;
@@ -167,7 +167,9 @@ function BodyStory({
   clock: string;
   ready: boolean;
   sample: ReactNode;
+  motionDeps: string;
 }) {
+  const { journeyRef, momHandRef, endRef, setBandRef, setKnotRef, geometry, reduced } = useJourneyMotion(motionDeps);
   const recent = entries.slice(0, 3);
   const briefItems = nextBrief?.items ?? [];
   const count = (kind: string) => briefItems.filter((item) => item.kind === kind).length;
@@ -181,37 +183,65 @@ function BodyStory({
       : briefItems.map((item) => ({ id: item.id, text: item.text, tied: false }));
 
   return (
-    <>
-      <Doorway
+    <div className="home-journey" ref={journeyRef} data-reduced={reduced ? "true" : "false"}>
+      <TravellingThreadLayer geometry={geometry} />
+      <Hero
         question="Kuch reh toh nahi gaya?"
-        accent="gaya?"
+        lines={BODY_HERO_LINES}
         bubble="Beta, doctor ko sab bataya?"
         promise="Mom asks it at the door. Mentioned asks it at the doctor's."
         sample={sample}
+        inView
+        bandRef={setBandRef("hero")}
+        momHandRef={momHandRef}
         action={
-          <Link className="button mic-link" to="/tell" viewTransition>
+          <Link className="button mic-link home-mic-link" to="/tell" viewTransition>
             <MicIcon className="mic-link-icon" />
             Just mention it
           </Link>
         }
       />
-      <StoryThread label="The story of one visit">
-        <Chapter tone="night" title="3 AM." lede="It happens at home, not in the clinic. Say it then.">
-          <div className="chapter-split">
+
+      <ol className="home-stops" aria-label="The story of one visit">
+        <StoryStop
+          id="stop-3am"
+          tone="night"
+          align="left"
+          wordBefore="3 AM"
+          drawing={<ClockDrawing />}
+          wordAfter="thought"
+          bubble="It happens at 3 AM, not at the clinic."
+          inView
+          bandRef={setBandRef("stop1")}
+          knotRef={setKnotRef(0)}
+        >
+          <div className="home-split">
             <MentionDial times={entries.map((entry) => entry.at)} />
             {recent[0] ? (
-              <blockquote className="said">
+              <blockquote className="home-said">
                 <p>{recent[0].title}</p>
                 <footer>Mentioned {dayLabel(recent[0].at)}</footer>
               </blockquote>
             ) : null}
           </div>
-        </Chapter>
-        <Chapter tone="haldi" title="Kept." lede="Your words, in your language, with the date.">
+        </StoryStop>
+
+        <StoryStop
+          id="stop-kept"
+          tone="blush"
+          align="right"
+          wordBefore="Said,"
+          drawing={<VoiceNotesDrawing />}
+          wordAfter="kept."
+          bubble="Kept in your words, with the date."
+          inView
+          bandRef={setBandRef("stop2")}
+          knotRef={setKnotRef(1)}
+        >
           {entries.length === 0 && ready ? (
-            <p>Nothing here yet. When you mention something, it will show up here.</p>
+            <p className="home-empty">Nothing here yet. When you mention something, it will show up here.</p>
           ) : (
-            <ul className="kept">
+            <ul className="home-kept">
               {recent.map((entry) => (
                 <li key={entry.id}>
                   <Link to={`/memory?focus=${entry.id}`} viewTransition>
@@ -222,8 +252,26 @@ function BodyStory({
               ))}
             </ul>
           )}
-        </Chapter>
-        <Chapter tone="paper" title="“Aur kuch?”" lede="Walk in with a one-page brief.">
+        </StoryStop>
+
+        <li className="home-ribbon-slot">
+          <div ref={setBandRef("ribbon")}>
+            <CurvedRibbon phrase="3 AM TO CLINIC · WALK IN READY" inView />
+          </div>
+        </li>
+
+        <StoryStop
+          id="stop-brief"
+          tone="butter"
+          align="left"
+          wordBefore="Walk in"
+          drawing={<BriefSlipDrawing />}
+          wordAfter="ready."
+          bubble="Walk in with a one-page brief."
+          inView
+          bandRef={setBandRef("stop3")}
+          knotRef={setKnotRef(2)}
+        >
           {nextVisit ? (
             <VisitToken
               days={daysUntil(nextVisit.scheduledAt ?? nextVisit.at, clock)}
@@ -240,30 +288,41 @@ function BodyStory({
               }
             />
           ) : ready ? (
-            <p>No visit is planned.</p>
+            <p className="home-empty">No visit is planned.</p>
           ) : null}
-        </Chapter>
-        <Chapter
-          tone="sindoor"
-          title="Sab bataya?"
-          lede={latestCatch ? "Tied knots came up. Loose ends didn't." : "Before you leave, every loose end shows."}
+        </StoryStop>
+
+        <StoryStop
+          id="stop-leave"
+          tone="white"
+          align="right"
+          wordBefore="Sab"
+          drawing={<PillStripDrawing />}
+          wordAfter="bataya?"
+          bubble={latestCatch ? "Tied knots came up. Loose ends didn't." : "Before you leave, it asks what she would."}
+          inView
+          bandRef={setBandRef("stop4")}
+          knotRef={setKnotRef(3)}
         >
-          <div className="chapter-close">
+          <div className="home-close">
             {looseItems.length ? (
               <LooseEnds items={looseItems} />
             ) : (
-              <p>Your brief is empty, so nothing hangs loose yet.</p>
+              <p className="home-empty">Your brief is empty, so nothing hangs loose yet.</p>
             )}
-            <MomIllustration className="chapter-mom" variant="wave" />
+            <div className="home-close-mom">
+              <MomIllustration className="home-chapter-mom" variant="wave" />
+              <span ref={endRef} className="home-thread-end" aria-hidden="true" />
+            </div>
           </div>
-          <p className="chapter-aside">
+          <p className="home-chapter-aside">
             <Link to="/upload" viewTransition>
               Recorded it on your phone? Upload it
             </Link>
           </p>
-        </Chapter>
-      </StoryThread>
-    </>
+        </StoryStop>
+      </ol>
+    </div>
   );
 }
 
@@ -274,6 +333,7 @@ function MindStory({
   clock,
   ready,
   sample,
+  motionDeps,
 }: {
   checkIns: MindCheckInRecord[];
   themes: MindThemeRecord[];
@@ -281,48 +341,79 @@ function MindStory({
   clock: string;
   ready: boolean;
   sample: ReactNode;
+  motionDeps: string;
 }) {
+  const { journeyRef, momHandRef, endRef, setBandRef, setKnotRef, geometry, reduced } = useJourneyMotion(motionDeps);
   const recent = checkIns.slice(0, 3);
   const top = [...themes].sort((a, b) => b.count - a.count).slice(0, 8);
   const most = Math.max(1, top[0]?.count ?? 1);
+
   return (
-    <>
-      <Doorway
+    <div className="home-journey" ref={journeyRef} data-reduced={reduced ? "true" : "false"}>
+      <TravellingThreadLayer geometry={geometry} />
+      <Hero
         question="Sab theek hai na?"
-        accent="na?"
+        lines={MIND_HERO_LINES}
         bubble="Beta, sab theek hai na?"
         promise="Mom asks it on every call. Bring the real answer to therapy."
         sample={sample}
+        inView
+        bandRef={setBandRef("hero")}
+        momHandRef={momHandRef}
         action={
-          <Link className="button mic-link" to="/mind" viewTransition>
+          <Link className="button mic-link home-mic-link" to="/mind" viewTransition>
             <MicIcon className="mic-link-icon" />
             Start a check-in
           </Link>
         }
       />
-      <StoryThread label="The story between sessions">
-        <Chapter tone="night" title="The week." lede="Say how it really went.">
+
+      <ol className="home-stops" aria-label="The story between sessions">
+        <StoryStop
+          id="stop-mind-week"
+          tone="night"
+          align="left"
+          wordBefore="This"
+          drawing={<ClockDrawing />}
+          wordAfter="week"
+          bubble="It happens at 3 AM, between sessions."
+          inView
+          bandRef={setBandRef("stop1")}
+          knotRef={setKnotRef(0)}
+        >
           {checkIns.length === 0 && ready ? (
-            <p>No check-ins yet.</p>
+            <p className="home-empty">No check-ins yet.</p>
           ) : (
-            <ul className="kept kept-night">
+            <ul className="home-kept home-kept-night">
               {recent.map((checkIn) => (
                 <li key={checkIn.id}>
-                  <span className="kept-text">{checkIn.summary}</span>
+                  <span className="home-kept-text">{checkIn.summary}</span>
                   <span>{dayLabel(checkIn.at)}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="chapter-aside">
+          <p className="home-chapter-aside">
             <Link to="/mind" viewTransition>
               Mind check-in
             </Link>
           </p>
-        </Chapter>
-        <Chapter tone="haldi" title="Again." lede="The bigger the word, the more it came up.">
+        </StoryStop>
+
+        <StoryStop
+          id="stop-mind-patterns"
+          tone="blush"
+          align="right"
+          wordBefore="Again,"
+          drawing={<VoiceNotesDrawing />}
+          wordAfter="again."
+          bubble="Kept in your words, as themes repeat."
+          inView
+          bandRef={setBandRef("stop2")}
+          knotRef={setKnotRef(1)}
+        >
           {top.length ? (
-            <ul className="tides" aria-label="Themes by how often they came up">
+            <ul className="tides home-tides" aria-label="Themes by how often they came up">
               {top.map((theme, index) => (
                 <li
                   key={theme.id}
@@ -338,15 +429,33 @@ function MindStory({
               ))}
             </ul>
           ) : ready ? (
-            <p>Themes appear after a few check-ins.</p>
+            <p className="home-empty">Themes appear after a few check-ins.</p>
           ) : null}
-          <p className="chapter-aside">
+          <p className="home-chapter-aside">
             <Link to="/patterns" viewTransition>
               Patterns
             </Link>
           </p>
-        </Chapter>
-        <Chapter tone="paper" title="The hour." lede="Walk in with what you meant to say.">
+        </StoryStop>
+
+        <li className="home-ribbon-slot">
+          <div ref={setBandRef("ribbon")}>
+            <CurvedRibbon phrase="HOW IT WENT · BRING IT IN" inView />
+          </div>
+        </li>
+
+        <StoryStop
+          id="stop-mind-hour"
+          tone="butter"
+          align="left"
+          wordBefore="The"
+          drawing={<BriefSlipDrawing />}
+          wordAfter="hour."
+          bubble="Walk in with what you meant to say."
+          inView
+          bandRef={setBandRef("stop3")}
+          knotRef={setKnotRef(2)}
+        >
           {nextSession ? (
             <VisitToken
               days={daysUntil(nextSession.scheduledAt ?? nextSession.at, clock)}
@@ -360,16 +469,31 @@ function MindStory({
               }
             />
           ) : ready ? (
-            <p>No session is planned.</p>
+            <p className="home-empty">No session is planned.</p>
           ) : null}
-        </Chapter>
-        <Chapter tone="sindoor" title="After." lede="Nothing you meant to raise gets lost.">
-          <div className="chapter-close">
-            <p className="chapter-promise">See what didn&apos;t come up, and keep what to try next.</p>
-            <MomIllustration className="chapter-mom" variant="wave" />
+        </StoryStop>
+
+        <StoryStop
+          id="stop-mind-after"
+          tone="white"
+          align="right"
+          wordBefore="Nothing"
+          drawing={<PillStripDrawing />}
+          wordAfter="lost."
+          bubble="Before you leave, it asks what she would."
+          inView
+          bandRef={setBandRef("stop4")}
+          knotRef={setKnotRef(3)}
+        >
+          <div className="home-close">
+            <p className="home-chapter-promise">See what didn&apos;t come up, and keep what to try next.</p>
+            <div className="home-close-mom">
+              <MomIllustration className="home-chapter-mom" variant="wave" />
+              <span ref={endRef} className="home-thread-end" aria-hidden="true" />
+            </div>
           </div>
-        </Chapter>
-      </StoryThread>
-    </>
+        </StoryStop>
+      </ol>
+    </div>
   );
 }

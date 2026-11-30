@@ -207,7 +207,7 @@ body {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(3.4rem, 1rem + 11vw, 12rem);
+  font-size: clamp(2.4rem, 12.6vw, 12rem);
   line-height: 0.85;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -551,8 +551,8 @@ body {
 }
 
 /* Links on the red and night bands stay readable. */
-.story .chapter-sindoor a:not(.button):not(.dock-link):not(.brand-name):not(.topbar-settings),
-.story .chapter-night a:not(.button):not(.dock-link):not(.brand-name):not(.topbar-settings) {
+.story .chapter-sindoor a:not(.button):not(.topbar-talk):not(.brand-name):not(.composer-upload),
+.story .chapter-night a:not(.button):not(.topbar-talk):not(.brand-name):not(.composer-upload) {
   color: #fff;
   text-decoration-color: currentColor;
 }
