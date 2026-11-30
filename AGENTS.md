@@ -1,6 +1,6 @@
 # Mentioned
 
-Voice-first health companion for people in India. It remembers body (symptoms, medicines, visits) and mind (check-ins, themes, therapy), and helps prepare for a doctor or therapy visit. English and Hinglish. The product name is Mentioned. The tagline is "Just mention it."
+Voice-first health companion for people in India. It remembers body (symptoms, medicines, visits) and mind (check-ins, themes, therapy), and helps prepare for a doctor or therapy visit. English, Hindi and Hinglish. The product name is Mentioned. The tagline is "Just mention it."
 
 ## Hard rules
 
@@ -13,7 +13,7 @@ Voice-first health companion for people in India. It remembers body (symptoms, m
 - DeepSeek's own China-hosted API is never used.
 - `core/` is source only. Do not add a build step for it. Its TypeScript config has no DOM lib and no Node types.
 - The Hono app object in `server/src/app.ts` must not import Node. Listening, files, and environment loading stay in `server/src/node/` and `server/src/index.ts`.
-- Stay in your own lane's folders (see Layout). Root typecheck, lint, and test pick up new folders automatically.
+- Root typecheck, lint, and test pick up new folders automatically.
 - Do not disable a lint rule, skip a test, or hide a failing command to force a green check.
 
 ## Content Security Policy
@@ -22,8 +22,10 @@ Workers and audio worklets must be same-origin. The policy sets `worker-src 'sel
 
 ## Layout
 
-- Lane P owns root config, CI, Docker, `server/`, `core/contract/`, and the home, body, mind, and settings screens. `web/src/app` composes routes. `web/src/ui` is the shared kit.
-- Lane X owns `data/`, `core/meds/`, `core/store/`, `web/src/audio/`, the visit and upload screens, and `e2e/journeys/`.
+- `core/`: the API contract, medicine data and clash checks, the store, and safety rules. Shared by the app and the server.
+- `server/`: the API (Hono), runnable on Node or as a Cloudflare Worker. `pages/` holds the Cloudflare Pages proxy.
+- `web/`: the browser app. `web/src/app` composes routes, `web/src/ui` is the shared kit, `web/src/audio` is capture, chunking and transcription, and `web/src/screens` holds one folder per screen.
+- `data/`: medicine data build scripts and the speech evaluation. `fixtures/`: synthetic test audio. `e2e/`: Playwright journeys. `scripts/`: build, checks and deploy.
 - Each screen folder declares its own routes. The app shell only composes them.
 
 ## Commands
