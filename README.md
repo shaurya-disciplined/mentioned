@@ -5,6 +5,7 @@
 Built by Shauryavardhan and Tanmay, team **Said & Done**.
 
 - Live app: https://mentioned-web.pages.dev
+- Demo video: the link is being added (under 3 minutes, on YouTube).
 
 ## Run it in one command
 
