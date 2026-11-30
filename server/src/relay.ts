@@ -7,11 +7,13 @@ import {
   type TaskName,
   type TaskRequestOf,
   type TaskResponseOf,
+  VOICE_MAX_BYTES,
 } from "@mentioned/core/contract";
 import type { Runtime } from "./runtime";
 
 const RELAY_MS = 75_000;
-const RESPONSE_CAP = 1_000_000;
+/** The largest reply any task may return: a voice clip at its byte cap, base64 encoded, plus JSON room. */
+export const RESPONSE_CAP = Math.ceil((VOICE_MAX_BYTES * 4) / 3) + 64_000;
 
 export type RelayResult =
   | { ok: true; data: unknown }
