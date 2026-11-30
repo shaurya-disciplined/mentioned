@@ -31,9 +31,11 @@ const OPENERS: Record<string, { at?: number; lede?: string }> = {
   Settings: { lede: "Choose your language and voice, check the AI, and manage your data." },
 };
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+/* `at` moves the lit knot when a screen walks through more than one step (the visit, then its report). */
+export function Screen({ title, at, children }: { title: string; at?: number; children: ReactNode }) {
   const section = useSection();
-  const opener = OPENERS[title];
+  const base = OPENERS[title];
+  const opener = base && at !== undefined ? { ...base, at } : base;
   return (
     <section className="screen">
       <header className="screen-open">

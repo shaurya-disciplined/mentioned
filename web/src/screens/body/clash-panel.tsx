@@ -155,11 +155,13 @@ export function ClashPanel({
           <h2>Listed clash</h2>
           <ul className="list">
             {prominent.map((clash) => (
-              <li key={`${clash.genericA}-${clash.genericB}-${clash.medicineA}`} className="card">
-                <p>
+              <li key={`${clash.genericA}-${clash.genericB}-${clash.medicineA}`} className="card clash-card">
+                <p className="clash-pair">
                   {clash.medicineA} and {clash.medicineB}
                 </p>
-                <p>Severity: {clash.severity}</p>
+                <p className="clash-severity" data-severity={clash.severity}>
+                  Severity: {clash.severity}
+                </p>
                 <p>{clash.advice}</p>
                 <p>
                   <a href={clash.sourceUrl} rel="noreferrer">

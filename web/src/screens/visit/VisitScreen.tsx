@@ -816,7 +816,7 @@ export function VisitScreen({
     : (data?.settings.clashCheckEnabled ?? true);
 
   return (
-    <Screen title="Visit">
+    <Screen title="Visit" at={stage === "catch" ? 3 : 2}>
       {error ? (
         <Card>
           <div className="visit-col">

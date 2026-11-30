@@ -814,7 +814,7 @@ export function TherapyScreen({
   const sessions = data?.sessions ?? [];
 
   return (
-    <Screen title="Therapy session">
+    <Screen title="Therapy session" at={stage === "after" ? 3 : 2}>
       <div className="stack">
         {loading && !data ? <p role="status">Loading your sessions.</p> : null}
         {error ? <p role="alert">{error.message}</p> : null}
