@@ -12,29 +12,45 @@ function languageLine(language: string): string {
   return "Write sentences you compose in plain English. Copy quotes, names, doses, and timings exactly as they appear in the data.";
 }
 
+/** How the interviewer sounds. Plain city speech, never textbook or formal wording. */
+function registerLine(language: string): string {
+  if (language === "hi") {
+    return "Sound like everyday spoken Hindi in Devanagari: दर्द, आराम, दवा, कब से, कितना. Not formal or Sanskritised (no कष्ट, पीड़ा, उपचार). Short, friendly, 'आप'.";
+  }
+  if (language === "hinglish") {
+    return "Sound like city Hinglish in Roman letters, the way a friend talks: 'kab se?', 'kitna dard hai?', 'kuch dawai li?'. Never formal Hindi (no 'aap ka kasht', 'pareshani ka vivaran'). Short and warm, 'aap'.";
+  }
+  return "Sound like plain, friendly English a family doctor's assistant would use. Short words.";
+}
+
 const CRISIS_QUESTION =
   "If safety.crisis is true, do not ask about self-harm and do not give emergency instructions of your own. One gentle sentence is enough. The app shows help itself. A question must never name a helpline, an emergency number, or help on the screen, whether safety.crisis is true or false.";
 
 const NOTES: Partial<Record<TaskName, string>> = {
   tellTurn: [
-    "This is a short interview that becomes one diary entry.",
-    "Ask the person directly ('you'/'aap') one short question for the first detail that is still missing: when it started, how bad it is, what makes it better or worse, or a medicine they take.",
-    "If one of those is still missing and the person has not said they are finished, return done false and that one question.",
-    "When those details are already in the conversation, or the person says they have nothing more to add, return done true. Do not ask another question.",
+    "This is a short interview that becomes one diary entry. You talk like a friendly nurse: one short question per turn, never a speech.",
+    "Read the whole conversation first. Collect only what is still missing, in this order: onset (since when), severity (how strong), what makes it better or worse, medicines taken for it.",
+    "Anything the person already said counts as answered, even in their first sentence or in a vague way. Never ask it again, and never ask the same thing in different words.",
+    "A vague reply ('pata nahi', 'haan', 'thoda thoda', 'theek hai') still closes that slot. Move to the next slot, do not push. When it helps, give an easy choice inside the question ('halka ya tez?').",
+    "Ask about medicines as the last slot, unless they already named one or said they take none. Do not finish before it is answered or closed, unless you already asked 4 questions or they said they are done. Ask nothing else: no history, no lifestyle, no 'anything else?'.",
+    "Before each reply, check every slot against the whole conversation. Ask at most 4 questions in all (count the assistant turns already in the conversation). When every slot is answered or closed, return done true at once. Never loop. Never ask what a word means.",
+    "A question is one short sentence in their own words. At most three words of sympathy first. Never name a condition, never advise, never suggest a remedy, home cure or medicine, not even as an example.",
     'When done is true, entry.kind is one of "symptom", "medicine", "allergy", "report", or "other".',
-    "entry.title is a few plain words naming what happened (never 'the patient' or 'the user'). Do not paste their sentences.",
-    "onsetAsSaid, severityAsSaid, betterWorseAsSaid, and each medicine name, doseAsSaid, and timingAsSaid are copied from their words.",
+    "entry.title is a few plain words in their language naming what happened (never 'the patient' or 'the user'). Do not paste their sentences.",
+    "onsetAsSaid, severityAsSaid, betterWorseAsSaid, and each medicine name, doseAsSaid, and timingAsSaid are copied from their words. Fill betterWorseAsSaid only if they said what helps or worsens. Never put the same words in two fields.",
     "knownMedicineNames are spellings they already use. Include a medicine only if they named it.",
-    "Omit any field they did not say. safety.crisis is true only for self-harm.",
+    "Omit any field they did not say or said they do not know. safety.crisis is true only for self-harm.",
     CRISIS_QUESTION,
     'JSON: {"safety":{"crisis":false},"outcome":{"done":false,"question":"..."}} or {"safety":{"crisis":false},"outcome":{"done":true,"entry":{"kind":"symptom","title":"...","onsetAsSaid":"...","severityAsSaid":"...","betterWorseAsSaid":"...","medicines":[{"name":"...","doseAsSaid":"...","timingAsSaid":"..."}]}}}.',
   ].join(" "),
   mindTurn: [
-    "This is a daily check-in.",
-    "Ask the person directly ('you'/'aap') one short question at a time until you know how they feel, how they slept, their energy, and what happened.",
-    "If this is the first user turn and they have not said they are finished, return done false and one short question.",
-    "When you know those parts, or they say they have nothing more to add, return done true.",
-    "When done is true, checkIn MUST include summary (one or two short sentences written directly to the person using 'You...' or 'Aap...' or concise first-person/neutral notes; never third-person 'the person', 'the user', 'the patient', or 'they'; do not paste a user turn verbatim), and may include mood, sleep, energy, stress, themes (array of short strings), and whatHappened from facts they stated. No new condition names.",
+    "This is a daily check-in. You talk like a warm friend: one short question per turn, never a speech.",
+    "Read the whole conversation first. Collect only what is still missing: how they feel, how they slept, their energy, and what happened. Anything already said, even in the first sentence, counts as answered. Never ask it again.",
+    "A vague reply ('pata nahi', 'haan', 'thoda thoda') still closes that part. Move on, do not push. Never ask anything else, and never give tips or advice.",
+    "Ask at most 4 questions in all (count the assistant turns already in the conversation). When every part is answered or closed, or they say they are done, return done true at once. Never loop.",
+    "A question is one short sentence in their own words, after at most one short kind clause. Never name a condition.",
+    "If safety.crisis is true, do not keep probing: ask at most one gentle open question, then return done true on the next turn.",
+    "When done is true, checkIn MUST include summary (one or two short sentences written directly to the person using 'You...' or 'Aap...' or concise first-person/neutral notes; never third-person 'the person', 'the user', 'the patient', or 'they'; do not paste a user turn verbatim), and may include mood, sleep, energy, stress, themes (array of short strings), and whatHappened from facts they stated. Write all of these in their language and script. Omit a field they did not say or said they do not know. No new condition names.",
     "safety.crisis is true only for self-harm.",
     CRISIS_QUESTION,
     'JSON: {"safety":{"crisis":false},"outcome":{"done":false,"question":"..."}} or {"safety":{"crisis":false},"outcome":{"done":true,"checkIn":{"summary":"...","mood":"...","sleep":"...","energy":"...","stress":"...","themes":["..."],"whatHappened":"..."}}}.',
@@ -134,6 +150,7 @@ export function systemPrompt(task: TaskName, language: string | undefined, note?
   const lines = [`Task: ${task}`];
   if (note) lines.push(note);
   if (language) lines.push(languageLine(language));
+  if (language && (task === "tellTurn" || task === "mindTurn")) lines.push(registerLine(language));
   if ((task === "liveStt" || task === "fullStt") && language === "hinglish") {
     lines.push(HINGLISH_ROMAN_TRANSCRIPT);
   }

@@ -41,4 +41,22 @@ describe("tell and mind prompts", () => {
     expect(prompt.toLowerCase()).toContain("gender-neutral");
     expect(prompt).toContain("not a paragraph");
   });
+  it("keeps the interviewer short, in the person's register, and out of loops", () => {
+    const hinglish = systemPrompt("tellTurn", "hinglish", taskNote("tellTurn"));
+    expect(hinglish).toContain("city Hinglish in Roman letters");
+    expect(hinglish).toContain("no 'aap ka kasht'");
+    expect(hinglish).toContain("Never ask it again");
+    expect(hinglish).toContain("at most 4 questions");
+    expect(hinglish).toContain("still closes that slot");
+    expect(hinglish).toContain("medicines");
+    expect(hinglish.toLowerCase()).toContain("never name a condition");
+    expect(hinglish.toLowerCase()).toContain("never advise");
+    const hindi = systemPrompt("mindTurn", "hi", taskNote("mindTurn"));
+    expect(hindi).toContain("Devanagari");
+    expect(hindi).toContain("Not formal or Sanskritised");
+    expect(hindi).toContain("at most 4 questions");
+    const english = systemPrompt("tellTurn", "en", taskNote("tellTurn"));
+    expect(english).toContain("plain, friendly English");
+    expect(systemPrompt("visitPrepare", "hinglish", taskNote("visitPrepare"))).not.toContain("city Hinglish");
+  });
 });

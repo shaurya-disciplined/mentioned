@@ -37,12 +37,16 @@ export type HandlerResult =
 export const REQUEST_BUDGET_MS = 82_000;
 export const REASON_TIMEOUTS = [45_000, 30_000] as const;
 export const LIVE_TIMEOUTS = [25_000, 15_000] as const;
+/** A live interview turn is a short JSON reply: a stuck model falls over to the backup quickly. */
+export const INTERVIEW_TIMEOUTS = [12_000, 20_000] as const;
 export const FULL_TIMEOUTS = [55_000, 25_000] as const;
 /** After the interview turn is ready, this is the longest the safety screen may still hold the answer. */
 export const SCREEN_GRACE_MS = 3_000;
 const GATE_TIMEOUTS = [15_000, 10_000] as const;
 const MIN_ATTEMPT_MS = 8_000;
 const REASON_TOKENS = 4_096;
+/** The longest finished interview entry is about 250 tokens, even in Devanagari. */
+const INTERVIEW_TOKENS = 1_000;
 const LIVE_TOKENS = 1_200;
 const FULL_TOKENS = 8_192;
 const GATE_TOKENS = 200;
@@ -508,9 +512,9 @@ async function reason(
         models: reasonModels(runtime, name),
         system: systemPrompt(name, "language" in request ? request.language : undefined, `${note} ${finishNote}`.trim()),
         user: dataMessage(request, reasonInstruction(name, request)),
-        maxTokens: REASON_TOKENS,
+        maxTokens: interview ? INTERVIEW_TOKENS : REASON_TOKENS,
         audioSeconds: 0,
-        timeouts: REASON_TIMEOUTS,
+        timeouts: interview ? INTERVIEW_TIMEOUTS : REASON_TIMEOUTS,
         deadline,
         signal,
       },
