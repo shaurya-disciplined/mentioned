@@ -261,7 +261,9 @@ export function TherapyPreparePanel({
               >
                 Edit session details
               </Button>
-              <Button onClick={() => setConfirmDelete(true)}>Delete session</Button>
+              <Button className="button-danger" onClick={() => setConfirmDelete(true)}>
+                Delete session
+              </Button>
             </div>
           ) : null}
 

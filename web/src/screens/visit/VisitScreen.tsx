@@ -864,7 +864,11 @@ export function VisitScreen({
                 >
                   2. Record visit
                 </button>
-              ) : null}
+              ) : (
+                <span className="visit-tab visit-tab-done" aria-hidden="true">
+                  2. Recorded
+                </span>
+              )}
               {selectedVisit.status === "completed" || displayedOutcome ? (
                 <button
                   type="button"

@@ -208,7 +208,6 @@ svg {
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color 160ms var(--ease), color 160ms var(--ease);
 }
 
 .nav-link:hover {
@@ -332,9 +331,27 @@ svg {
   }
 
   .nav-link.active {
+    position: relative;
     background: var(--color-night-2);
     color: var(--color-night-text);
-    box-shadow: inset 3px 0 0 var(--thread);
+    padding-left: calc(var(--space-3) + 16px);
+  }
+
+  /* The current place is a lit knot on the rail, not a stripe. */
+  .nav-link.active::before {
+    content: "";
+    position: absolute;
+    left: var(--space-3);
+    top: calc(var(--space-2) + 0.55em);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--thread);
+    box-shadow: 0 0 0 3px var(--thread-halo);
+  }
+
+  .nav-link.active .nav-label {
+    font-weight: 650;
   }
 
   .nav-hint {

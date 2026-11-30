@@ -161,7 +161,7 @@
   display: block;
   height: 10px;
   border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
+  background: var(--color-border);
   overflow: hidden;
 }
 

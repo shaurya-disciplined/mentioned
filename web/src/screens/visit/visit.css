@@ -529,3 +529,45 @@
     top: var(--space-4);
   }
 }
+
+/* A finished step stays on the path, quiet and not clickable. */
+.visit-tab-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: default;
+  color: var(--color-faint);
+}
+
+.visit-tab-done::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--thread);
+}
+
+/* Brief, pause check and checklist items: one calm list with hairlines, not a stack of boxes. */
+.visit-list {
+  gap: 0;
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.visit-list > li,
+.visit-list > .visit-item {
+  border: 0;
+  border-radius: 0;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.visit-list > * + * {
+  border-top: var(--line) solid var(--color-border);
+}
+
+.visit-list > .visit-item-ticked {
+  background: var(--thread-soft);
+}

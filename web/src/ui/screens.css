@@ -635,7 +635,23 @@ audio {
 }
 
 .turn-asked {
-  border-left: 3px solid var(--thread);
+  border-color: var(--thread);
+  background: var(--color-surface);
+}
+
+.turn-asked .muted {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--thread-ink);
+}
+
+.turn-asked .muted::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--thread);
 }
 
 .turn-asked p:not(.muted) {
@@ -705,6 +721,10 @@ input[type="file"]::file-selector-button {
 
 .item-actions > .button:nth-child(3) {
   margin-left: auto;
+}
+
+.item-actions > .button:nth-child(3):hover,
+.item-actions > .button:nth-child(3):focus-visible {
   color: var(--color-crisis);
 }
 
@@ -759,4 +779,11 @@ input[type="file"]::file-selector-button {
 .clash-severity[data-severity="Moderate"] {
   background: #fde3c4;
   color: #7a3d00;
+}
+
+/* Memory: keep each record's actions within reach of its title on wide screens. */
+@media (min-width: 960px) {
+  .screen .list > li > .card:has(.item-actions) {
+    max-width: 46rem;
+  }
 }
