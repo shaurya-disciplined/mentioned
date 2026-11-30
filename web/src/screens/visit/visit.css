@@ -126,7 +126,6 @@
 }
 
 .button:disabled {
-  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -311,9 +310,7 @@
   color: var(--color-text);
 }
 
-.button:disabled {
-  opacity: 0.5;
-}
+
 
 .visit-tabs {
   display: inline-flex;
@@ -500,4 +497,35 @@
   color: var(--color-muted);
   font-size: var(--text-sm);
   font-weight: 400;
+}
+
+/* Severity reads at a glance: Major is solid red, Moderate warm, Minor and Unknown quiet. */
+.visit-badge[data-severity="Major"] {
+  background: var(--color-crisis);
+  color: #ffffff;
+}
+
+.visit-badge[data-severity="Moderate"] {
+  background: #fde3c4;
+  color: #7a3d00;
+}
+
+.visit-badge[data-severity="Minor"],
+.visit-badge[data-severity="Unknown"] {
+  background: var(--color-accent-soft);
+  color: var(--color-muted);
+}
+
+/* Live visit: the timer and End visit stay in reach while you scroll the transcript. */
+.visit-controls.is-live:not(:has([data-testid="pause-check-panel"])) {
+  position: sticky;
+  top: 64px;
+  z-index: 10;
+  box-shadow: var(--shadow-2);
+}
+
+@media (min-width: 960px) {
+  .visit-controls.is-live:not(:has([data-testid="pause-check-panel"])) {
+    top: var(--space-4);
+  }
 }

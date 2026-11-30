@@ -133,10 +133,10 @@ export function LiveVisitPanel({
         />
       ) : null}
 
-      <Card>
+      <Card className={isActiveSession ? "visit-controls is-live" : "visit-controls"}>
         <div className="visit-col">
           <div className="visit-row-between">
-            <strong style={{ fontSize: "var(--text-lg)" }} data-testid="visit-timer">
+            <strong className="visit-timer" data-testid="visit-timer">
               {formatDurationMs(audioState.elapsedMs)}
             </strong>
             <div className="visit-row">

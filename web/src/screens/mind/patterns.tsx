@@ -258,7 +258,7 @@ export function PatternsScreen() {
                     <div className="stack">
                       <p>{checkIn.summary}</p>
                       <p className="muted">{metaParts.join(" · ")}</p>
-                      <div className="row">
+                      <div className="row item-actions">
                         <Button
                           aria-label={`View check-in ${checkIn.summary}`}
                           onClick={() => setManual({ id: checkIn.id, mode: "view" })}

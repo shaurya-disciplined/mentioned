@@ -678,3 +678,50 @@ input[type="file"]::file-selector-button {
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
+
+/* Record actions: View leads, Edit is quiet, Delete is quiet, red and set apart at the end. */
+.item-actions {
+  gap: var(--space-2);
+}
+
+.item-actions > .button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+}
+
+.item-actions > .button:nth-child(2),
+.item-actions > .button:nth-child(3) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.item-actions > .button:nth-child(2):hover {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.item-actions > .button:nth-child(3) {
+  margin-left: auto;
+  color: var(--color-crisis);
+}
+
+.item-actions > .button:nth-child(3):hover {
+  background: var(--color-crisis-bg);
+}
+
+.button.mic-button:disabled,
+.button.mic-button:disabled:hover {
+  background: var(--thread-soft);
+  color: var(--thread-ink);
+  border-style: solid;
+  box-shadow: none;
+  transform: none;
+}
+
+.visit-timer {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}

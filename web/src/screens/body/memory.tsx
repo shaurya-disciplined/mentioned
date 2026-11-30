@@ -167,7 +167,7 @@ export function MemoryScreen() {
                   <p className="muted">
                     {dayLabel(item.at)} · {item.label}
                   </p>
-                  <div className="row">
+                  <div className="row item-actions">
                     <Button aria-label={`View ${item.label} ${item.title}`} onClick={() => setManual({ id: item.id, mode: "view" })}>
                       View
                     </Button>
@@ -224,7 +224,7 @@ export function MemoryScreen() {
                 <Card>
                   <p>{allergy.substance}</p>
                   <p className="muted">{dayLabel(allergy.at)} · allergy</p>
-                  <div className="row">
+                  <div className="row item-actions">
                     <Button aria-label={`View allergy ${allergy.substance}`} onClick={() => setManual({ id: allergy.id, mode: "view" })}>
                       View
                     </Button>

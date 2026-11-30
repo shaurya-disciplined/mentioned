@@ -56,7 +56,7 @@ export function EarlyClashesPreview({ summary }: { summary: VisitClashSummary | 
                   <strong>
                     {c.medicineA} and {c.medicineB}
                   </strong>
-                  <span className="visit-badge visit-badge-accent">{c.severity}</span>
+                  <span className="visit-badge visit-badge-accent" data-severity={c.severity}>{c.severity}</span>
                 </div>
                 <p className="visit-muted" style={{ margin: "var(--space-1) 0 0" }}>
                   {c.genericNameA} with {c.genericNameB} — {c.advice}
@@ -207,7 +207,7 @@ export function CatchReportView({
                             <strong>
                               {group.productA} and {group.productB}
                             </strong>
-                            <span className="visit-badge visit-badge-accent">
+                            <span className="visit-badge visit-badge-accent" data-severity={single.clash.severity}>
                               {single.clash.severity}
                             </span>
                           </div>
@@ -240,7 +240,7 @@ export function CatchReportView({
                           <strong>
                             {group.productA} and {group.productB}
                           </strong>
-                          <span className="visit-badge visit-badge-accent">
+                          <span className="visit-badge visit-badge-accent" data-severity={group.highestSeverity}>
                             {group.highestSeverity}
                           </span>
                         </div>

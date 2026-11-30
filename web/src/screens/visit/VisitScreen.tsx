@@ -873,7 +873,7 @@ export function VisitScreen({
                   aria-selected={stage === "catch"}
                   onClick={() => setStage("catch")}
                 >
-                  Before you leave
+                  3. Before you leave
                 </button>
               ) : null}
             </div>
