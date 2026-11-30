@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { MindCheckInRecord, TherapySessionRecord, VisitRecord } from "@mentioned/core/store";
 import { useSection } from "../../app/section";
 import { Card } from "../../ui/card";
-import { Screen } from "../../ui/screen";
+import { MicIcon } from "../../ui/icons";
 import { useScreenServices } from "../services";
 import { SampleNotice } from "../sample-notice";
 import { useStoreQuery } from "../../store";
@@ -10,6 +11,7 @@ import { dayLabel, soonestFuture } from "../body/format";
 
 const RECENT = 5;
 
+/* Home tells the whole story once: one thread, four knots, each holding your real records. */
 export function HomeScreen() {
   const section = useSection();
   const { store, now } = useScreenServices();
@@ -35,18 +37,43 @@ export function HomeScreen() {
   const nextSession = soonestFuture(data?.sessions ?? [], clock);
 
   return (
-    <Screen title="Home">
-      <div className="stack">
-        {loading && !data ? <p role="status">Loading your records.</p> : null}
-        {error ? <p role="alert">{error.message}</p> : null}
-        {data ? <SampleNotice lifecycle={data.meta?.lifecycle} /> : null}
-        {section === "body" ? (
-          <BodyHome entries={recentEntries} nextVisit={nextVisit} ready={Boolean(data)} />
-        ) : (
-          <MindHome checkIns={recentCheckIns} nextSession={nextSession} ready={Boolean(data)} />
-        )}
+    <section className="screen home">
+      <h1 className="visually-hidden">Home</h1>
+      {loading && !data ? <p role="status">Loading your records.</p> : null}
+      {error ? <p role="alert">{error.message}</p> : null}
+      {data ? (
+        <div className="home-sample">
+          <SampleNotice lifecycle={data.meta?.lifecycle} />
+        </div>
+      ) : null}
+      {section === "body" ? (
+        <BodyHome entries={recentEntries} nextVisit={nextVisit} ready={Boolean(data)} />
+      ) : (
+        <MindHome checkIns={recentCheckIns} nextSession={nextSession} ready={Boolean(data)} />
+      )}
+    </section>
+  );
+}
+
+function Hero({ title, lede, action }: { title: ReactNode; lede: string; action: ReactNode }) {
+  return (
+    <div className="home-hero">
+      <p className="home-hero-title">{title}</p>
+      <p className="home-hero-lede">{lede}</p>
+      <div className="home-hero-action">{action}</div>
+    </div>
+  );
+}
+
+function Knot({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="knot">
+      <span className="knot-dot" aria-hidden="true" />
+      <div className="knot-body">
+        <h2>{title}</h2>
+        {children}
       </div>
-    </Screen>
+    </li>
   );
 }
 
@@ -61,39 +88,71 @@ function BodyHome({
 }) {
   return (
     <>
-      <Link className="button button-primary mic-link" to="/tell">
-        Just mention it
-      </Link>
-      <section className="stack">
-        <h2>Recent entries</h2>
-        {entries.length === 0 && ready ? (
-          <p>Nothing here yet. When you mention something, it will show up here.</p>
-        ) : (
-          <ul className="list">
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <Card>
+      <Hero
+        title={
+          <>
+            Say it once. <em>It comes up</em> when it matters.
+          </>
+        }
+        lede="Mention a symptom, a medicine or a worry when it happens. Mentioned remembers it, carries it into your doctor's visit, and shows what went unmentioned before you leave."
+        action={
+          <>
+            <Link className="button mic-link" to="/tell">
+              <MicIcon className="mic-link-icon" />
+              Just mention it
+            </Link>
+            <p className="home-hero-hint">Speak or type, in English, Hindi or Hinglish.</p>
+          </>
+        }
+      />
+      <ol className="thread">
+        <Knot title="You mention it">
+          <p className="muted">It asks the follow-up questions a good nurse would: since when, how bad, what helps.</p>
+        </Knot>
+        <Knot title="It remembers">
+          {entries.length === 0 && ready ? (
+            <p>Nothing here yet. When you mention something, it will show up here.</p>
+          ) : (
+            <ul className="home-entries">
+              {entries.map((entry) => (
+                <li key={entry.id}>
                   <Link to={`/memory?focus=${entry.id}`}>{entry.title}</Link>
-                  <p className="muted">{dayLabel(entry.at)}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="stack">
-        <h2>Next visit</h2>
-        {nextVisit ? (
-          <Card>
-            <p>{nextVisit.title}</p>
-            <p className="muted">{dayLabel(nextVisit.scheduledAt ?? nextVisit.at)}</p>
-            {nextVisit.doctorOrClinicAsSaid ? <p>{nextVisit.doctorOrClinicAsSaid}</p> : null}
-            <Link to="/visit">Open visit</Link>
-          </Card>
-        ) : ready ? (
-          <p>No visit is planned.</p>
-        ) : null}
-      </section>
+                  <span className="muted">{dayLabel(entry.at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Knot>
+        <Knot title="The visit">
+          {nextVisit ? (
+            <Card>
+              <div className="home-next">
+                <div>
+                  <p className="home-next-title">{nextVisit.title}</p>
+                  <p className="muted">
+                    {dayLabel(nextVisit.scheduledAt ?? nextVisit.at)}
+                    {nextVisit.doctorOrClinicAsSaid ? ` · ${nextVisit.doctorOrClinicAsSaid}` : ""}
+                  </p>
+                </div>
+                <Link className="button button-primary" to="/visit">
+                  Open visit
+                </Link>
+              </div>
+            </Card>
+          ) : ready ? (
+            <p>No visit is planned.</p>
+          ) : null}
+        </Knot>
+        <Knot title="Before you leave">
+          <p className="muted">
+            End the visit and it lists what you logged but never said, medicines you didn't bring up, clashes from
+            interaction data, and questions still unasked.
+          </p>
+          <p>
+            <Link to="/upload">Recorded the visit on your phone? Upload it instead</Link>
+          </p>
+        </Knot>
+      </ol>
     </>
   );
 }
@@ -109,47 +168,68 @@ function MindHome({
 }) {
   return (
     <>
-      <section className="stack">
-        <h2>Recent check-ins</h2>
-        {checkIns.length === 0 && ready ? (
-          <p>No check-ins yet.</p>
-        ) : (
-          <ul className="list">
-            {checkIns.map((checkIn) => (
-              <li key={checkIn.id}>
-                <Card>
-                  <p>{checkIn.summary}</p>
-                  <p className="muted">{dayLabel(checkIn.at)}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="stack">
-        <h2>Next session</h2>
-        {nextSession ? (
-          <Card>
-            <p>{nextSession.title}</p>
-            <p className="muted">{dayLabel(nextSession.scheduledAt ?? nextSession.at)}</p>
-          </Card>
-        ) : ready ? (
-          <p>No session is planned.</p>
-        ) : null}
-      </section>
-      <nav aria-label="Mind">
-        <ul className="list">
-          <li>
+      <Hero
+        title={
+          <>
+            Say how you have been. <em>Bring it</em> to your next session.
+          </>
+        }
+        lede="Short spoken check-ins about mood, sleep and stress become themes you can take to therapy, so nothing you meant to raise gets lost."
+        action={
+          <Link className="button mic-link" to="/mind">
+            <MicIcon className="mic-link-icon" />
+            Start a check-in
+          </Link>
+        }
+      />
+      <ol className="thread">
+        <Knot title="You check in">
+          <p className="muted">A spoken conversation about mood, sleep, energy and what happened.</p>
+          <p>
             <Link to="/mind">Mind check-in</Link>
-          </li>
-          <li>
+          </p>
+        </Knot>
+        <Knot title="It remembers">
+          {checkIns.length === 0 && ready ? (
+            <p>No check-ins yet.</p>
+          ) : (
+            <ul className="home-entries">
+              {checkIns.map((checkIn) => (
+                <li key={checkIn.id}>
+                  <span>{checkIn.summary}</span>
+                  <span className="muted">{dayLabel(checkIn.at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
             <Link to="/patterns">Patterns</Link>
-          </li>
-          <li>
+          </p>
+        </Knot>
+        <Knot title="The session">
+          {nextSession ? (
+            <Card>
+              <div className="home-next">
+                <div>
+                  <p className="home-next-title">{nextSession.title}</p>
+                  <p className="muted">{dayLabel(nextSession.scheduledAt ?? nextSession.at)}</p>
+                </div>
+              </div>
+            </Card>
+          ) : ready ? (
+            <p>No session is planned.</p>
+          ) : null}
+          <p>
             <Link to="/therapy">Therapy session</Link>
-          </li>
-        </ul>
-      </nav>
+          </p>
+        </Knot>
+        <Knot title="After">
+          <p className="muted">
+            At a break, see which planned topics haven't come up yet. Afterwards, keep what you didn't get to and what
+            your therapist suggested trying.
+          </p>
+        </Knot>
+      </ol>
     </>
   );
 }

@@ -223,12 +223,18 @@ export function PatternsScreen() {
         {themes.length > 0 ? (
           <section className="stack">
             <h2>Themes over time</h2>
-            <ul className="list">
+            <ul className="list theme-bars">
               {themes.map((theme) => (
                 <li key={theme.id}>
                   <p>
                     {theme.name} ({theme.count}) · <span className="muted">last seen {dayLabel(theme.lastSeenAt)}</span>
                   </p>
+                  <span className="theme-bar" aria-hidden="true">
+                    <span
+                      className="theme-bar-fill"
+                      style={{ width: `${Math.max(6, (theme.count / Math.max(...themes.map((t) => t.count), 1)) * 100)}%` }}
+                    />
+                  </span>
                 </li>
               ))}
             </ul>

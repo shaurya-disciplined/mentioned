@@ -25,7 +25,7 @@ Open **http://localhost:3000**. With no `.env` or local keys, Docker relays AI r
    See **Before you leave** (3 Moderate clashes, unmentioned items, all 4 open brief questions; wording varies) and **After the visit** notes.
 3. **Tell *(uses AI for voice/follow-ups)*:** In **Tell**, tap **Record**/**Stop** or type in **Your words** → **Send**.
    After the follow-ups, the record saves on your device and you confirm any new medicine. If AI is busy or off: **Retry** or **Save as a plain note**.
-4. **Mind *(timeline is on-device; check-in, Patterns, and Therapy use AI)*:** Tap **Mind** at top, then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
+4. **Mind *(timeline is on-device; check-in, Patterns, and Therapy use AI)*:** Tap **Mind** (the Body / Mind switch: top of the page on a phone, left rail on a laptop), then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
    See the check-in conversation, observations with **Themes over time**, and the therapy brief.
 5. **Settings *(on-device)*:** Open **Settings** to switch **English** / **Hindi** / **Hinglish**, toggle voice/clash checks, or **Export** / **Restore sample**.
    See AI/voice availability, JSON export, and sample reset controls.
@@ -270,6 +270,7 @@ HOSTED_API_URL=none docker compose up --build
 ## Licences and credits
 
 - **Application code:** MIT License ([`LICENSE`](LICENSE)).
+- **Fonts (self-hosted):** [Newsreader](https://github.com/productiontype/Newsreader) (Production Type), [Figtree](https://github.com/erikdkennedy/figtree) (Erik Kennedy) and [Noto Sans Devanagari](https://github.com/notofonts/devanagari) (Google), all under the SIL Open Font License 1.1, files and licence texts in [`web/src/assets/fonts`](web/src/assets/fonts) (packaged by Fontsource). The thread line, mark and icons are drawn for this project in SVG and CSS; no stock or third-party images ship.
 - **Drug-drug interactions:** [DDInter 2.0](https://ddinter2.scbdd.com/) (CBDD, Central South University), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). `core/meds/data/interactions.json` remains under **CC BY-NC-SA 4.0** ([`data/LICENSES.md`](data/LICENSES.md)).
 - **ATC classifications:** U.S. National Library of Medicine (NLM) [RxNav & RxClass](https://rxnav.nlm.nih.gov/) APIs (U.S. Government public domain data, fetched at build time).
 - **Indian brand monograph verification:** Public product pages from Netmeds India and PharmEasy India verified at build time ([`data/verification_records.json`](data/verification_records.json)).

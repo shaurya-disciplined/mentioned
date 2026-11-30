@@ -137,7 +137,9 @@ export function SettingsScreen() {
                 Export
               </Button>
               <Button onClick={() => setPending("fresh")}>Start fresh</Button>
-              <Button onClick={() => setPending("delete")}>Delete everything</Button>
+              <Button className="button-danger" onClick={() => setPending("delete")}>
+                Delete everything
+              </Button>
               <Button onClick={() => setPending("sample")}>Restore sample</Button>
             </div>
           </div>

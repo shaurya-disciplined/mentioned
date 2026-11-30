@@ -14,6 +14,7 @@ import { Button } from "../../ui/button";
 import { ConfirmPanel } from "../../ui/confirm";
 import { useCrisis } from "../../ui/crisis";
 import { TextField } from "../../ui/field";
+import { MicIcon } from "../../ui/icons";
 import { Screen } from "../../ui/screen";
 import { useScreenServices } from "../services";
 import { CrisisPausePanel } from "./crisis-copy";
@@ -787,18 +788,19 @@ export function InterviewView<TSaved, TDone, TExtra>({
         {settingsQuery.loading && !settingsQuery.data ? <p role="status">Loading your settings.</p> : null}
         {settingsQuery.error ? <p role="alert">{settingsQuery.error.message}</p> : null}
         {!session.finished || micBusy ? (
-          <div className="row">
+          <div className="row talk-controls">
             {micBusy ? (
               <Button
-                className="button-primary"
+                className="button-primary mic-button is-live"
                 onClick={() => void finishRecording("stop")}
                 disabled={checking || status === "stopping" || status === "processing"}
               >
+                <span className="live-dot" aria-hidden="true" />
                 Stop
               </Button>
             ) : (
               <Button
-                className="button-primary"
+                className="mic-button"
                 onClick={() => void onRecord()}
                 disabled={
                   !settingsReady ||
@@ -809,9 +811,13 @@ export function InterviewView<TSaved, TDone, TExtra>({
                   retrying
                 }
               >
+                <MicIcon className="mic-link-icon" />
                 Record
               </Button>
             )}
+            <p className="talk-hint">
+              {micBusy ? "Speak now. Tap Stop when you are done." : "Tap Record and speak, or type below."}
+            </p>
             {session.retryable && !session.crisisPaused ? (
               <Button onClick={() => void onRetryRecording()} disabled={retrying || pending || checking || finishing}>
                 Send the recording again
@@ -829,9 +835,9 @@ export function InterviewView<TSaved, TDone, TExtra>({
         ) : null}
         {session.unchecked && (session.spoken.trim() !== "" || session.draft.trim() !== "") ? <p>{UNCHECKED}</p> : null}
         {session.turns.length > 0 ? (
-          <ol className="list">
+          <ol className="list talk-turns">
             {session.turns.map((turn, index) => (
-              <li key={`${index}-${turn.role}`}>
+              <li key={`${index}-${turn.role}`} className={turn.role === "user" ? "turn turn-you" : "turn turn-asked"}>
                 <p className="muted">{turn.role === "user" ? "You" : "Question"}</p>
                 <p>{turn.text}</p>
               </li>

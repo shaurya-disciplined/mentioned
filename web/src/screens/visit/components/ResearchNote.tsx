@@ -36,7 +36,10 @@ export function ResearchModeSwitch({
         checked={enabled}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <span>Research mode</span>
+      <span className="visit-check-text">
+        <span>Research mode</span>
+        <span className="visit-check-hint">Look up what was said in PubMed and Europe PMC, with sources.</span>
+      </span>
     </label>
   );
 }
