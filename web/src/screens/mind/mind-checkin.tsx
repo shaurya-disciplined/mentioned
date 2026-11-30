@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { MindCheckInRecord } from "@mentioned/core/store";
+import { keptTurns } from "../shared/interview-session";
 import { useStoreQuery } from "../../store";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
@@ -29,7 +30,7 @@ export function MindCheckInInterview({ mic }: { mic: InterviewMic }) {
   const metaQuery = useStoreQuery("mind-meta", (current) => current.getMeta(), store);
 
   async function persistDone(base: MindSession, data: MindCheckInResult, clock: string): Promise<MindSession> {
-    const record = checkInFromResult(data, clock);
+    const record = { ...checkInFromResult(data, clock), conversation: keptTurns(base) };
     const saved = await store.saveMindCheckIn(record);
     return {
       ...base,
@@ -42,7 +43,7 @@ export function MindCheckInInterview({ mic }: { mic: InterviewMic }) {
   async function persistPlain(current: MindSession, words: string[], clock: string): Promise<MindSession | null> {
     const record = plainCheckInRecord(words, clock);
     if (!record) return null;
-    const saved = await store.saveMindCheckIn(record);
+    const saved = await store.saveMindCheckIn({ ...record, conversation: keptTurns(current) });
     return {
       ...current,
       saved: { id: saved.id, summary: saved.summary, at: saved.at },
@@ -55,6 +56,7 @@ export function MindCheckInInterview({ mic }: { mic: InterviewMic }) {
 
   return (
     <InterviewView
+      greeting={{ title: "Sab theek hai na?", line: "Tell me how the week really went." }}
       title="Mind check-in"
       anotherLabel="Another check-in"
       deleteTitle="Delete this check-in"
@@ -67,7 +69,7 @@ export function MindCheckInInterview({ mic }: { mic: InterviewMic }) {
         <>
           {metaQuery.data ? <SampleNotice lifecycle={metaQuery.data.lifecycle} /> : null}
           <p className="muted">
-            Talk or type through how you are feeling, sleep, energy, stress, and what happened. Your therapist&apos;s judgement comes first. This is not a diagnosis.
+            Not a diagnosis. Your therapist&apos;s judgement comes first.
           </p>
         </>
       }

@@ -1,35 +1,30 @@
 /*
   "Kuch reh toh nahi gaya?" The story layer.
-  Colour roles (colorize): ink teal owns the shell and actions; haldi is your voice; night is 3 AM;
-  sindoor marks what is still loose (never the crisis red, which stays its own); the token board is the clinic.
+  Colour roles: ink owns actions; kalava red is the thread, the mic and what is still loose (never the crisis red,
+  which stays its own); aubergine night is 3 AM and the clinic token board. Mom is ink line, white, one red.
   Motion (animate): one authored moment per place. The doorway writes in and Mom draws herself once,
   the thread draws with your scroll and ties each knot, and screens turn like pages (view transitions).
   Everything is transform, opacity and stroke-dashoffset. No canvas, no WebGL.
 */
 :root {
-  --ink-line: #17140f;
-  --skin: #e2a67c;
-  --haldi-field: #f4b93a;
-  --haldi-field-text: #1d1503;
-  --haldi-field-muted: #4b3708;
-  --sindoor: #b83a26;
-  --sindoor-deep: #8f2a1a;
-  --sindoor-text: #fff6ef;
-  --sindoor-muted: #ffd9c9;
-  --token-board: #121614;
-  --token-digit: #ff6b3d;
-  --paper-slip: #fffdf8;
+  --ink-line: #17141a;
+  --skin: #ffffff;
+  --haldi-field: #ffffff;
+  --haldi-field-text: #17141a;
+  --haldi-field-muted: #57515c;
+  --sindoor: var(--thread);
+  --sindoor-deep: var(--thread-ink);
+  --sindoor-text: #ffffff;
+  --sindoor-muted: #ffe1dc;
+  --token-board: var(--color-night);
+  --token-digit: #ff6a5c;
+  --paper-slip: #ffffff;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-section="mind"] {
-  --haldi-field: #c9c0ff;
-  --haldi-field-text: #160f3a;
-  --haldi-field-muted: #3b2f86;
-  --sindoor: #4b3aa8;
-  --sindoor-deep: #2f2475;
-  --sindoor-text: #f6f3ff;
-  --sindoor-muted: #d8d1ff;
+  --token-digit: #a996ff;
+  --sindoor-muted: #e6e0ff;
 }
 
 /* ---------- The doorway (home opening) ---------- */

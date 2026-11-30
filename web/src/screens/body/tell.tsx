@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { KNOWN_MEDICINE_MAX, TITLE_MAX_CHARS, type TaskResponseOf } from "@mentioned/core/contract";
 import {
   createStoreId,
@@ -21,6 +22,7 @@ import {
   type InterviewMic,
   type InterviewPass,
 } from "../shared/interview";
+import { keptTurns } from "../shared/interview-session";
 import { blankToUndefined, dayLabel } from "./format";
 import { MedicineMatch } from "./medicine-match";
 import {
@@ -72,6 +74,7 @@ export function TellInterview({ mic }: { mic: TellMic }) {
         at: clock,
         substance: entry.title,
         ...(entry.notes ? { notes: entry.notes } : {}),
+        conversation: keptTurns(base),
         createdAt: clock,
         updatedAt: clock,
       };
@@ -90,6 +93,7 @@ export function TellInterview({ mic }: { mic: TellMic }) {
         at: clock,
         title: entry.title,
         ...(entry.notes ? { notes: entry.notes } : {}),
+        conversation: keptTurns(base),
         createdAt: clock,
         updatedAt: clock,
       };
@@ -111,6 +115,7 @@ export function TellInterview({ mic }: { mic: TellMic }) {
       ...(entry.severityAsSaid ? { severityAsSaid: entry.severityAsSaid } : {}),
       ...(entry.betterWorseAsSaid ? { betterWorseAsSaid: entry.betterWorseAsSaid } : {}),
       ...(entry.notes ? { notes: entry.notes } : {}),
+      conversation: keptTurns(base),
       createdAt: clock,
       updatedAt: clock,
     };
@@ -148,6 +153,21 @@ export function TellInterview({ mic }: { mic: TellMic }) {
   return (
     <InterviewView
       title="Tell"
+      greeting={{ title: "Kuch reh toh nahi gaya?", line: "Tell me what happened, in any language." }}
+      composerExtra={
+        <Link className="composer-upload" to="/upload" viewTransition aria-label="Upload a recording" title="Upload a recording">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path
+              d="M20 11.5 12.6 19a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
+      }
       anotherLabel="Another mention"
       deleteTitle="Delete this record"
       deleteBody="This removes the saved record from this browser. The words from this conversation stay on screen until you start another mention."

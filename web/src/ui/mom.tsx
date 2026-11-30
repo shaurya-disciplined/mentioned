@@ -1,79 +1,131 @@
 /*
-  Mom at the door: the person who always asks "kuch reh toh nahi gaya?" before you leave.
-  Hand-drawn line style: one heavy ink line, flat fills, haldi saree, sindoor in the parting.
-  The line draws itself in once (see story.css); with reduced motion it is simply there.
+  Mom: the person who always asks "kuch reh toh nahi gaya?" before you leave.
+  Drawn for Mentioned in one ink style: thick uneven ink line, white fills, kalava red only where it means
+  something (sindoor, bindi, the saree border, blush, and the thread she holds). The thread she holds is the
+  same red thread that runs down the home page. With reduced motion she is simply there.
 */
-export function MomIllustration({ className, variant = "door" }: { className?: string; variant?: "door" | "wave" }) {
+
+function Heart({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      className="m-red"
+      transform={`translate(${x} ${y})`}
+      d="M0 -2c-2.6-4.4-9.4-2.6-8.4 2.6.6 3.2 4.2 5.8 8.4 8.6 4.2-2.8 7.8-5.4 8.4-8.6 1-5.2-5.8-7-8.4-2.6Z"
+    />
+  );
+}
+
+/* Mom as the agent: her face in a round frame. `state` lets the frame breathe while she listens or thinks. */
+export function MomAvatar({ state = "idle", size = "sm" }: { state?: "idle" | "listening" | "thinking"; size?: "sm" | "lg" }) {
+  return (
+    <span className={`mom-avatar mom-avatar-${size}`} data-state={state} aria-hidden="true">
+      <MomIllustration crop decorative />
+    </span>
+  );
+}
+
+export function MomIllustration({
+  className,
+  variant = "door",
+  crop = false,
+  decorative = false,
+}: {
+  className?: string;
+  variant?: "door" | "wave";
+  /* Just her face, for the avatar. */
+  crop?: boolean;
+  decorative?: boolean;
+}) {
   return (
     <svg
-      className={className ? `mom ${className}` : "mom"}
-      viewBox="0 0 260 300"
-      role="img"
-      aria-label="A mother at the door, holding up a list and asking if you forgot anything"
+      className={className ? `mom mom-v2 ${className}` : "mom mom-v2"}
+      viewBox={crop ? "78 18 144 170" : "0 0 300 340"}
+      role={decorative ? undefined : "img"}
+      aria-hidden={decorative ? true : undefined}
+      aria-label={decorative ? undefined : "A mother holding up a red thread, asking if you forgot anything"}
       focusable="false"
     >
-      {/* Door frame behind her */}
-      <path className="mom-door" d="M28 300V22h204v278" />
-      <path className="mom-door-inner" d="M44 300V38h172v262" />
-      {/* Bun behind the head */}
-      <circle className="mom-hair mom-line" cx="130" cy="44" r="17" />
-      {/* Body: haldi saree, teal blouse sleeve, pallu with a border */}
-      <path
-        className="mom-saree mom-line"
-        d="M58 300c2-58 14-92 40-108 10-6 20-9 32-10 12 1 22 4 32 10 26 16 38 50 40 108Z"
-      />
-      <path className="mom-pallu mom-line" d="M96 194c10-8 22-12 34-12l60 118h-38Z" />
-      <path className="mom-pallu-border" d="M104 190 162 300" />
-      <path className="mom-pallu-border" d="M118 185 176 300" />
+      {/* The thread she holds, trailing down off the page */}
+      {crop ? null : (
+        <path
+          className="m-thread m-thread-tail"
+          d="M252 128c10 34-12 70 2 108 10 28-6 58 2 104"
+          pathLength={1}
+        />
+      )}
+
+      {/* Body: white saree */}
+      <path className="m-white m-ink" d="M56 340c2-76 34-128 94-136 60 8 92 60 94 136Z" />
+      {/* Saree folds */}
+      <path className="m-thin" d="M118 286c8 18 6 36 4 54" />
+      <path className="m-thin" d="M206 276c-6 22-4 44-2 64" />
+      <path className="m-thin" d="M92 300c6 10 8 24 6 40" />
+      {/* Left sleeve */}
+      <path className="m-red m-ink" d="M70 266c4-26 16-44 34-52l10 22c-14 8-22 20-24 34Z" />
+      {/* Blouse at the neckline */}
+      <path className="m-red m-ink" d="M124 204c8 20 18 28 26 28s18-8 26-28c-8-3-17-4-26-4s-18 1-26 4Z" />
+      {/* Pallu across the chest, with its red border */}
+      <path className="m-white m-ink" d="M96 222c18-14 36-18 56-16l78 134h-50Z" />
+      <path className="m-border" d="M104 226 186 340" />
+      <path className="m-border-dots" d="M104 226 186 340" />
+
       {/* Neck */}
-      <path className="mom-skin mom-line" d="M116 140v26c8 8 20 8 28 0v-26Z" />
-      {/* Face */}
-      <ellipse className="mom-skin mom-line" cx="130" cy="104" rx="40" ry="46" />
+      <path className="m-white m-ink" d="M135 160v26c8 9 22 9 30 0v-26Z" />
+
+      {/* Bun and hair */}
+      <circle className="m-hair m-ink" cx="150" cy="48" r="23" />
+      <path className="m-shine" d="M138 38c4-6 10-8 16-7" />
       {/* Ears and jhumkas */}
-      <path className="mom-skin mom-line" d="M91 100c-9-2-12 12-3 17" />
-      <path className="mom-skin mom-line" d="M169 100c9-2 12 12 3 17" />
-      <path className="mom-gold mom-line" d="M84 124h10l3 10c-3 4-13 4-16 0Z" />
-      <path className="mom-gold mom-line" d="M166 124h10l3 10c-3 4-13 4-16 0Z" />
-      {/* Hair with a centre parting */}
+      <path className="m-white m-ink" d="M103 118c-14-3-16 19-1 21" />
+      <path className="m-white m-ink" d="M197 118c14-3 16 19 1 21" />
+      <path className="m-white m-ink" d="M91 141h13l3 10c-4 6-15 6-19 0Z" />
+      <path className="m-white m-ink" d="M196 141h13l3 10c-4 6-15 6-19 0Z" />
+      <circle className="m-red" cx="97.5" cy="157" r="2.6" />
+      <circle className="m-red" cx="202.5" cy="157" r="2.6" />
+      {/* Face */}
+      <ellipse className="m-white m-ink" cx="150" cy="122" rx="50" ry="48" />
       <path
-        className="mom-hair mom-line"
-        d="M89 112c-6-44 16-66 41-66s47 22 41 66c-4-16-12-28-24-34-7-4-13-5-17-2-4-3-10-2-17 2-12 6-20 18-24 34Z"
+        className="m-hair m-ink"
+        d="M99 128c-8-50 20-70 51-70s59 20 51 70c-5-20-15-32-30-39-9-4-16-4-21 2-5-6-12-6-21-2-15 7-25 19-30 39Z"
       />
-      {/* Sindoor in the parting, bindi on the forehead */}
-      <path className="mom-sindoor-line" d="M130 50v26" />
-      <circle className="mom-sindoor" cx="130" cy="88" r="4" />
-      {/* One eyebrow up: the question */}
-      <path className="mom-stroke" d="M104 94c6-5 13-6 19-3" />
-      <path className="mom-stroke" d="M138 88c7-6 15-7 21-2" />
-      <circle className="mom-ink" cx="114" cy="104" r="3.4" />
-      <circle className="mom-ink" cx="147" cy="102" r="3.4" />
-      <path className="mom-stroke mom-thin" d="M130 106c-3 7-3 11 3 12" />
-      {/* Talking */}
-      <ellipse className="mom-mouth mom-line" cx="132" cy="127" rx="7" ry="5.5" />
-      <circle className="mom-blush" cx="104" cy="118" r="6" />
-      <circle className="mom-blush" cx="158" cy="116" r="6" />
-      {variant === "door" ? (
-        <g className="mom-list-arm">
-          {/* Raised arm holding up the list (the parchi) */}
-          <path className="mom-sleeve mom-line" d="M176 206c10-22 18-46 22-66l18 4c-4 26-12 52-24 74Z" />
-          <path className="mom-skin mom-line" d="M198 146c-4-8-2-18 6-20 7-2 14 4 13 12l-2 9Z" />
-          <g className="mom-list">
-            <path className="mom-paper mom-line" d="M180 54l50-6 6 74-50 6Z" />
-            <path className="mom-tick" d="M190 70l4 5 8-10" />
-            <path className="mom-list-line" d="M207 68l18-2" />
-            <path className="mom-tick" d="M192 88l4 5 8-10" />
-            <path className="mom-list-line" d="M209 86l18-2" />
-            <rect className="mom-box" x="191" y="100" width="11" height="11" rx="1.5" transform="rotate(-7 196 105)" />
-            <path className="mom-list-line mom-list-open" d="M210 104l17-2" />
-          </g>
-          {/* Fingers over the list's edge */}
-          <path className="mom-skin mom-line" d="M200 128c0-7 4-10 8-9s5 6 4 12" />
+      {/* Sindoor in the parting, bindi */}
+      <path className="m-redline" d="M150 66v24" />
+      <circle className="m-red" cx="150" cy="104" r="5" />
+      {/* Brows: one raised, the question */}
+      <path className="m-stroke" d="M117 112c7-6 15-7 21-3" />
+      <path className="m-stroke" d="M162 103c8-8 17-9 24-4" />
+      {/* Closed, knowing eyes */}
+      <path className="m-stroke" d="M119 126c5 6 13 6 18 0" />
+      <path className="m-stroke" d="M164 124c5 6 13 6 18 0" />
+      {/* Nose and the open mouth, mid-question */}
+      <path className="m-stroke m-fine" d="M150 128c-4 8-3 12 3 13" />
+      <ellipse className="m-red m-ink" cx="153" cy="152" rx="7.5" ry="6.5" />
+      <Heart x={119} y={142} />
+      <Heart x={183} y={140} />
+
+      {crop ? null : variant === "door" ? (
+        <g>
+          {/* Raised arm holding the thread */}
+          <path className="m-red m-ink" d="M200 222c14-8 22-22 26-38l20 6c-4 24-16 42-34 52Z" />
+          <path className="m-white m-ink" d="M228 190c4-22 6-42 4-58l20-2c4 20 2 42-4 64Z" />
+          <path className="m-wrap" d="M230 154l21 2M229 163l21 2" />
+          <path className="m-white m-ink" d="M232 132c-6-14 2-26 14-25 12 1 17 12 12 24-4 8-20 9-26 1Z" />
+          {/* The knot she holds up */}
+          <path className="m-thread" d="M246 110c-8-22 10-40 24-28 12 10-2 28-14 20" pathLength={1} />
+          {/* A little ink question mark */}
+          <path className="m-stroke" d="M206 42c2-12 22-12 22 0 0 8-10 9-10 18" />
+          <circle className="m-dot" cx="218" cy="70" r="3" />
         </g>
       ) : (
         <g>
           {/* A raised hand: "ek minute" */}
-          <path className="mom-sleeve mom-line" d="M176 206c10-22 18-44 22-62l18 4c-4 24-12 50-24 72Z" />
-          <path className="mom-skin mom-line" d="M196 150c-6-14-6-34 2-38 5-2 8 4 9 12 1-12 4-20 9-19 5 1 5 10 4 22 3-8 7-12 11-10 4 3 0 14-6 24l-6 14Z" />
+          <path className="m-red m-ink" d="M200 222c14-8 22-22 26-38l20 6c-4 24-16 42-34 52Z" />
+          <path className="m-white m-ink" d="M228 190c4-22 6-42 4-58l20-2c4 20 2 42-4 64Z" />
+          <path className="m-wrap" d="M230 154l21 2M229 163l21 2" />
+          <path
+            className="m-white m-ink"
+            d="M230 134c-8-16-8-38 0-42 6-2 9 4 10 12 1-12 4-21 10-20 6 1 6 11 4 23 3-9 8-13 12-11 5 3 1 15-6 26l-8 14Z"
+          />
         </g>
       )}
     </svg>

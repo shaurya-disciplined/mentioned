@@ -101,7 +101,7 @@ export function ClashPanel({
 }) {
   if (!enabled) {
     return (
-      <p role="status">
+      <p role="status" className="muted">
         Clash check is off, so these medicines were not checked. This is not a verdict.
       </p>
     );
@@ -110,7 +110,7 @@ export function ClashPanel({
   const active = medicines.filter((medicine) => medicine.stoppedAt === undefined);
   if (active.length < 2) {
     return (
-      <p role="status">
+      <p role="status" className="muted">
         Add at least two current medicines before a pair can be checked. An empty check is not a verdict.
       </p>
     );
@@ -149,11 +149,11 @@ export function ClashPanel({
   const hasWarning = prominent.length > 0 || quiet.length > 0 || visible.length > 0;
 
   return (
-    <div className="stack">
+    <div className="stack care-clashes">
       {prominent.length > 0 ? (
         <section>
           <h2>Listed clash</h2>
-          <ul className="list">
+          <ul className="list care-rows">
             {prominent.map((clash) => (
               <li key={`${clash.genericA}-${clash.genericB}-${clash.medicineA}`} className="card clash-card">
                 <p className="clash-pair">
@@ -163,7 +163,7 @@ export function ClashPanel({
                   Severity: {clash.severity}
                 </p>
                 <p>{clash.advice}</p>
-                <p>
+                <p className="clash-source">
                   <a href={clash.sourceUrl} rel="noreferrer">
                     {clash.source}
                   </a>
@@ -191,7 +191,7 @@ export function ClashPanel({
         </details>
       ) : null}
       {hasWarning ? (
-        <p>
+        <p className="muted care-credit">
           Interaction listings come from{" "}
           <a href="https://ddinter2.scbdd.com/" rel="noreferrer">
             DDInter 2.0

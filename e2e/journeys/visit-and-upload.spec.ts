@@ -25,7 +25,8 @@ async function expectReadAloud(page: Page, testId: string) {
   const busy = page.getByText("Voice is busy, read on screen");
   const stop = page.getByRole("button", { name: "Stop", exact: true });
   await expect(busy.or(stop).first()).toBeVisible({ timeout: 15_000 });
-  if (await stop.isVisible()) await stop.click();
+  // Playback can end between seeing Stop and clicking it. The line below still requires the button to be idle again.
+  if (await stop.isVisible()) await stop.click({ timeout: 3_000 }).catch(() => undefined);
   await expect(button).toHaveText("Read it to me");
 }
 
@@ -46,7 +47,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible({ timeout: 15_000 });
       await expect(
-        page.getByText("This is a made-up sample, so you can look around. It is not your record."),
+        page.getByText("Made-up sample data. Not your record."),
       ).toBeVisible();
       await captureBothWidths(page, shotsDir, "01-home");
 
@@ -61,7 +62,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       const savedNotice = page.getByText("Saved in this browser.");
       const sendBtn = page.getByRole("button", { name: "Send" });
       const wordsBox = page.getByRole("textbox", { name: "Your words" });
-      const turnsList = page.locator("ol.list > li");
+      const turnsList = page.locator("ol.chat-turns > li");
 
       await expect(async () => {
         if (await savedNotice.isVisible()) return;
@@ -121,7 +122,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await captureBothWidths(page, shotsDir, "02-tell-saved");
 
       // 3. Medicines: new medicine is there and clashes with sample medicine with source & ask-your-doctor wording
-      await page.getByRole("link", { name: "Medicines" }).click();
+      await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Medicines", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Medicines" })).toBeVisible();
       const currentMeds = page.locator("section.stack", {
         has: page.getByRole("heading", { level: 2, name: "Current medicines" }),
@@ -139,14 +140,14 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await captureBothWidths(page, shotsDir, "03-medicines-clash");
 
       // 4. Memory: the told entry is there
-      await page.getByRole("link", { name: "Memory" }).click();
+      await page.goto("/memory");
       await expect(page.getByRole("heading", { level: 1, name: "Memory" })).toBeVisible();
       await expect(page.getByText(/knee/i).first()).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText(/^Ecosprin( 75)?$/).first()).toBeVisible();
       await captureBothWidths(page, shotsDir, "04-memory-told");
 
       // 5. Prepare: refreshed brief includes what was just told
-      await page.getByRole("link", { name: "Visit" }).click();
+      await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Visit", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Visit" })).toBeVisible();
       await expect(page.getByTestId("brief-sections")).toContainText("Brief tingling in left fingers", {
         timeout: 15_000,
@@ -164,6 +165,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await expect(page.getByTestId("brief-sections")).toContainText(/acidity|jalan/i);
 
       if (!realMode) {
+        await page.getByText("Add to your brief", { exact: true }).click();
         await page.locator("#add-brief-kind").selectOption("say_first");
         await page.locator("#add-brief-text").fill("Sir mein dard");
         await page.getByRole("button", { name: "Save to brief" }).click();
@@ -284,6 +286,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await expect(page.getByTestId("clash-list")).toContainText(/Telmisartan/i);
       await expect(page.getByTestId("never-mentioned-list")).toContainText(/knee/i);
       await expect(page.getByTestId("after-saved")).toBeVisible();
+      await page.getByText("Visit transcript", { exact: true }).click();
       await expect(page.getByLabel("Transcript segments")).toBeVisible();
       expect(catchCalls).toBe(1);
 
@@ -334,7 +337,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
 
       // 8a. Switch to Mind section and navigate to Mind check-in screen
       await page.getByRole("button", { name: "Mind" }).click();
-      await page.getByRole("link", { name: "Mind check-in" }).click();
+      await page.goto("/mind");
       await expect(page.getByRole("heading", { level: 1, name: "Mind check-in" })).toBeVisible();
       await captureBothWidths(page, shotsDir, "13-mind-checkin-start");
 
@@ -343,7 +346,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
         const savedNotice = page.getByText("Saved in this browser.");
         const sendBtn = page.getByRole("button", { name: "Send" });
         const wordsBox = page.getByRole("textbox", { name: "Your words" });
-        const turnsList = page.locator("ol.list > li");
+        const turnsList = page.locator("ol.chat-turns > li");
 
         // Record (fake mic), wait for the stub to reply with the first question
         await page.getByRole("button", { name: "Record" }).click();
@@ -407,7 +410,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       // ── Patterns ─────────────────────────────────────────────────────────────────────────────
 
       // 9a. Navigate to Patterns — both check-ins must appear in the timeline
-      await page.getByRole("link", { name: "Patterns" }).first().click();
+      await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Patterns", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Patterns" })).toBeVisible();
 
       // The check-in timeline should list both saved check-ins

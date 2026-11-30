@@ -29,7 +29,9 @@ export function ResearchModeSwitch({
   onChange: (enabled: boolean) => void;
 }) {
   return (
-    <label className="visit-check">
+    <details className="visit-disclosure">
+    <summary>Research mode{enabled ? ": on" : ""}</summary>
+    <label className="visit-check visit-research">
       <input
         type="checkbox"
         data-testid="research-mode-switch"
@@ -37,10 +39,10 @@ export function ResearchModeSwitch({
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className="visit-check-text">
-        <span>Research mode</span>
         <span className="visit-check-hint">Look up what was said in PubMed and Europe PMC, with sources.</span>
       </span>
     </label>
+    </details>
   );
 }
 

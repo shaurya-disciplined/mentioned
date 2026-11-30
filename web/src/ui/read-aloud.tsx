@@ -113,7 +113,7 @@ export function ReadAloudButton({ language, buildText, testId, audioFactory }: R
     <div className="visit-col" style={{ gap: "var(--space-2)" }}>
       <div className="visit-row">
         <Button
-          className={active ? "button-primary" : "button-subtle"}
+          className={`${active ? "button-primary" : "button-subtle"}${phase === "working" ? " is-working" : ""}`}
           data-testid={testId}
           onClick={() => (active ? stop() : void start())}
         >

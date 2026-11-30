@@ -173,14 +173,13 @@ export function TherapyAfterPanel({
         </div>
       ) : null}
 
-      <Card>
-        <div className="stack">
+        <div className="stack care-tight">
           <div className="mind-row-between">
             <div>
               <h2>{session.title}</h2>
               <p className="muted">{dayLabel(sessionHappenedDateIso(session))}</p>
             </div>
-            <Button onClick={() => setConfirmDelete(true)}>Delete this session</Button>
+            <Button className="button-subtle" onClick={() => setConfirmDelete(true)}>Delete this session</Button>
           </div>
           {confirmDelete ? (
             <ConfirmPanel
@@ -194,7 +193,6 @@ export function TherapyAfterPanel({
             />
           ) : null}
         </div>
-      </Card>
 
       {!crisisPaused && !stoppedWithoutNotes ? (
         <>
@@ -223,6 +221,7 @@ export function TherapyAfterPanel({
               <div className="mind-row-between">
                 <h3>Session notes</h3>
                 <Button
+                  className="button-subtle"
                   onClick={() => {
                     setAddingNote((v) => !v);
                     setEditingNoteIdx(null);
@@ -236,7 +235,7 @@ export function TherapyAfterPanel({
               {session.notes.length === 0 ? (
                 <p className="muted">No session notes saved yet.</p>
               ) : (
-                <ul className="list">
+                <ul className="list care-rows">
                   {session.notes.map((note, idx) => (
                     <li key={`${idx}-${note.text.slice(0, 20)}`} className="mind-item">
                       {editingNoteIdx === idx ? (
@@ -267,7 +266,7 @@ export function TherapyAfterPanel({
                           {quoteDiffers(note.text, note.quote) ? (
                             <blockquote className="mind-quote">{note.quote}</blockquote>
                           ) : null}
-                          <div className="row">
+                          <div className="row care-actions">
                             <Button
                               onClick={() => {
                                 setEditingNoteIdx(idx);
@@ -300,28 +299,27 @@ export function TherapyAfterPanel({
             </div>
           </Card>
 
+          {unreachedTopics.length > 0 ? (
           <Card>
             <div className="stack">
               <h3>Topics not reached</h3>
-              {unreachedTopics.length === 0 ? (
-                <p className="muted">No unreached topics recorded.</p>
-              ) : (
-                <ul className="list">
+                <ul className="list care-rows">
                   {unreachedTopics.map((topic) => (
                     <li key={topic.id} className="mind-item">
                       {topic.text}
                     </li>
                   ))}
                 </ul>
-              )}
             </div>
           </Card>
+          ) : null}
 
           <Card>
             <div className="stack">
               <div className="mind-row-between">
                 <h3>What your therapist suggested trying</h3>
                 <Button
+                  className="button-subtle"
                   onClick={() => {
                     setAddingTry((v) => !v);
                     setEditingTryId(null);
@@ -334,7 +332,7 @@ export function TherapyAfterPanel({
               {session.suggestedToTry.length === 0 ? (
                 <p className="muted">Nothing listed to try yet.</p>
               ) : (
-                <ul className="list">
+                <ul className="list care-rows">
                   {session.suggestedToTry.map((item) => (
                     <li key={item.id} className="mind-item">
                       {editingTryId === item.id ? (
@@ -363,7 +361,7 @@ export function TherapyAfterPanel({
                           {quoteDiffers(item.text, item.quote) ? (
                             <blockquote className="mind-quote">{item.quote}</blockquote>
                           ) : null}
-                          <div className="row">
+                          <div className="row care-actions">
                             <Button
                               onClick={() => {
                                 setEditingTryId(item.id);
@@ -417,7 +415,11 @@ export function TherapyAfterPanel({
                 <>
                   <p>{session.reflectionPrompt || "No reflection prompt saved yet."}</p>
                   <div className="row">
+                    <Link className={session.reflectionPrompt ? "button button-primary" : "button"} to="/mind">
+                      Check in on this
+                    </Link>
                     <Button
+                      className="button-subtle"
                       onClick={() => {
                         setReflectionText(session.reflectionPrompt ?? "");
                         setEditingReflection(true);
@@ -425,7 +427,6 @@ export function TherapyAfterPanel({
                     >
                       Edit reflection prompt
                     </Button>
-                    <Link to="/mind">Check in on this</Link>
                   </div>
                 </>
               )}
@@ -451,7 +452,7 @@ export function TherapyAfterPanel({
       ) : null}
 
       <div className="row">
-        <Button onClick={onBackToPrepare}>Back to prepare</Button>
+        <Button className="button-subtle" onClick={onBackToPrepare}>Back to prepare</Button>
       </div>
     </div>
   );

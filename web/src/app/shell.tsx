@@ -5,44 +5,35 @@ import { bodyRoutes } from "../screens/body/routes";
 import { homeRoutes } from "../screens/home/routes";
 import { mindRoutes } from "../screens/mind/routes";
 import { settingsRoutes } from "../screens/settings/routes";
+import { threadRoutes } from "../screens/thread/routes";
 import type { ScreenRoute, Section } from "../screens/types";
 import { uploadRoutes } from "../screens/upload/routes";
 import { visitRoutes } from "../screens/visit/routes";
 import { Card } from "../ui/card";
 import { CrisisProvider } from "../ui/crisis";
-import { Navigation, type NavItem } from "../ui/navigation";
+import { MicIcon } from "../ui/icons";
 import { Notice } from "../ui/notice";
 import { Screen } from "../ui/screen";
 import { SegmentedSwitch } from "../ui/switch";
 import { ThreadMark } from "../ui/thread";
+import { ChatLayout } from "./chat-layout";
 import { SectionContext } from "./section";
 import "../ui/tokens.css";
 import "../ui/ui.css";
 import "../ui/screens.css";
 import "../ui/story.css";
+import "../ui/shell.css";
+import "../ui/chat.css";
 
-const routes: ScreenRoute[] = [
-  ...homeRoutes,
+const appRoutes: ScreenRoute[] = [
   ...bodyRoutes,
   ...visitRoutes,
   ...uploadRoutes,
   ...mindRoutes,
   ...settingsRoutes,
+  ...threadRoutes,
 ];
-
-/* Navigation copy: the order follows the story, and every place says what it is for. */
-const NAV_COPY: Record<string, { hint: string; group?: string }> = {
-  "/": { hint: "The whole story" },
-  "/tell": { hint: "Say it when it happens", group: "1 · It happens" },
-  "/memory": { hint: "Your words, as you said them", group: "2 · It keeps your words" },
-  "/medicines": { hint: "What you take, any clashes", group: "2 · It keeps your words" },
-  "/visit": { hint: "Brief, record, what went unsaid", group: "3 · In the chair" },
-  "/upload": { hint: "Bring a phone recording", group: "3 · In the chair" },
-  "/mind": { hint: "How the week really went", group: "1 · Between sessions" },
-  "/patterns": { hint: "What keeps coming back", group: "2 · Patterns" },
-  "/therapy": { hint: "Prepare, record, what didn't come up", group: "3 · In the room" },
-  "/settings": { hint: "Language, voice and your data" },
-};
+const routes: ScreenRoute[] = [...homeRoutes, ...appRoutes];
 
 function NotFound() {
   return (
@@ -55,31 +46,39 @@ function NotFound() {
 }
 
 export function AppShell() {
-  const { pathname } = useLocation();
-  const routeSection = routes.find((route) => route.path === pathname)?.section;
+  const { pathname, search } = useLocation();
+  const routeSection =
+    routes.find((route) => route.path === pathname)?.section ??
+    (pathname === "/thread" ? (new URLSearchParams(search).get("kind") === "mind" ? "mind" : "body") : undefined);
   const [choice, setChoice] = useState<{ path: string; section: Section } | null>(null);
   const section: Section =
     choice?.path === pathname ? choice.section : (routeSection ?? choice?.section ?? "body");
+  const isHome = pathname === "/";
+  const pick = (next: Section) => setChoice({ path: pathname, section: next });
 
-  const links: NavItem[] = routes
-    .filter((route) => route.nav && (route.section === undefined || route.section === section))
-    .map((route) => ({ to: route.path, label: route.label, ...NAV_COPY[route.path] }));
+  const screens = (
+    <CrisisProvider>
+      <Routes>
+        {routes.map((route) => (
+          <Route key={route.path} path={route.path} element={route.element} />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </CrisisProvider>
+  );
 
   return (
     <SectionContext.Provider value={section}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="shell" data-section={section}>
-        <header className="rail">
-          <div className="rail-head">
-            <div className="brand">
-              <Link className="brand-name" to="/">
-                <ThreadMark className="brand-mark" />
-                <span>{PRODUCT_NAME}</span>
-              </Link>
-              <p className="tagline">{TAGLINE}</p>
-            </div>
+      {isHome ? (
+        <div className="shell" data-section={section} data-home="true">
+          <header className="topbar">
+            <Link className="brand-name" to="/" viewTransition>
+              <ThreadMark className="brand-mark" />
+              <span>{PRODUCT_NAME}</span>
+            </Link>
             <SegmentedSwitch
               label="Section"
               value={section}
@@ -87,29 +86,37 @@ export function AppShell() {
                 { value: "body", label: "Body" },
                 { value: "mind", label: "Mind" },
               ]}
-              onChange={(next) => setChoice({ path: pathname, section: next })}
+              onChange={pick}
             />
-          </div>
-          <Navigation links={links} />
-          <p className="rail-note">Your records are saved only in this browser.</p>
-        </header>
-        <main id="main" className="stage">
-          <CrisisProvider>
-            <Routes>
-              {routes.map((route) => (
-                <Route key={route.path} path={route.path} element={route.element} />
-              ))}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </CrisisProvider>
-          <footer className="stage-close">
-            <ThreadMark className="stage-close-mark" />
-            <p>
-              Mentioned helps you remember and ask. It never diagnoses or prescribes: your doctor or therapist decides.
+            <Link className="topbar-talk" to={section === "body" ? "/tell" : "/mind"} viewTransition aria-label="Talk to Mom">
+              <MicIcon className="topbar-talk-icon" />
+              <span>Talk to Mom</span>
+            </Link>
+          </header>
+          <main id="main" className="stage">
+            {screens}
+          </main>
+          <footer className="close">
+            <p className="close-word" aria-hidden="true">
+              {TAGLINE}
             </p>
+            <div className="close-foot">
+              <ThreadMark className="close-mark" />
+              <p>Saved only in this browser. It never diagnoses or prescribes: your doctor or therapist decides.</p>
+            </div>
           </footer>
-        </main>
-      </div>
+        </div>
+      ) : (
+        <div className="shell" data-section={section} data-home="false">
+          <ChatLayout section={section} onSection={pick}>
+            {(chatKey) => (
+              <main id="main" className="app-stage" key={chatKey}>
+                {screens}
+              </main>
+            )}
+          </ChatLayout>
+        </div>
+      )}
     </SectionContext.Provider>
   );
 }

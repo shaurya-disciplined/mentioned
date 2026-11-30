@@ -142,7 +142,7 @@ export function AfterVisitSection({
     <Card>
       <div className="visit-col" data-testid="after-visit">
         <h3 className="visit-section-heading">After the visit</h3>
-        <p className="visit-muted">Untick or edit anything before it is saved. Nothing is saved until you confirm.</p>
+        <p className="visit-muted">Nothing is saved until you confirm.</p>
         {confirmed ? <p data-testid="after-saved">Saved in memory.</p> : null}
         <ul className="visit-list" data-testid="heard-prescriptions-list">
           {selection.medicines.map((item, index) => {
@@ -182,6 +182,7 @@ export function AfterVisitSection({
                           : "New"}
                   </span>
                 </label>
+                <div className="visit-fields">
                 <label className="visit-label">
                   Medicine name
                   <input
@@ -245,6 +246,7 @@ export function AfterVisitSection({
                     }}
                   />
                 </label>
+                </div>
                 <blockquote className="visit-quote">{item.quote}</blockquote>
                 <ResearchAsk
                   enabled={researchMode}
@@ -282,9 +284,8 @@ export function AfterVisitSection({
                 />
                 <span>Instruction</span>
               </label>
-              <label className="visit-label">
-                Instruction
                 <textarea
+                  aria-label="Instruction"
                   className="visit-textarea visit-textarea-compact"
                   rows={2}
                   value={item.text}
@@ -303,7 +304,6 @@ export function AfterVisitSection({
                     );
                   }}
                 />
-              </label>
               <blockquote className="visit-quote">{item.quote}</blockquote>
               <ResearchAsk
                 enabled={researchMode}
@@ -332,9 +332,8 @@ export function AfterVisitSection({
               />
               <span>Follow-up</span>
             </label>
-            <label className="visit-label">
-              Follow-up as said
               <input
+                aria-label="Follow-up as said"
                 className="visit-input"
                 data-testid="follow-up-as-said"
                 value={selection.followUp.whenAsSaid}
@@ -345,7 +344,6 @@ export function AfterVisitSection({
                   );
                 }}
               />
-            </label>
             <blockquote className="visit-quote">{selection.followUp.quote}</blockquote>
           </div>
         ) : null}

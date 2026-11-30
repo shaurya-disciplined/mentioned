@@ -31,7 +31,7 @@ export function TranscriptView({
     <Card>
       <div className="visit-col">
         <div className="visit-row-between">
-          <h2 className="visit-card-title">Visit transcript</h2>
+          {segments.length === 0 ? <h2 className="visit-card-title">Visit transcript</h2> : null}
           {canRetryMissingParts && onRetryMissingParts ? (
             <Button
               className="button-subtle"
@@ -78,6 +78,8 @@ export function TranscriptView({
               : "No speech was heard in this recording."}
           </p>
         ) : (
+          <details className="care-more" data-testid="visit-transcript">
+          <summary>Visit transcript</summary>
           <div className="visit-transcript-box" aria-label="Transcript segments">
             {segments.map((seg, index) => (
               <div key={`${index}-${seg.startMs ?? index}`} className="visit-segment">
@@ -91,6 +93,7 @@ export function TranscriptView({
               </div>
             ))}
           </div>
+          </details>
         )}
       </div>
     </Card>

@@ -57,10 +57,11 @@ describe("settings", () => {
     });
     expect(await screen.findByText("AI is available.")).toBeInTheDocument();
     expect(screen.getByText("Voice is available.")).toBeInTheDocument();
-    expect(screen.getByText(/Your records stay in this browser/)).toBeInTheDocument();
-    expect(screen.getByText(/third-party AI models/)).toBeInTheDocument();
-    expect(screen.getByText(/stores and logs no content/)).toBeInTheDocument();
-    expect(screen.getByText(/PubMed and Europe PMC/)).toBeInTheDocument();
+    const fact = (term: string) => screen.getByText(term).nextElementSibling;
+    expect(fact("Your records")).toHaveTextContent("Stay in this browser");
+    expect(fact("Audio and text")).toHaveTextContent("Sent through our server to third-party AI models");
+    expect(fact("Our server")).toHaveTextContent("Stores and logs no content");
+    expect(fact("Research lookups")).toHaveTextContent("Send only search terms to PubMed and Europe PMC");
     expect(screen.getByText("Mentioned is for adults 18 and older.")).toBeInTheDocument();
     expect(screen.getByText("The doctor's judgement comes first.")).toBeInTheDocument();
 
@@ -91,7 +92,7 @@ describe("settings", () => {
     const store = await freshStore();
     renderScreen(<SettingsScreen />, { store, api: apiFrom(async () => busyResponse()) });
     expect(await screen.findByText("AI is busy. Try again in a moment.")).toBeInTheDocument();
-    expect(screen.getByText("Voice is not available. Questions stay on screen as text.")).toBeInTheDocument();
+    expect(screen.getByText("Voice is not available. Questions stay as text.")).toBeInTheDocument();
   });
 
   it("can check AI status again", async () => {
@@ -106,7 +107,7 @@ describe("settings", () => {
       }),
     });
     expect(await screen.findByText("AI is not available right now.")).toBeInTheDocument();
-    expect(screen.getByText(/made-up sample/)).toBeInTheDocument();
+    expect(screen.getByText(/made-up sample/i)).toBeInTheDocument();
     const seen = calls;
     await user.click(screen.getByRole("button", { name: "Check again" }));
     expect(calls).toBeGreaterThan(seen);

@@ -59,6 +59,12 @@ export interface StoreMeta {
   updatedAt: string;
 }
 
+/** One message of the conversation a record came from. Kept on the device; never part of an AI digest. */
+export interface ConversationTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
 export interface BodyEntry {
   id: string;
   at: string;
@@ -68,6 +74,7 @@ export interface BodyEntry {
   severityAsSaid?: string;
   betterWorseAsSaid?: string;
   notes?: string;
+  conversation?: ConversationTurn[];
   createdAt: string;
   updatedAt: string;
 }
@@ -78,6 +85,7 @@ export interface ReportRecord {
   title: string;
   sourceAsSaid?: string;
   notes?: string;
+  conversation?: ConversationTurn[];
   createdAt: string;
   updatedAt: string;
 }
@@ -118,6 +126,7 @@ export interface AllergyRecord {
   substance: string;
   reactionAsSaid?: string;
   notes?: string;
+  conversation?: ConversationTurn[];
   createdAt: string;
   updatedAt: string;
 }
@@ -205,6 +214,7 @@ export interface MindCheckInRecord {
   themes: string[];
   whatHappened?: string;
   summary: string;
+  conversation?: ConversationTurn[];
   createdAt: string;
   updatedAt: string;
 }

@@ -7,7 +7,7 @@ describe("home", () => {
   it("shows the sample on the body side and opens an entry", async () => {
     const store = await sampleStore();
     renderScreen(<HomeScreen />, { store });
-    expect(await screen.findByText("This is a made-up sample, so you can look around. It is not your record.")).toBeInTheDocument();
+    expect(await screen.findByText("Made-up sample data. Not your record.")).toBeInTheDocument();
     const entry = await screen.findByRole("link", {
       name: "Subah uthte hi halka chakkar (brief lightheadedness)",
     });

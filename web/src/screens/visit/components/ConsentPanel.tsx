@@ -1,4 +1,5 @@
 import { Card } from "../../../ui/card";
+import "../../care.css";
 
 export interface ConsentPanelProps {
   idPrefix: string;
@@ -51,6 +52,8 @@ export function ConsentPanel({
         )}
 
         {showClashToggle && onClashCheckChange ? (
+          <details className="care-more">
+          <summary>Options</summary>
           <label className="visit-checkbox-row" htmlFor={clashId}>
             <input
               id={clashId}
@@ -61,6 +64,7 @@ export function ConsentPanel({
             />
             <span>Check medicine clashes for this visit</span>
           </label>
+          </details>
         ) : null}
       </div>
     </Card>

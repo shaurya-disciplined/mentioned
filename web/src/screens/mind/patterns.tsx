@@ -20,6 +20,7 @@ import { Card } from "../../ui/card";
 import { ConfirmPanel } from "../../ui/confirm";
 import { Notice } from "../../ui/notice";
 import { Screen } from "../../ui/screen";
+import "../care.css";
 import { ScrollTarget } from "../../ui/scroll-target";
 import { dayLabel, shortDayLabel, timeValue } from "../body/format";
 import { SampleNotice } from "../sample-notice";
@@ -55,6 +56,9 @@ function wireCheckIns(checkIns: readonly MindCheckInRecord[]): TaskRequestOf<"mi
   return out;
 }
 
+/** Themes and check-ins shown before "All". */
+const SHORT_LIST = 5;
+
 export function PatternsScreen() {
   const { store, api } = useScreenServices();
   const [params] = useSearchParams();
@@ -80,6 +84,8 @@ export function PatternsScreen() {
   const [pendingDelete, setPendingDelete] = useState<MindCheckInRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [showThemes, setShowThemes] = useState(false);
   const [asking, setAsking] = useState(false);
   const [observations, setObservations] = useState<Observation[] | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -101,6 +107,8 @@ export function PatternsScreen() {
   const checkInById = new Map(checkIns.map((c) => [c.id, c]));
   const open = manual === undefined ? (focus ? { id: focus, mode: "view" as const } : null) : manual;
   const openCheckIn = open ? checkInById.get(open.id) ?? null : null;
+  const openIsOlder = openCheckIn !== null && checkIns.indexOf(openCheckIn) >= SHORT_LIST;
+  const visibleCheckIns = showAll || openIsOlder ? checkIns : checkIns.slice(0, SHORT_LIST);
 
   async function askForPatterns() {
     if (!data || checkIns.length < 2 || asking) return;
@@ -164,17 +172,16 @@ export function PatternsScreen() {
   return (
     <Screen title="Patterns">
       <div className="stack">
-        {query.loading && !data ? <p role="status">Loading your check-ins.</p> : null}
+        {query.loading && !data ? <p className="working" role="status">Loading your check-ins.</p> : null}
         {query.error ? <p role="alert">{query.error.message}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         {notice ? <p role="status">{notice}</p> : null}
         {data ? <SampleNotice lifecycle={data.meta?.lifecycle} /> : null}
         <p className="muted">
-          Your check-in timeline works without AI and stays on this device. Reflections are not a diagnosis — your therapist&apos;s judgement comes first.
+          Your timeline works without AI and stays on this device. Reflections are not a diagnosis; your therapist&apos;s judgement comes first.
         </p>
 
-        <section className="stack">
-          <h2>Observations</h2>
+        <section className="stack" aria-label="Observations">
           {data && checkIns.length === 0 ? (
             <div className="stack">
               <p>No check-ins yet. Once you have a couple of check-ins, you can ask for patterns here.</p>
@@ -204,7 +211,7 @@ export function PatternsScreen() {
                 <p>Not enough clear patterns stood out across these check-ins yet.</p>
               ) : null}
               {observations && observations.length > 0 ? (
-                <ul className="list">
+                <ul className="list care-rows">
                   {observations.map((obs, index) => (
                     <li key={`${index}-${obs.checkInIds.join(",")}`}>
                       <ObservationCard
@@ -221,10 +228,10 @@ export function PatternsScreen() {
         </section>
 
         {themes.length > 0 ? (
-          <section className="stack">
+          <section className="stack care-tight">
             <h2>Themes over time</h2>
             <ul className="list theme-bars">
-              {themes.map((theme) => (
+              {(showThemes ? themes : themes.slice(0, SHORT_LIST)).map((theme) => (
                 <li key={theme.id}>
                   <p>
                     {theme.name} ({theme.count}) · <span className="muted">last seen {dayLabel(theme.lastSeenAt)}</span>
@@ -238,18 +245,26 @@ export function PatternsScreen() {
                 </li>
               ))}
             </ul>
+            {themes.length > SHORT_LIST ? (
+              <Button
+                className="button-subtle"
+                aria-expanded={showThemes}
+                onClick={() => setShowThemes((value) => !value)}
+              >
+                {showThemes ? "Fewer themes" : `All ${themes.length} themes`}
+              </Button>
+            ) : null}
           </section>
         ) : null}
 
-        <section className="stack">
+        <section className="stack care-tight">
           <h2>Check-in timeline</h2>
           {data && checkIns.length === 0 ? <p>No check-ins are stored yet.</p> : null}
-          <ul className="list">
-            {checkIns.map((checkIn) => {
+          <ul className="list care-rows">
+            {visibleCheckIns.map((checkIn) => {
               const metaParts = [
                 dayLabel(checkIn.at),
                 checkIn.mood ? `Mood: ${checkIn.mood}` : null,
-                checkIn.themes.length > 0 ? `Themes: ${checkIn.themes.join(", ")}` : null,
               ].filter(Boolean);
 
               return (
@@ -331,6 +346,15 @@ export function PatternsScreen() {
               );
             })}
           </ul>
+          {checkIns.length > SHORT_LIST && !openIsOlder ? (
+            <Button
+              className="button-subtle"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((value) => !value)}
+            >
+              {showAll ? "Fewer check-ins" : `All ${checkIns.length} check-ins`}
+            </Button>
+          ) : null}
         </section>
       </div>
     </Screen>

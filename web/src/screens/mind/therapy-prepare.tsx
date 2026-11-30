@@ -91,6 +91,7 @@ export function TherapyPreparePanel({
     captureDeps,
   });
   const [voiceActive, setVoiceActive] = useState(false);
+  const voiceRunning = voiceState.status === "recording" || voiceState.status === "starting";
 
   async function handleCreateSubmit(event: FormEvent) {
     event.preventDefault();
@@ -158,7 +159,7 @@ export function TherapyPreparePanel({
     onRemove: (id: string) => Promise<void>,
   ) {
     return (
-      <ul className="list">
+      <ul className="list care-rows">
         {items.map((item) => {
           const itemKey = `${keyPrefix}:${item.id}`;
           return (
@@ -200,7 +201,7 @@ export function TherapyPreparePanel({
               ) : (
                 <div className="mind-row-between">
                   <span>{item.text}</span>
-                  <div className="row">
+                  <div className="row care-actions">
                     <Button
                       onClick={() => {
                         setEditingKey(itemKey);
@@ -221,21 +222,13 @@ export function TherapyPreparePanel({
   }
 
   return (
-    <div className="stack">
-      <Card>
-        <div className="stack">
-          <div className="mind-row-between">
-            <h2>Choose or create a session</h2>
-            <Button onClick={() => setShowNewForm((v) => !v)}>
-              {showNewForm ? "Close form" : "+ New session"}
-            </Button>
-          </div>
-
+    <div className="stack care-page">
+        <div className="stack care-tight">
           {sessions.length > 0 ? (
-            <div className="field">
-              <label htmlFor="therapy-session-select">Therapy session</label>
+            <div className="care-picker">
               <select
                 id="therapy-session-select"
+                aria-label="Therapy session"
                 value={selectedSession?.id ?? ""}
                 onChange={(e) => onSelectSession(e.target.value)}
               >
@@ -245,14 +238,18 @@ export function TherapyPreparePanel({
                   </option>
                 ))}
               </select>
+              <Button className="button-subtle" onClick={() => setShowNewForm((v) => !v)}>
+                {showNewForm ? "Close form" : "+ New session"}
+              </Button>
             </div>
-          ) : (
-            <p className="muted">No therapy sessions yet. Create your upcoming session below.</p>
-          )}
+          ) : null}
 
           {selectedSession && !editingMeta ? (
+            <details className="care-more">
+            <summary>Session options</summary>
             <div className="row">
               <Button
+                className="button-subtle"
                 onClick={() => {
                   setMetaTitle(selectedSession.title);
                   setMetaDate(dayInputValue(selectedSession.scheduledAt ?? selectedSession.at));
@@ -261,10 +258,11 @@ export function TherapyPreparePanel({
               >
                 Edit session details
               </Button>
-              <Button className="button-danger" onClick={() => setConfirmDelete(true)}>
+              <Button className="button-subtle" onClick={() => setConfirmDelete(true)}>
                 Delete session
               </Button>
             </div>
+            </details>
           ) : null}
 
           {selectedSession && editingMeta ? (
@@ -298,7 +296,7 @@ export function TherapyPreparePanel({
                 >
                   Save session details
                 </Button>
-                <Button onClick={() => setEditingMeta(false)}>Cancel</Button>
+                <Button className="button-subtle" onClick={() => setEditingMeta(false)}>Cancel</Button>
               </div>
             </div>
           ) : null}
@@ -338,7 +336,6 @@ export function TherapyPreparePanel({
             </form>
           ) : null}
         </div>
-      </Card>
 
       {selectedSession ? (
         <>
@@ -348,11 +345,15 @@ export function TherapyPreparePanel({
                 <div>
                   <h2>Therapy brief</h2>
                   <p className="muted">
-                    Built from your Mind check-ins and current medicine list. What to bring up and your own topics stay as your session checklist.
+                    From your Mind check-ins and current medicine list.
                   </p>
                 </div>
                 <div className="row">
-                  <Button disabled={loadingBrief} onClick={() => void onGenerateBrief(hasAnyBrief)}>
+                  <Button
+                    className={hasAnyBrief || selectedSession.status === "completed" ? "button-subtle" : "button-primary"}
+                    disabled={loadingBrief}
+                    onClick={() => void onGenerateBrief(hasAnyBrief)}
+                  >
                     {loadingBrief
                       ? "Updating brief..."
                       : hasAnyBrief
@@ -360,7 +361,7 @@ export function TherapyPreparePanel({
                         : "Create brief from history"}
                   </Button>
                   {selectedSession.status !== "completed" ? (
-                    <Button className="button-primary" onClick={onContinueToRecord}>
+                    <Button className={hasAnyBrief ? "button-primary" : "button-subtle"} onClick={onContinueToRecord}>
                       Consent &amp; record
                     </Button>
                   ) : null}
@@ -370,11 +371,7 @@ export function TherapyPreparePanel({
               {briefNotice ? <Notice>{briefNotice}</Notice> : null}
               {briefError ? <Notice>{briefError.message}</Notice> : null}
 
-              {!hasAnyBrief ? (
-                <p className="muted">
-                  No topics yet. Create a brief from your check-ins and current medicines, or add your own topic below.
-                </p>
-              ) : (
+              {!hasAnyBrief ? null : (
                 <div className="stack">
                   {plannedTopics.length > 0 ? (
                     <section aria-label="What to bring up">
@@ -384,24 +381,28 @@ export function TherapyPreparePanel({
                   ) : null}
                   {briefInfo.sinceLastSession.length > 0 ? (
                     <section aria-label="What happened since last time">
-                      <h3>What happened since last time</h3>
+                      <details className="care-more">
+                      <summary>What happened since last time ({briefInfo.sinceLastSession.length})</summary>
                       {renderEditableList(
                         briefInfo.sinceLastSession,
                         "since",
                         (id, text) => onEditBriefInfoItem("sinceLastSession", id, text),
                         (id) => onRemoveBriefInfoItem("sinceLastSession", id),
                       )}
+                      </details>
                     </section>
                   ) : null}
                   {briefInfo.tried.length > 0 ? (
                     <section aria-label="What was tried">
-                      <h3>What was tried</h3>
+                      <details className="care-more">
+                      <summary>What was tried ({briefInfo.tried.length})</summary>
                       {renderEditableList(
                         briefInfo.tried,
                         "tried",
                         (id, text) => onEditBriefInfoItem("tried", id, text),
                         (id) => onRemoveBriefInfoItem("tried", id),
                       )}
+                      </details>
                     </section>
                   ) : null}
                 </div>
@@ -409,11 +410,17 @@ export function TherapyPreparePanel({
             </div>
           </Card>
 
-          <Card>
-            <form className="stack" onSubmit={(e) => void handleAddSubmit(e)}>
-              <h2>Add your own topic</h2>
+          <details
+            className="disclosure"
+            onToggle={(event) => {
+              // A running microphone keeps its Stop control in view.
+              if (voiceRunning && !event.currentTarget.open) event.currentTarget.open = true;
+            }}
+          >
+            <summary>Add your own topic</summary>
+            <form className="stack care-tight" onSubmit={(e) => void handleAddSubmit(e)}>
               <div className="row">
-                {voiceState.status === "recording" || voiceState.status === "starting" ? (
+                {voiceRunning ? (
                   <Button className="button-primary" onClick={() => void handleStopVoice()}>
                     Stop voice note
                   </Button>
@@ -447,14 +454,13 @@ export function TherapyPreparePanel({
                 ) : null}
               </div>
             </form>
-          </Card>
+          </details>
         </>
       ) : null}
 
       {priorTriedSessions.length > 0 ? (
-        <Card>
-          <div className="stack">
-            <h2>Suggested to try from earlier sessions</h2>
+        <details className="disclosure">
+            <summary>Suggested to try from earlier sessions</summary>
             <ul className="list">
               {priorTriedSessions.flatMap((sess) =>
                 sess.suggestedToTry.map((item) => (
@@ -469,8 +475,7 @@ export function TherapyPreparePanel({
                 )),
               )}
             </ul>
-          </div>
-        </Card>
+        </details>
       ) : null}
     </div>
   );

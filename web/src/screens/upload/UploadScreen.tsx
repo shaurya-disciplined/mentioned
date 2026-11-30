@@ -16,10 +16,9 @@ import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { LimitNote } from "../../ui/field";
 import { DEMO_SHORT_TEXT_MAX } from "../../ui/limits";
+import { MomAvatar } from "../../ui/mom";
 import { Notice } from "../../ui/notice";
-import { Screen } from "../../ui/screen";
 import { EarlyClashesPreview } from "../visit/components/CatchReportView";
-import { ConsentPanel } from "../visit/components/ConsentPanel";
 import { useResearchMode } from "../visit/components/ResearchNote";
 import { VisitOutcomeSection } from "../visit/components/VisitOutcomeSection";
 import {
@@ -35,6 +34,7 @@ import {
   type VisitProcessingStep,
 } from "../visit/logic";
 import "../visit/visit.css";
+import "./upload.css";
 
 export interface UploadScreenProps {
   store?: HealthStore;
@@ -88,6 +88,7 @@ export function UploadScreen({
   });
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
   const [consentAt, setConsentAt] = useState<string | undefined>(undefined);
   const [visitChoiceOverride, setVisitChoiceOverride] = useState<string | null>(null);
@@ -329,7 +330,11 @@ export function UploadScreen({
       : null;
 
   return (
-    <Screen title="Upload">
+    <section className="screen upload">
+      <header className="upload-hello">
+        <MomAvatar state={progressText ? "thinking" : "idle"} />
+        <h1>Upload</h1>
+      </header>
       {error ? (
         <Card>
           <div className="visit-col">
@@ -342,126 +347,134 @@ export function UploadScreen({
           </div>
         </Card>
       ) : loading && !data ? (
-        <Card>
-          <Notice>Loading your visits...</Notice>
-        </Card>
+        <Notice>Loading your visits...</Notice>
       ) : (
         <div className="visit-stack">
-          <Card>
-            <div className="visit-col">
-              <h2 className="visit-card-title">1. Choose an audio recording</h2>
-              <p className="visit-muted">
-                Pick a visit recording you made earlier (M4A, MP3, WAV, WebM, or OGG, up to 20
-                minutes). Your audio stays on your device except for transcription.
-              </p>
-              <label className="visit-label" htmlFor="upload-recording-input">
-                Audio file
-                <input
-                  id="upload-recording-input"
-                  className="visit-file-input"
-                  type="file"
-                  accept="audio/*"
-                  disabled={processing}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    setSelectedFile(file);
-                    setUploadErrorMessage(null);
-                  }}
+          <div className="upload-box">
+            <div className={selectedFile ? "upload-drop has-file" : "upload-drop"} data-over={dragOver}>
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 16V4m0 0L7 9m5-5 5 5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
+              </svg>
+              <label className="upload-drop-title" htmlFor="upload-recording-input">
+                Audio file
               </label>
-              {selectedFile ? (
-                <p className="visit-muted">
-                  Selected: <strong>{selectedFile.name}</strong> (
-                  {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
-                </p>
-              ) : null}
+              <p id="upload-hint" className="upload-hint">
+                {selectedFile
+                  ? `${selectedFile.name} · ${Math.max(1, Math.round(selectedFile.size / 1024))} KB`
+                  : "Drop it here or tap to pick. Up to 20 minutes."}
+              </p>
+              {/* The real file input covers the whole area, so tap, keyboard and drop all work natively. */}
+              <input
+                id="upload-recording-input"
+                className="upload-input"
+                type="file"
+                accept="audio/*"
+                aria-describedby="upload-hint upload-privacy"
+                disabled={processing}
+                onDragEnter={() => setDragOver(true)}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={() => setDragOver(false)}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setSelectedFile(file);
+                  setUploadErrorMessage(null);
+                }}
+              />
             </div>
-          </Card>
 
-          <ConsentPanel
-            idPrefix="upload"
-            heading="2. Doctor recording consent"
-            consentChecked={consentChecked}
-            consentAt={consentAt}
-            onConsentChange={handleConsentChange}
-            disabled={processing}
-          />
-
-          <Card>
-            <div className="visit-col">
-              <h2 className="visit-card-title">3. Choose which visit this belongs to</h2>
-              <label className="visit-label" htmlFor="upload-visit-choice">
-                Visit
-                <select
-                  id="upload-visit-choice"
-                  className="visit-select"
-                  value={visitChoice}
-                  disabled={processing}
-                  onChange={(e) => setVisitChoiceOverride(e.target.value)}
-                >
-                  <option value="new">Create a new visit</option>
-                  {(data?.visits ?? []).map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.title} ({v.at.slice(0, 10)} · {v.status.replace("_", " ")})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {visitChoice === "new" ? (
-                <div className="visit-col">
-                  <label className="visit-label" htmlFor="upload-visit-title">
-                    New visit title
-                    <input
-                      id="upload-visit-title"
-                      className="visit-input"
-                      type="text"
-                      value={newVisitTitle}
-                      maxLength={DEMO_SHORT_TEXT_MAX}
-                      disabled={processing}
-                      onChange={(e) => setNewVisitTitle(e.target.value)}
-                    />
-                    <LimitNote length={newVisitTitle.length} max={DEMO_SHORT_TEXT_MAX} />
-                  </label>
-                  <label className="visit-label" htmlFor="upload-visit-date">
-                    Visit date
-                    <input
-                      id="upload-visit-date"
-                      className="visit-input"
-                      type="date"
-                      value={newVisitDate}
-                      disabled={processing}
-                      onChange={(e) => setNewVisitDate(e.target.value)}
-                    />
-                  </label>
-                </div>
-              ) : null}
-
-              <div className="visit-row">
-                <Button
-                  className="button-primary"
-                  disabled={!canStart}
-                  onClick={() => void handleUploadAndProcess()}
-                >
-                  {processing ? "Transcribing..." : "Transcribe and check visit"}
-                </Button>
+            <div className="upload-row upload-consent">
+              <input
+                id="upload-consent"
+                type="checkbox"
+                aria-describedby="upload-consent-note"
+                checked={consentChecked}
+                disabled={processing}
+                onChange={(e) => handleConsentChange(e.target.checked)}
+              />
+              <div>
+                <label htmlFor="upload-consent">I asked my doctor and they agreed to recording.</label>
+                <p id="upload-consent-note" className="upload-note">
+                  {consentChecked && consentAt
+                    ? `Consent confirmed at ${new Date(consentAt).toLocaleString()}.`
+                    : "Needed before transcribing."}
+                </p>
               </div>
-
-              {progressText ? (
-                <p className="notice" role="status" data-testid="upload-processing-step">
-                  {progressText}
-                </p>
-              ) : null}
-
-              {processing ? <EarlyClashesPreview summary={earlyClashes} /> : null}
-
-              {uploadErrorMessage ? (
-                <div className="visit-callout" role="alert">
-                  <Notice>{uploadErrorMessage}</Notice>
-                </div>
-              ) : null}
             </div>
-          </Card>
+
+            <label className="upload-row" htmlFor="upload-visit-choice">
+              <span>Visit</span>
+              <select
+                id="upload-visit-choice"
+                value={visitChoice}
+                disabled={processing}
+                onChange={(e) => setVisitChoiceOverride(e.target.value)}
+              >
+                <option value="new">New visit</option>
+                {(data?.visits ?? []).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.title} ({v.at.slice(0, 10)} · {v.status.replace("_", " ")})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {visitChoice === "new" ? (
+              <>
+                <label className="upload-row" htmlFor="upload-visit-title">
+                  <span>New visit title</span>
+                  <input
+                    id="upload-visit-title"
+                    type="text"
+                    value={newVisitTitle}
+                    maxLength={DEMO_SHORT_TEXT_MAX}
+                    disabled={processing}
+                    onChange={(e) => setNewVisitTitle(e.target.value)}
+                  />
+                  <LimitNote length={newVisitTitle.length} max={DEMO_SHORT_TEXT_MAX} />
+                </label>
+                <label className="upload-row" htmlFor="upload-visit-date">
+                  <span>Visit date</span>
+                  <input
+                    id="upload-visit-date"
+                    type="date"
+                    value={newVisitDate}
+                    disabled={processing}
+                    onChange={(e) => setNewVisitDate(e.target.value)}
+                  />
+                </label>
+              </>
+            ) : null}
+
+            <div className="upload-send">
+              <p id="upload-privacy" className="upload-note">
+                Your audio stays on your device except for transcription.
+              </p>
+              <Button className="button-primary" disabled={!canStart} onClick={() => void handleUploadAndProcess()}>
+                {processing ? "Transcribing..." : "Transcribe and check visit"}
+              </Button>
+            </div>
+          </div>
+
+          {progressText ? (
+            <p className="notice working" role="status" data-testid="upload-processing-step">
+              {progressText}
+            </p>
+          ) : null}
+
+          {processing ? <EarlyClashesPreview summary={earlyClashes} /> : null}
+
+          {uploadErrorMessage ? (
+            <div className="visit-callout" role="alert">
+              <Notice>{uploadErrorMessage}</Notice>
+            </div>
+          ) : null}
 
           {outcome ? (
             <div className="visit-stack">
@@ -500,6 +513,6 @@ export function UploadScreen({
           ) : null}
         </div>
       )}
-    </Screen>
+    </section>
   );
 }

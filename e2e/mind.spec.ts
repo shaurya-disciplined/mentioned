@@ -30,7 +30,7 @@ test("mind check-in with fake microphone saves a check-in", async ({ page }) => 
   test.setTimeout(90_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Mind" }).click();
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Mind check-in" }).click();
+  await page.getByRole("link", { name: "Talk to Mom" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Mind check-in" })).toBeVisible();
 
   const record = page.getByRole("button", { name: "Record" });
@@ -68,5 +68,5 @@ test("mind check-in with fake microphone saves a check-in", async ({ page }) => 
   ).toBeVisible({ timeout: 30_000 });
 
   await page.goto("/patterns");
-  await expect(page.getByText(/Check-in noted: Walked for twenty minutes after dinner/)).toBeVisible();
+  await expect(page.getByRole("main").getByText(/Check-in noted: Walked for twenty minutes after dinner/)).toBeVisible();
 });

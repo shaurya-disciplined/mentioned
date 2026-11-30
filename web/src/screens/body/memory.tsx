@@ -125,7 +125,7 @@ export function MemoryScreen() {
   return (
     <Screen title="Memory">
       <div className="stack">
-        {query.loading && !data ? <p role="status">Loading your records.</p> : null}
+        {query.loading && !data ? <p className="working" role="status">Loading your records.</p> : null}
         {query.error ? <p role="alert">{query.error.message}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         {notice ? <p role="status">{notice}</p> : null}

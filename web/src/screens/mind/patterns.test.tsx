@@ -113,7 +113,7 @@ describe("patterns", () => {
     renderScreen(<PatternsScreen />, { store, api, section: "mind", path: "/patterns" });
 
     expect(
-      await screen.findByText("This is a made-up sample, so you can look around. It is not your record."),
+      await screen.findByText("Made-up sample data. Not your record."),
     ).toBeInTheDocument();
 
     const firstEdit = screen.getAllByRole("button", { name: /^Edit check-in/ })[0]!;

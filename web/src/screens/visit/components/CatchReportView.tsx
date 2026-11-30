@@ -138,7 +138,7 @@ export function CatchReportView({
     <div className="visit-stack" data-testid="catch-report">
       <div className="visit-callout visit-callout-strong">
         <h2 className="visit-card-title">Before you leave</h2>
-        <p className="catch-mom-line">Kuch reh toh nahi gaya? Here is what didn't come up yet.</p>
+        <p className="catch-mom-line">Kuch reh toh nahi gaya?</p>
         <p style={{ margin: 0 }}>{DOCTORS_JUDGEMENT_NOTE}</p>
         <ReadAloudButton
           language={language}
@@ -390,16 +390,16 @@ export function CatchReportView({
                     </ul>
                   ) : null}
                   {reconciled.notCovered.length > 0 ? (
-                    <ul
-                      className="visit-list"
-                      style={{ marginTop: unresolvedMedicines.length > 0 ? "var(--space-2)" : 0 }}
-                    >
+                    <details className="care-more">
+                    <summary>Pairs not covered by the data ({reconciled.notCovered.length})</summary>
+                    <ul className="visit-list">
                       {reconciled.notCovered.map((pair, idx) => (
                         <li key={`${pair.genericA}-${pair.genericB}-${idx}`} className="visit-item">
                           {describeUncheckedPair(pair)}
                         </li>
                       ))}
                     </ul>
+                    </details>
                   ) : null}
                 </div>
               ) : null}
@@ -562,14 +562,10 @@ export function CatchReportView({
       ) : null}
 
       {/* 5. Better answers using your history */}
+      {reconciled.betterAnswers.length > 0 ? (
       <Card>
         <div className="visit-col">
           <h3 className="visit-section-heading">5. Better answers using your history</h3>
-          {reconciled.betterAnswers.length === 0 ? (
-            <p className="visit-muted">
-              No extra history follow-ups noted for this visit.
-            </p>
-          ) : (
             <ul className="visit-list" data-testid="better-answers-list">
               {reconciled.betterAnswers.map((ans) => (
                 <li key={`${ans.questionId}-${ans.historyId}`} className="visit-item">
@@ -579,9 +575,9 @@ export function CatchReportView({
                 </li>
               ))}
             </ul>
-          )}
         </div>
       </Card>
+      ) : null}
 
       <AfterVisitSection
         afterData={afterData}

@@ -130,6 +130,7 @@ export function CheckInEditorCard({
       ...(nextStress ? { stress: truncateSafe(nextStress, SHORT_TEXT_MAX_CHARS) } : {}),
       themes: parseThemesInput(themes),
       ...(nextWhat ? { whatHappened: truncateSafe(nextWhat, TEXT_MAX_CHARS) } : {}),
+      ...(checkIn.conversation ? { conversation: checkIn.conversation } : {}),
       createdAt: checkIn.createdAt,
       updatedAt: now(),
     };

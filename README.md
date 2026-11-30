@@ -19,13 +19,13 @@ Open **http://localhost:3000**. With no `.env` or local keys, Docker relays AI r
 
 ## 5-minute judge path
 
-1. **Home, Memory & Medicines *(on-device)*:** Open **Home**, **Memory**, and **Medicines** on the untouched sample.
+1. **Home, threads & Medicines *(on-device)*:** On **Home**, tap **Talk to Mom**. The side panel (the menu button on a phone) lists every past conversation as a thread. Open one, and **Edit or delete** takes you to its record in **Memory**. Then open **Medicines** from the side panel.
    See recent entries, **Next visit**, and **Listed clash** cards (`Telma 40` + `Combiflam` Moderate clash via **DDInter 2.0**).
-2. **Upload + Visit *(uses AI; no microphone needed)*:** In **Upload**, pick [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav), tick **"I asked my doctor and they agreed to recording."**, choose **Physician follow-up — lab review & BP check**, tap **Transcribe and check visit** → **Open in Visit**.
+2. **Upload + Visit *(uses AI; no microphone needed)*:** Tap the **paperclip** in the Body chat to open **Upload**, pick [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav), tick **"I asked my doctor and they agreed to recording."**, choose **Physician follow-up — lab review & BP check**, tap **Transcribe and check visit** → **Open in Visit**.
    See **Before you leave** (3 Moderate clashes, unmentioned items, all 4 open brief questions; wording varies) and **After the visit** notes.
-3. **Tell *(uses AI for voice/follow-ups)*:** In **Tell**, tap **Record**/**Stop** or type in **Your words** → **Send**.
+3. **Talk *(uses AI for voice/follow-ups)*:** In the Body chat (**New chat**), tap **Record**/**Stop** or type in **Your words** → **Send**.
    After the follow-ups, the record saves on your device and you confirm any new medicine. If AI is busy or off: **Retry** or **Save as a plain note**.
-4. **Mind *(timeline is on-device; check-in, Patterns, and Therapy use AI)*:** Tap **Mind** (the Body / Mind switch: top of the page on a phone, left rail on a laptop), then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
+4. **Mind *(timeline is on-device; check-in, Patterns, and Therapy use AI)*:** Tap **Mind** (the Body / Mind switch in the side panel; on a phone, open it with the menu button) to start a **Mind check-in**, or open **Patterns** (**Look for patterns**), or **Therapy session**.
    See the check-in conversation, observations with **Themes over time**, and the therapy brief.
 5. **Settings *(on-device)*:** Open **Settings** to switch **English** / **Hindi** / **Hinglish**, toggle voice/clash checks, or **Export** / **Restore sample**.
    See AI/voice availability, JSON export, and sample reset controls.
@@ -50,7 +50,7 @@ In Docker Compose, `HOSTED_API_URL` defaults to `https://mentioned-web.pages.dev
 
 ### Optional voice output (`SARVAM_API_KEY`)
 - Without `SARVAM_API_KEY` on the serving server, **Settings** shows `"Voice is not available. Questions stay on screen as text."`, and Tell / Mind check-in display questions as text.
-- With `SARVAM_API_KEY` and **Speak questions when voice is available** enabled in Settings, interview questions are spoken using Sarvam TTS (`bulbul:v3`).
+- With `SARVAM_API_KEY` and **Speak questions** enabled in Settings, interview questions are spoken using Sarvam TTS (`bulbul:v3`).
 
 ---
 
@@ -81,7 +81,8 @@ See [`fixtures/README.md`](fixtures/README.md) for the full transcript and all o
 
 Navigation is at the **top** of the page: the **Body | Mind** switch on the top right updates the primary links directly below it (tapping **Mind** only changes those links; it does not open a Mind page).
 
-- **Home (Body):** Shows *"Just mention it"* (goes to **Tell**), **Recent entries**, and **Next visit** (**Open visit**).
+- **Home (Body):** The story of one visit on a thread, holding your real records: *"Just mention it"* or **Talk to Mom** (both open the chat), your latest entries, and the next visit (**Open visit**).
+- **Threads:** Every chat that saves a record keeps its messages on that record, on this device. Open it from the side panel. Deleting the record deletes its messages. **New chat** asks first if something isn't saved.
 - **Tell:** Tap **Record** (speak, then **Stop**) or type in **Your words** and tap **Send**. After follow-ups finish, your record saves locally; if you mentioned a medicine not yet on your list, confirm with **Save this match**, **Use \<name\>**, **Save the name as typed**, or **Leave this off the list**. Tap **Another mention** to start a new entry.
 - **Medicines:** View **Listed clash** cards (with **DDInter 2.0** links and *"Ask your doctor..."* guidance) and **Other results (N)** disclosure. Add a medicine and tap **Check this medicine**, or **Edit** / **Delete** existing items.
 - **Memory:** Filter the timeline with **Symptoms**, **Medicines**, **Visits**, and **Reports**, or **View** / **Edit** / **Delete** any record and **Allergies**.
@@ -94,13 +95,13 @@ Navigation is at the **top** of the page: the **Body | Mind** switch on the top 
   - **Mind check-in:** Speak (**Record** / **Stop**) or type in **Your words** (**Send**). Saves mood, sleep, energy, stress, themes, and summary locally.
   - **Patterns:** Tap **Look for patterns** to see observations with compact check-in date chips (tap **+N more** if an observation links more than 3 check-ins), **Themes over time**, and the full **Check-in timeline** (**View**, **Edit**, **Delete**).
   - **Therapy session:** Create or choose a session (**+ New session** / **Create brief from history**), confirm therapist consent (**"I asked my therapist and they agreed to recording."**), **Start recording**, check **Pause check**, and **End session** for **Session notes**, **Topics not reached**, **What your therapist suggested trying**, and a **Reflection prompt**.
-- **Settings:** Change language (**English**, **Hindi**, **Hinglish**), toggle **Speak questions when voice is available** or **Check medicine clashes**, **Export** JSON, **Start fresh**, **Delete everything**, **Restore sample**, or **Check again**.
+- **Settings:** Change language (**English**, **Hindi**, **Hinglish**), toggle **Speak questions** or **Check medicine clashes**, **Export** JSON, **Start fresh**, **Delete everything**, **Restore sample**, or **Check again**.
 
 ---
 
 ## Sample profile and starting fresh
 
-- On first run in a fresh browser, Mentioned seeds a fictional 6-week diary (`core/store/sample-profile.ts`) in Hinglish, marked with: *"This is a made-up sample, so you can look around. It is not your record."*
+- On first run in a fresh browser, Mentioned seeds a fictional 6-week diary (`core/store/sample-profile.ts`) in Hinglish, marked with: *"Made-up sample data. Not your record."* Sample threads show a summary only, because there was no real conversation to keep.
   - Current medicines: `Thyronorm 50mcg`, `Telma 40`, `Combiflam` (`Telma 40` + `Combiflam` triggers a real Moderate clash).
   - Stopped medicines: `Pan D` (10-day course), `Azithral 500mg` (5-day course).
   - Allergy: `Amoxicillin` (hives).

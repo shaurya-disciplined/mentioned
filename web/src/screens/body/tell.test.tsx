@@ -247,6 +247,30 @@ describe("tell", () => {
     expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
   }, 20_000);
 
+  it("keeps what the person types while the reply is on its way", async () => {
+    const user = userEvent.setup();
+    const store = await freshStore();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const api = apiFrom(async (url) => {
+      if (url !== "/api/tell/turn") return jsonResponse(200, { ai: true, voice: false });
+      await gate;
+      return questionResponse();
+    });
+    renderTell(store, api);
+    const box = await screen.findByRole("textbox", { name: "Your words" });
+    await user.type(box, "Knee started Monday");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Thinking")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "It is mild");
+    act(() => release());
+    expect(await screen.findByText("What else should your doctor know?")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Your words" })).toHaveValue("It is mild");
+    expect(screen.queryByText("Thinking")).not.toBeInTheDocument();
+  });
+
   it("does not advance on silence or a blank send", async () => {
     const user = userEvent.setup();
     const store = await freshStore();
@@ -846,7 +870,8 @@ describe("tell", () => {
     );
     void user.click(screen.getByRole("button", { name: "Stop" }));
     expect(await screen.findByText("Checking the final words.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Stop" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Checking..." })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Stop" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
     gate.open?.();

@@ -20,6 +20,7 @@ export function TextField({
   multiline = false,
   type = "text",
   maxLength,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -28,6 +29,7 @@ export function TextField({
   multiline?: boolean;
   type?: "text" | "date";
   maxLength?: number;
+  placeholder?: string;
 }) {
   const limit =
     type === "date" ? undefined : (maxLength ?? (multiline ? DEMO_LONG_TEXT_MAX : DEMO_SHORT_TEXT_MAX));
@@ -35,6 +37,7 @@ export function TextField({
     id,
     value,
     maxLength: limit,
+    ...(placeholder ? { placeholder } : {}),
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
   return (

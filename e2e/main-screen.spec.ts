@@ -26,10 +26,16 @@ for (const viewport of [
       await expect(page.getByText("Just mention it.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Body" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Mind" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Tell" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Talk to Mom" })).toHaveAttribute("href", "/tell");
       await page.getByRole("button", { name: "Mind" }).click();
+      await expect(page.getByRole("link", { name: "Talk to Mom" })).toHaveAttribute("href", "/mind");
+      await page.getByRole("link", { name: "Talk to Mom" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Mind check-in" })).toBeAttached();
+      await expect(page.getByRole("button", { name: "Record" })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Your words" })).toBeVisible();
+      if (viewport.width < 800) await page.getByRole("button", { name: "Open the side panel" }).click();
       const primary = page.getByRole("navigation", { name: "Primary" });
-      await expect(primary.getByRole("link", { name: "Mind check-in" })).toBeVisible();
+      await expect(primary.getByRole("link", { name: "Therapy session" })).toBeVisible();
       await expect(primary.getByRole("link", { name: "Patterns" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Tell" })).toHaveCount(0);
       const fits = await page.evaluate(() => {

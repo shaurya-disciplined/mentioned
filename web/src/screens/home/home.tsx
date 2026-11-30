@@ -30,7 +30,7 @@ function newest(briefs: readonly VisitBriefRecord[]): VisitBriefRecord | null {
 
 /*
   Home tells the whole story once, the way every Indian mom asks it at the door: "kuch reh toh nahi gaya?"
-  Four chapters on one thread, each holding your real records. The thread ties a knot as you reach each one.
+  Mom holds the end of a red thread (a kalava). It runs down four short beats and ties a knot at each one.
 */
 export function HomeScreen() {
   const section = useSection();
@@ -67,16 +67,13 @@ export function HomeScreen() {
     ? ((data?.catchBriefs ?? []).find((brief) => brief.id === latestCatch.briefId) ?? newest(data?.catchBriefs ?? []))
     : null;
 
+  const sample = data ? <SampleNotice lifecycle={data.meta?.lifecycle} /> : null;
+
   return (
     <section className="screen home">
       <h1 className="visually-hidden">Home</h1>
-      {loading && !data ? <p role="status">Loading your records.</p> : null}
+      {loading && !data ? <p className="working" role="status">Loading your records.</p> : null}
       {error ? <p role="alert">{error.message}</p> : null}
-      {data ? (
-        <div className="home-sample">
-          <SampleNotice lifecycle={data.meta?.lifecycle} />
-        </div>
-      ) : null}
       {section === "body" ? (
         <BodyStory
           entries={data?.entries ?? []}
@@ -86,6 +83,7 @@ export function HomeScreen() {
           catchBrief={catchBrief}
           clock={clock}
           ready={Boolean(data)}
+          sample={sample}
         />
       ) : (
         <MindStory
@@ -94,35 +92,44 @@ export function HomeScreen() {
           nextSession={nextSession}
           clock={clock}
           ready={Boolean(data)}
+          sample={sample}
         />
       )}
     </section>
   );
 }
 
-/* The opening: Mom at the door with her question, and the one action. */
+/* The opening: Mom at the door with her question, holding the end of the thread. One line, one action. */
 function Doorway({
   question,
+  accent,
   bubble,
   promise,
-  lede,
   action,
+  sample,
 }: {
   question: string;
+  /* The last word of the question, set in the thread colour. */
+  accent: string;
   bubble: string;
   promise: string;
-  lede: string;
   action: ReactNode;
+  sample: ReactNode;
 }) {
   const words = question.split(" ");
   return (
     <div className="doorway">
       <div className="doorway-words">
+        {sample}
         <p className="doorway-question">
           <span className="visually-hidden">{question}</span>
           <span aria-hidden="true">
             {words.map((word, index) => (
-              <span key={`${word}-${index}`} className="doorway-word" style={{ animationDelay: `${120 + index * 90}ms` }}>
+              <span
+                key={`${word}-${index}`}
+                className={word === accent ? "doorway-word doorway-accent" : "doorway-word"}
+                style={{ animationDelay: `${120 + index * 90}ms` }}
+              >
                 {word}
                 {index < words.length - 1 ? " " : ""}
               </span>
@@ -130,7 +137,6 @@ function Doorway({
           </span>
         </p>
         <p className="doorway-promise">{promise}</p>
-        <p className="doorway-lede">{lede}</p>
         <div className="doorway-action">{action}</div>
       </div>
       <div className="doorway-mom">
@@ -151,6 +157,7 @@ function BodyStory({
   catchBrief,
   clock,
   ready,
+  sample,
 }: {
   entries: BodyEntry[];
   nextVisit: VisitRecord | null;
@@ -159,6 +166,7 @@ function BodyStory({
   catchBrief: VisitBriefRecord | null;
   clock: string;
   ready: boolean;
+  sample: ReactNode;
 }) {
   const recent = entries.slice(0, 3);
   const briefItems = nextBrief?.items ?? [];
@@ -176,26 +184,19 @@ function BodyStory({
     <>
       <Doorway
         question="Kuch reh toh nahi gaya?"
+        accent="gaya?"
         bubble="Beta, doctor ko sab bataya?"
-        promise="Mom asks it at the door. Mentioned asks it at the doctor's, before you leave."
-        lede="Mention a symptom, a medicine or a worry the moment it happens. Mentioned keeps your words, carries them into the visit, and catches what went unsaid."
+        promise="Mom asks it at the door. Mentioned asks it at the doctor's."
+        sample={sample}
         action={
-          <>
-            <Link className="button mic-link" to="/tell" viewTransition>
-              <MicIcon className="mic-link-icon" />
-              Just mention it
-            </Link>
-            <p className="home-hero-hint">Speak or type, in English, Hindi or Hinglish.</p>
-          </>
+          <Link className="button mic-link" to="/tell" viewTransition>
+            <MicIcon className="mic-link-icon" />
+            Just mention it
+          </Link>
         }
       />
       <StoryThread label="The story of one visit">
-        <Chapter
-          n={1}
-          tone="night"
-          title="3 AM. It happens."
-          lede="Not in the clinic. After a late dinner, on the stairs, half asleep. Say it then, in whatever language comes first."
-        >
+        <Chapter tone="night" title="3 AM." lede="It happens at home, not in the clinic. Say it then.">
           <div className="chapter-split">
             <MentionDial times={entries.map((entry) => entry.at)} />
             {recent[0] ? (
@@ -206,12 +207,7 @@ function BodyStory({
             ) : null}
           </div>
         </Chapter>
-        <Chapter
-          n={2}
-          tone="haldi"
-          title="It keeps your words."
-          lede="Jhunjhuni stays jhunjhuni. It asks what a good nurse would (since when, how bad, what helps) and saves it with the date."
-        >
+        <Chapter tone="haldi" title="Kept." lede="Your words, in your language, with the date.">
           {entries.length === 0 && ready ? (
             <p>Nothing here yet. When you mention something, it will show up here.</p>
           ) : (
@@ -227,12 +223,7 @@ function BodyStory({
             </ul>
           )}
         </Chapter>
-        <Chapter
-          n={3}
-          tone="paper"
-          title="In the chair."
-          lede="A queue outside, a few minutes inside, and the doctor asks, “Aur kuch?” You walk in with a one-page brief."
-        >
+        <Chapter tone="paper" title="“Aur kuch?”" lede="Walk in with a one-page brief.">
           {nextVisit ? (
             <VisitToken
               days={daysUntil(nextVisit.scheduledAt ?? nextVisit.at, clock)}
@@ -240,8 +231,6 @@ function BodyStory({
               where={`${dayLabel(nextVisit.scheduledAt ?? nextVisit.at)}${nextVisit.doctorOrClinicAsSaid ? ` · ${nextVisit.doctorOrClinicAsSaid}` : ""}`}
               counts={[
                 { label: "to say first", value: count("say_first") },
-                { label: "since last time", value: count("since_last_visit") },
-                { label: "medicines", value: count("current_medicine") },
                 { label: "questions", value: count("question") },
               ].filter((item) => item.value > 0)}
               action={
@@ -255,14 +244,9 @@ function BodyStory({
           ) : null}
         </Chapter>
         <Chapter
-          n={4}
           tone="sindoor"
-          title="Before you leave, it asks what she would."
-          lede={
-            latestCatch
-              ? "From your last visit: tied knots came up, loose ends never did. Say them before you walk out."
-              : "When the visit ends, each item on your brief either ties off or hangs loose. Before the visit, they are all still loose."
-          }
+          title="Sab bataya?"
+          lede={latestCatch ? "Tied knots came up. Loose ends didn't." : "Before you leave, every loose end shows."}
         >
           <div className="chapter-close">
             {looseItems.length ? (
@@ -274,7 +258,7 @@ function BodyStory({
           </div>
           <p className="chapter-aside">
             <Link to="/upload" viewTransition>
-              Recorded the visit on your phone? Upload it instead
+              Recorded it on your phone? Upload it
             </Link>
           </p>
         </Chapter>
@@ -289,12 +273,14 @@ function MindStory({
   nextSession,
   clock,
   ready,
+  sample,
 }: {
   checkIns: MindCheckInRecord[];
   themes: MindThemeRecord[];
   nextSession: TherapySessionRecord | null;
   clock: string;
   ready: boolean;
+  sample: ReactNode;
 }) {
   const recent = checkIns.slice(0, 3);
   const top = [...themes].sort((a, b) => b.count - a.count).slice(0, 8);
@@ -303,9 +289,10 @@ function MindStory({
     <>
       <Doorway
         question="Sab theek hai na?"
+        accent="na?"
         bubble="Beta, sab theek hai na?"
-        promise="Mom asks it on every call. Mentioned helps you answer it honestly, and bring the real answer to therapy."
-        lede="Short spoken check-ins about mood, sleep and stress become themes you can take to your next session, so nothing you meant to raise gets lost."
+        promise="Mom asks it on every call. Bring the real answer to therapy."
+        sample={sample}
         action={
           <Link className="button mic-link" to="/mind" viewTransition>
             <MicIcon className="mic-link-icon" />
@@ -314,12 +301,7 @@ function MindStory({
         }
       />
       <StoryThread label="The story between sessions">
-        <Chapter
-          n={1}
-          tone="night"
-          title="Between sessions."
-          lede="The week happens: 3 AM wakeups, a hard call, a good walk. Say how it really went."
-        >
+        <Chapter tone="night" title="The week." lede="Say how it really went.">
           {checkIns.length === 0 && ready ? (
             <p>No check-ins yet.</p>
           ) : (
@@ -338,12 +320,7 @@ function MindStory({
             </Link>
           </p>
         </Chapter>
-        <Chapter
-          n={2}
-          tone="haldi"
-          title="What keeps coming back."
-          lede="Across check-ins, the same few things return. The bigger the word, the more often it came up."
-        >
+        <Chapter tone="haldi" title="Again." lede="The bigger the word, the more it came up.">
           {top.length ? (
             <ul className="tides" aria-label="Themes by how often they came up">
               {top.map((theme, index) => (
@@ -369,7 +346,7 @@ function MindStory({
             </Link>
           </p>
         </Chapter>
-        <Chapter n={3} tone="paper" title="In the room." lede="The hour goes fast. Walk in with what you meant to say.">
+        <Chapter tone="paper" title="The hour." lede="Walk in with what you meant to say.">
           {nextSession ? (
             <VisitToken
               days={daysUntil(nextSession.scheduledAt ?? nextSession.at, clock)}
@@ -386,14 +363,9 @@ function MindStory({
             <p>No session is planned.</p>
           ) : null}
         </Chapter>
-        <Chapter
-          n={4}
-          tone="sindoor"
-          title="After."
-          lede="At a break, see which planned topics haven't come up yet. Afterwards, keep what you didn't get to and what your therapist suggested trying."
-        >
+        <Chapter tone="sindoor" title="After." lede="Nothing you meant to raise gets lost.">
           <div className="chapter-close">
-            <p className="chapter-promise">Nothing you meant to raise gets lost between one session and the next.</p>
+            <p className="chapter-promise">See what didn&apos;t come up, and keep what to try next.</p>
             <MomIllustration className="chapter-mom" variant="wave" />
           </div>
         </Chapter>

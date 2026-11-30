@@ -347,7 +347,7 @@ describe("mind check-in", () => {
     const api = apiFrom(async () => jsonResponse(200, { ai: false, voice: false }));
     const { control } = renderMind(store, api);
     expect(
-      await screen.findByText("This is a made-up sample, so you can look around. It is not your record."),
+      await screen.findByText("Made-up sample data. Not your record."),
     ).toBeInTheDocument();
 
     act(() =>

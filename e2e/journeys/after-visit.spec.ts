@@ -53,6 +53,7 @@ test("after the visit is confirmed into memory, and research runs only when the 
 
   await page.goto("/visit?id=sample-vis-upcoming");
   await expect(page.getByTestId("after-visit")).toBeVisible({ timeout: 15_000 });
+  await page.getByText("Research mode", { exact: true }).click();
   await page.getByTestId("research-mode-switch").check();
   const instruction = page.locator(".visit-item", { hasText: "Walk ten minutes after lunch." });
   await instruction.getByRole("button", { name: "Look this up" }).click();

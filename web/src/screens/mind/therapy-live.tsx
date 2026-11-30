@@ -77,30 +77,23 @@ export function TherapyLivePanel({
     !isActive &&
     !isProcessing &&
     (hasRecoverableAudio || (hasRetryableFullPass && audioState.hasRecordedAudio));
+  const statusLine = isStarting
+    ? "Starting the microphone."
+    : isProcessing
+      ? "Finishing full transcription..."
+      : hasUnfinishedAudio
+        ? "Saved audio is still on this device. Finish it or discard it first."
+        : null;
 
   return (
-    <div className="stack">
-      <Card>
-        <div className="stack">
+    <div className="stack care-page">
+        <div className="stack care-tight">
           <div className="mind-row-between">
             <h2>{sessionTitle}</h2>
             {isListening ? <span role="status">Listening</span> : isPaused ? <span role="status">Paused</span> : null}
           </div>
-          <p className="muted">
-            {isListening
-              ? "Recording in progress. Saved words come only from the full transcription when you end the session."
-              : isPaused
-                ? "Recording paused. Tap Resume when ready, or open Pause check."
-                : isStarting
-                  ? "Starting the microphone."
-                  : isProcessing
-                    ? "Finishing full transcription..."
-                    : hasUnfinishedAudio
-                      ? "Saved audio is still on this device. Retry or finish it, or discard it before starting a new recording."
-                      : "Confirm consent below before recording."}
-          </p>
+          {statusLine ? <p className={isStarting || isProcessing ? "muted working" : "muted"}>{statusLine}</p> : null}
         </div>
-      </Card>
 
       {!isActive && !isProcessing ? (
         <Card>
@@ -126,7 +119,9 @@ export function TherapyLivePanel({
       <Card>
         <div className="stack">
           <div className="mind-row-between">
-            <strong>{formatSessionDuration(audioState.elapsedMs)}</strong>
+            {isActive || isProcessing || audioState.elapsedMs > 0 ? (
+              <strong>{formatSessionDuration(audioState.elapsedMs)}</strong>
+            ) : null}
             <div className="row">
               {!isActive && !isProcessing ? (
                 <>
@@ -150,7 +145,7 @@ export function TherapyLivePanel({
                     </Button>
                   ) : null}
                   {hasUnfinishedAudio ? (
-                    <Button onClick={() => setConfirmDiscard(true)}>Discard saved audio</Button>
+                    <Button className="button-subtle" onClick={() => setConfirmDiscard(true)}>Discard saved audio</Button>
                   ) : null}
                 </>
               ) : null}
@@ -192,7 +187,7 @@ export function TherapyLivePanel({
                 aria-label="Microphone level"
               />
               <div className="row">
-                <Button onClick={() => setShowPauseCheck((v) => !v)}>
+                <Button className="button-subtle" onClick={() => setShowPauseCheck((v) => !v)}>
                   {showPauseCheck ? "Hide pause check" : `Pause check (${unraised.length} left)`}
                 </Button>
               </div>
@@ -263,11 +258,12 @@ export function TherapyLivePanel({
         </div>
       </Card>
 
+      {isActive || isProcessing || audioState.liveTranscript ? (
       <Card>
         <div className="stack">
           <h3>Live preview</h3>
           <p className="muted">
-            Live preview — these words are checked after you stop. Nothing is saved from the preview.
+            Checked after you stop. Nothing is saved from the preview.
           </p>
           <div className="mind-transcript" aria-live="polite">
             {audioState.liveTranscript ? (
@@ -280,10 +276,11 @@ export function TherapyLivePanel({
           </div>
         </div>
       </Card>
+      ) : null}
 
       {!isActive && !isProcessing ? (
         <div className="row">
-          <Button onClick={onBackToPrepare}>Back to prepare</Button>
+          <Button className="button-subtle" onClick={onBackToPrepare}>Back to prepare</Button>
         </div>
       ) : null}
     </div>

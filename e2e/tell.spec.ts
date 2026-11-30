@@ -29,7 +29,7 @@ for (const viewport of [
 test("home tell saves an entry", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
-  await expect(page.getByText("This is a made-up sample, so you can look around. It is not your record.")).toBeVisible();
+  await expect(page.getByText("Made-up sample data. Not your record.")).toBeVisible();
   await page.getByRole("link", { name: "Just mention it" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Tell" })).toBeVisible();
   const record = page.getByRole("button", { name: "Record" });
@@ -57,5 +57,11 @@ test("home tell saves an entry", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Evening neck stiffness" })).toBeVisible({ timeout: 30_000 });
   await page.goto("/memory");
-  await expect(page.getByText("Evening neck stiffness", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Evening neck stiffness", { exact: true })).toBeVisible();
+
+  // The conversation is a thread: it opens from the side panel with its messages, and survives a reload.
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Evening neck stiffness/ }).click();
+  await expect(page.getByRole("main").getByText("It started Monday", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("main").getByText("It started Monday", { exact: true })).toBeVisible();
 });

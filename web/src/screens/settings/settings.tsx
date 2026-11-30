@@ -4,13 +4,13 @@ import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { ConfirmPanel } from "../../ui/confirm";
 import { Fieldset, RadioChoice, Choice } from "../../ui/field";
-import { Screen } from "../../ui/screen";
 import { useStoreQuery } from "../../store";
 import { resetTellSession } from "../body/tell-session";
 import { resetMindSession } from "../mind/mind-session";
 import { resetTherapyPrepCache } from "../mind/therapy-logic";
 import { SampleNotice } from "../sample-notice";
 import { useScreenServices } from "../services";
+import "./settings.css";
 
 const LANGUAGES: { value: Language; label: string }[] = [
   { value: "en", label: "English" },
@@ -18,7 +18,23 @@ const LANGUAGES: { value: Language; label: string }[] = [
   { value: "hinglish", label: "Hinglish" },
 ];
 
-type Pending = "delete" | "fresh" | "sample" | null;
+type Action = "delete" | "fresh" | "sample";
+type Pending = Action | null;
+
+const CONFIRM: Record<Action, { title: string; body: string }> = {
+  fresh: {
+    title: "Start fresh",
+    body: "Removes every health record and stored audio. Your settings stay. The made-up sample does not come back on its own.",
+  },
+  delete: {
+    title: "Delete everything",
+    body: "Removes every health record and stored audio, and resets settings to the defaults. The made-up sample does not come back on its own.",
+  },
+  sample: {
+    title: "Restore sample",
+    body: "Replaces your records with a made-up sample. What you have stored now will be removed.",
+  },
+};
 
 function downloadJson(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -55,7 +71,7 @@ export function SettingsScreen() {
       resetTellSession();
       resetMindSession();
       resetTherapyPrepCache();
-      setNotice("Done. Every health record and stored audio was removed, and settings are back to the defaults.");
+      setNotice("Everything was removed and settings are back to the defaults.");
       return;
     }
     if (action === "fresh") {
@@ -63,51 +79,57 @@ export function SettingsScreen() {
       resetTellSession();
       resetMindSession();
       resetTherapyPrepCache();
-      setNotice("Done. Health records and stored audio were removed. Your settings stayed.");
+      setNotice("Records and audio were removed. Your settings stayed.");
       return;
     }
     await store.restoreSample({ now: now() });
     resetTellSession();
     resetMindSession();
     resetTherapyPrepCache();
-    setNotice("Done. What was stored was replaced with the made-up sample.");
+    setNotice("Your records were replaced with the made-up sample.");
   }
 
   const current = settings.data;
 
   return (
-    <Screen title="Settings">
-      <div className="stack">
-        {settings.loading && !current ? <p role="status">Loading your settings.</p> : null}
-        {settings.error ? <p role="alert">{settings.error.message}</p> : null}
-        {meta.data ? <SampleNotice lifecycle={meta.data.lifecycle} /> : null}
-        {notice ? <p role="status">{notice}</p> : null}
+    <section className="screen settings">
+      <header className="screen-open">
+        <h1>Settings</h1>
+      </header>
+      {settings.loading && !current ? <p className="working" role="status">Loading your settings.</p> : null}
+      {settings.error ? <p role="alert">{settings.error.message}</p> : null}
+      {meta.data ? <SampleNotice lifecycle={meta.data.lifecycle} /> : null}
+      <Card className="settings-card">
         {current ? (
-          <Card>
-            <div className="stack">
-              <Fieldset legend="Language">
-                {LANGUAGES.map((language) => (
-                  <RadioChoice
-                    key={language.value}
-                    name="language"
-                    value={language.value}
-                    current={current.language}
-                    label={language.label}
-                    onChange={(value) => {
-                      if (value === "en" || value === "hi" || value === "hinglish") {
-                        void patch({ language: value });
-                      }
-                    }}
-                  />
-                ))}
-              </Fieldset>
+          <>
+            <Fieldset legend="Language">
+              {LANGUAGES.map((language) => (
+                <RadioChoice
+                  key={language.value}
+                  name="language"
+                  value={language.value}
+                  current={current.language}
+                  label={language.label}
+                  onChange={(value) => {
+                    if (value === "en" || value === "hi" || value === "hinglish") {
+                      void patch({ language: value });
+                    }
+                  }}
+                />
+              ))}
+            </Fieldset>
+            <div className="settings-toggle">
               <Choice
                 id="voice-enabled"
-                label="Speak questions when voice is available"
+                label="Speak questions"
                 checked={current.voiceEnabled}
                 onChange={(voiceEnabled) => void patch({ voiceEnabled })}
               />
-              <p role="status">{voiceLine(status.data, status.error?.message)}</p>
+              <p className="settings-note" role="status">
+                {voiceLine(status.data, status.error?.message)}
+              </p>
+            </div>
+            <div className="settings-toggle">
               <Choice
                 id="clash-enabled"
                 label="Check medicine clashes"
@@ -115,74 +137,91 @@ export function SettingsScreen() {
                 onChange={(clashCheckEnabled) => void patch({ clashCheckEnabled })}
               />
             </div>
-          </Card>
+          </>
         ) : null}
-        <Card>
-          <div className="stack">
-            <h2>Your data</h2>
-            <p>A download contains your records and settings as JSON. Stored audio is not included.</p>
-            {exportError ? <p role="alert">{exportError}</p> : null}
-            <div className="row">
-              <Button
-                onClick={() => {
-                  setExportError(null);
-                  void store
-                    .exportJson({ now: now() })
-                    .then((json) => downloadJson("mentioned-export.json", json))
-                    .catch((err: unknown) => {
-                      setExportError(err instanceof Error ? err.message : "The export could not be made.");
-                    });
-                }}
-              >
-                Export
-              </Button>
-              <Button onClick={() => setPending("fresh")}>Start fresh</Button>
-              <Button className="button-danger" onClick={() => setPending("delete")}>
-                Delete everything
-              </Button>
-              <Button onClick={() => setPending("sample")}>Restore sample</Button>
-            </div>
+        <div className="settings-line">
+          <p role="status">{aiLine(status.data, status.error?.message)}</p>
+          <Button onClick={() => status.reload()}>Check again</Button>
+        </div>
+      </Card>
+
+      <h2>Privacy</h2>
+      <Card className="settings-card">
+        <dl className="settings-facts">
+          <div>
+            <dt>Your records</dt>
+            <dd>Stay in this browser</dd>
           </div>
-        </Card>
-        {pending === "fresh" ? (
-          <ConfirmPanel
-            title="Start fresh"
-            body="This removes every health record and stored audio. Your settings stay. The made-up sample does not come back on its own."
-            confirmLabel="Start fresh"
-            onConfirm={() => void runPending()}
-            onCancel={() => setPending(null)}
-          />
-        ) : null}
-        {pending === "delete" ? (
-          <ConfirmPanel
-            title="Delete everything"
-            body="This removes every health record and stored audio, and resets settings to the defaults. The made-up sample does not come back on its own."
-            confirmLabel="Delete everything"
-            onConfirm={() => void runPending()}
-            onCancel={() => setPending(null)}
-          />
-        ) : null}
-        {pending === "sample" ? (
-          <ConfirmPanel
-            title="Restore sample"
-            body="This replaces the records in this browser with a made-up sample. What you have stored now will be removed."
-            confirmLabel="Restore sample"
-            onConfirm={() => void runPending()}
-            onCancel={() => setPending(null)}
-          />
-        ) : null}
-        <Card>
-          <div className="stack">
-            <h2>About</h2>
-            <p role="status">{aiLine(status.data, status.error?.message)}</p>
-            <Button onClick={() => status.reload()}>Check again</Button>
-            <p>Your records stay in this browser. Audio and text are sent to our server to be processed by third-party AI models. The server stores and logs no content. Research lookups send only search terms to PubMed and Europe PMC.</p>
-            <p>Mentioned is for adults 18 and older.</p>
-            <p>The doctor's judgement comes first.</p>
+          <div>
+            <dt>Audio and text</dt>
+            <dd>Sent through our server to third-party AI models</dd>
           </div>
-        </Card>
-      </div>
-    </Screen>
+          <div>
+            <dt>Our server</dt>
+            <dd>Stores and logs no content</dd>
+          </div>
+          <div>
+            <dt>Research lookups</dt>
+            <dd>Send only search terms to PubMed and Europe PMC</dd>
+          </div>
+        </dl>
+      </Card>
+
+      <h2>Your data</h2>
+      <Card className="settings-card">
+        <div className="settings-line settings-press">
+          <Button
+            aria-describedby="export-note"
+            onClick={() => {
+              setExportError(null);
+              void store
+                .exportJson({ now: now() })
+                .then((json) => downloadJson("mentioned-export.json", json))
+                .catch((err: unknown) => {
+                  setExportError(err instanceof Error ? err.message : "The export could not be made.");
+                });
+            }}
+          >
+            Export
+          </Button>
+          <p id="export-note" className="settings-note">
+            JSON. Stored audio is not included.
+          </p>
+        </div>
+        {exportError ? <p role="alert">{exportError}</p> : null}
+        <div className="settings-line settings-press">
+          <Button onClick={() => setPending("sample")}>Restore sample</Button>
+        </div>
+        <div className="settings-line settings-press">
+          <Button onClick={() => setPending("fresh")}>Start fresh</Button>
+        </div>
+        <div className="settings-line settings-press">
+          <Button className="button-danger" onClick={() => setPending("delete")}>
+            Delete everything
+          </Button>
+        </div>
+      </Card>
+      {pending ? (
+        <ConfirmPanel
+          key={pending}
+          title={CONFIRM[pending].title}
+          body={CONFIRM[pending].body}
+          confirmLabel={CONFIRM[pending].title}
+          onConfirm={() => void runPending()}
+          onCancel={() => setPending(null)}
+        />
+      ) : null}
+      {notice ? (
+        <p className="settings-done" role="status">
+          {notice}
+        </p>
+      ) : null}
+
+      <footer className="settings-foot">
+        <p>The doctor's judgement comes first.</p>
+        <p>Mentioned is for adults 18 and older.</p>
+      </footer>
+    </section>
   );
 }
 
@@ -200,8 +239,8 @@ function voiceLine(
   result: { ok: true; data: { ai: boolean; voice: boolean } } | { ok: false; error: { message: string } } | undefined,
   failure: string | undefined,
 ): string {
-  if (failure || !result || !result.ok) return "Voice is not available. Questions stay on screen as text.";
+  if (failure || !result || !result.ok) return "Voice is not available. Questions stay as text.";
   return result.data.voice
     ? "Voice is available."
-    : "Voice is not available. Questions stay on screen as text.";
+    : "Voice is not available. Questions stay as text.";
 }

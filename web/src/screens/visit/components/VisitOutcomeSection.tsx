@@ -46,7 +46,6 @@ export function VisitOutcomeSection({
 }: VisitOutcomeSectionProps) {
   return (
     <div className="visit-stack">
-      {onResearchMode ? <ResearchModeSwitch enabled={researchMode} onChange={onResearchMode} /> : null}
       <CatchReportView
         reconciled={outcome.reconciled}
         language={language}
@@ -79,6 +78,7 @@ export function VisitOutcomeSection({
         retrying={retryingMissingParts}
         onRetryMissingParts={onRetryMissingParts}
       />
+      {onResearchMode ? <ResearchModeSwitch enabled={researchMode} onChange={onResearchMode} /> : null}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { useScreenServices } from "../services";
 import { ClashPanel } from "./clash-panel";
 import { blankToUndefined, dayInputValue, dayLabel } from "./format";
 import { MedicineMatch } from "./medicine-match";
+import "../care.css";
 
 type Draft = {
   phrase: string;
@@ -70,6 +71,7 @@ export function MedicinesScreen() {
   const [pending, setPending] = useState<MedicineRecord | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [stoppedChoice, setStoppedChoice] = useState<boolean | null>(null);
   const data = query.data;
   const openId = manualId === undefined ? focus : manualId;
   const editing = data?.medicines.find((medicine) => medicine.id === openId) ?? null;
@@ -108,7 +110,7 @@ export function MedicinesScreen() {
   return (
     <Screen title="Medicines">
       <div className="stack">
-        {query.loading && !data ? <p role="status">Loading your records.</p> : null}
+        {query.loading && !data ? <p className="working" role="status">Loading your records.</p> : null}
         {query.error ? <p role="alert">{query.error.message}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         {notice ? <p role="status">{notice}</p> : null}
@@ -159,10 +161,17 @@ export function MedicinesScreen() {
           }}
           onCancelDelete={() => setPending(null)}
         />
-        <section className="stack">
-          <h2>Stopped</h2>
-          <p>To start a stopped medicine again, add it once more.</p>
-          {data && stopped.length === 0 ? <p>No stopped medicines.</p> : null}
+        {stopped.length > 0 ? (
+        <details
+          className="disclosure"
+          open={stoppedChoice ?? stopped.some((medicine) => medicine.id === openId)}
+          onToggle={(event) => setStoppedChoice(event.currentTarget.open)}
+        >
+          <summary>
+            <h2 className="care-summary-title">Stopped</h2>
+            <span className="muted">{stopped.length}</span>
+          </summary>
+          <p className="muted">To start one again, add it once more.</p>
           <MedicineCards
             medicines={stopped}
             editing={editing}
@@ -188,7 +197,8 @@ export function MedicinesScreen() {
             }}
             onCancelDelete={() => setPending(null)}
           />
-        </section>
+        </details>
+        ) : null}
       </div>
     </Screen>
   );
@@ -270,7 +280,7 @@ function MedicineCards({
   onCancelDelete: () => void;
 }) {
   return (
-    <ul className="list">
+    <ul className="list care-rows">
       {medicines.map((medicine) => (
         <li key={medicine.id}>
           {editing?.id === medicine.id ? (
@@ -288,11 +298,14 @@ function MedicineCards({
             <Card>
               <p className="med-name">{medicine.name}</p>
               {medicine.name !== medicine.phraseAsSaid ? <p className="med-said">You wrote {medicine.phraseAsSaid}.</p> : null}
-              {medicine.doseAsSaid ? <p className="med-detail">{medicine.doseAsSaid}</p> : null}
-              {medicine.timingAsSaid ? <p className="med-detail">{medicine.timingAsSaid}</p> : null}
+              {medicine.doseAsSaid || medicine.timingAsSaid ? (
+                <p className="med-detail">
+                  {[medicine.doseAsSaid, medicine.timingAsSaid].filter(Boolean).join(" · ")}
+                </p>
+              ) : null}
               <p className="med-generic">{genericText(medicine)}</p>
               {medicine.stoppedAt ? <p className="muted">Stopped {dayLabel(medicine.stoppedAt)}</p> : null}
-              <div className="row">
+              <div className="row care-actions">
                 <Button aria-label={`Edit ${medicine.phraseAsSaid}`} onClick={() => onEdit(medicine)}>
                   Edit
                 </Button>
@@ -361,6 +374,9 @@ function MedicineForm({
       <div className="stack">
         <h2>{existing ? "Edit medicine" : "Add a medicine"}</h2>
         <TextField id="med-phrase" label="Medicine name" value={draft.phrase} onChange={(value) => update({ phrase: value })} />
+        <details className="care-more" open={existing ? true : undefined}>
+          <summary>Dose, timing, notes</summary>
+          <div className="stack">
         <TextField id="med-dose" label="Dose" value={draft.dose} onChange={(value) => update({ dose: value })} />
         <TextField id="med-timing" label="Timing" value={draft.timing} onChange={(value) => update({ timing: value })} />
         <TextField
@@ -371,6 +387,8 @@ function MedicineForm({
           onChange={(value) => update({ startedAt: value })}
         />
         <TextField id="med-notes" label="Notes" value={draft.notes} onChange={(value) => update({ notes: value })} multiline />
+          </div>
+        </details>
         <div className="row">
           <Button
             className="button-primary"
@@ -383,7 +401,7 @@ function MedicineForm({
           >
             {changed ? "Check this medicine" : "Save changes"}
           </Button>
-          {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
+          {onCancel ? <Button className="button-subtle" onClick={onCancel}>Cancel</Button> : null}
         </div>
       </div>
     </Card>

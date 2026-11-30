@@ -16,7 +16,7 @@ import { useCrisis } from "../../ui/crisis";
 import { TextField } from "../../ui/field";
 import { DEMO_WORDS_TEXT_MAX } from "../../ui/limits";
 import { MicIcon } from "../../ui/icons";
-import { Screen } from "../../ui/screen";
+import { MomAvatar } from "../../ui/mom";
 import { useScreenServices } from "../services";
 import { CrisisPausePanel } from "./crisis-copy";
 import {
@@ -167,6 +167,10 @@ export type InterviewViewProps<TSaved, TDone, TExtra> = {
   mic: InterviewMic;
   sessionStore: InterviewSessionStore<TSaved, TDone, TExtra>;
   header?: ReactNode;
+  /* The empty chat: Mom's opening line and one short prompt. */
+  greeting?: { title: string; line: string };
+  /* Extra buttons in the composer (the upload button on Body). */
+  composerExtra?: ReactNode;
   getStartOptions?: (settings: UserSettings) => Promise<Partial<StartRecordingOptions>>;
   submitTurn: (input: {
     settings: UserSettings;
@@ -204,6 +208,8 @@ export function InterviewView<TSaved, TDone, TExtra>({
   mic,
   sessionStore,
   header,
+  greeting,
+  composerExtra,
   getStartOptions,
   submitTurn,
   persistDone,
@@ -356,6 +362,10 @@ export function InterviewView<TSaved, TDone, TExtra>({
         setSession(next);
         noteLanding(next);
         void micRef.current.discardRecording?.();
+      })
+      /* If an unfinished recording can't be looked up (storage blocked), there is simply nothing to bring back. */
+      .catch(() => {
+        if (!cancel) setFinishing(false);
       });
     return () => {
       cancel = true;
@@ -420,9 +430,18 @@ export function InterviewView<TSaved, TDone, TExtra>({
     }
   }, [spokenUrl]);
 
+  const turnCount = session.turns.length;
+  const isSaved = session.saved !== null;
+
   function publish(next: InterviewSession<TSaved, TDone, TExtra>) {
     sessionStore.write(next);
     setSession(next);
+  }
+
+  /* A reply must not wipe what the person typed while it was on its way. */
+  function keepBox(next: InterviewSession<TSaved, TDone, TExtra>): InterviewSession<TSaved, TDone, TExtra> {
+    const { draft, spoken, hold, lead } = sessionStore.read();
+    return { ...next, draft, spoken, hold, lead };
   }
 
   async function submit(text: string, mode: "append" | "retry") {
@@ -458,7 +477,7 @@ export function InterviewView<TSaved, TDone, TExtra>({
       const result = await submitTurn({ settings, turns: base.turns, signal: turn.signal });
       if (!sessionStore.isCurrentTurn(turn.id)) return;
       if (!result.ok) {
-        publish(withNotice(basePublished, `${result.error.message} ${KEEP}`));
+        publish(keepBox(withNotice(basePublished, `${result.error.message} ${KEEP}`)));
         return;
       }
 
@@ -480,27 +499,29 @@ export function InterviewView<TSaved, TDone, TExtra>({
         const stashed: StashedOutcome<TDone> = result.data.outcome.done
           ? { done: true, data: result.data.outcome.data }
           : { done: false, question: result.data.outcome.question };
-        publish({
-          ...base,
-          crisisPaused: true,
-          stashedOutcome: stashed,
-          notice: null,
-        });
+        publish(
+          keepBox({
+            ...base,
+            crisisPaused: true,
+            stashedOutcome: stashed,
+            notice: null,
+          }),
+        );
         return;
       }
 
       if (!result.data.outcome.done) {
-        publish(withAssistant(base, result.data.outcome.question));
+        publish(keepBox(withAssistant(base, result.data.outcome.question)));
         return;
       }
-      const savedSession = await persistDone(base, result.data.outcome.data, now());
+      const savedSession = keepBox(await persistDone(base, result.data.outcome.data, now()));
       sessionStore.write(savedSession);
       if (!sessionStore.isCurrentTurn(turn.id)) return;
       setSession(savedSession);
     } catch (err) {
       if (!sessionStore.isCurrentTurn(turn.id) || isAbort(err)) return;
       const message = err instanceof Error ? err.message : "AI is busy. Try again in a moment.";
-      publish(withNotice(basePublished, `${message} ${KEEP}`));
+      publish(keepBox(withNotice(basePublished, `${message} ${KEEP}`)));
     } finally {
       if (sessionStore.isCurrentTurn(turn.id)) {
         busyRef.current = false;
@@ -508,6 +529,13 @@ export function InterviewView<TSaved, TDone, TExtra>({
       }
     }
   }
+
+  /* Like any chat, the newest message is the one in view. */
+  useEffect(() => {
+    if (turnCount === 0) return;
+    const view = document.querySelector<HTMLElement>(".app-main");
+    if (view) view.scrollTop = view.scrollHeight;
+  }, [turnCount, pending, isSaved]);
 
   async function onRecord() {
     const before = sessionStore.read();
@@ -782,51 +810,29 @@ export function InterviewView<TSaved, TDone, TExtra>({
 
   const words = userWords(session);
 
+  /* Stop was pressed: the microphone is off and the words are being checked. Say so at once. */
+  const wrappingUp = (checking && !pending) || status === "stopping" || status === "processing";
+  const empty = session.turns.length === 0 && !session.saved && !micBusy && !checking;
   return (
-    <Screen title={title}>
-      <div className="stack">
+    <section className="screen chat" data-live={micBusy ? "true" : "false"}>
+      <h1 className="visually-hidden">{title}</h1>
+      <div className="chat-log">
         {header}
-        {settingsQuery.loading && !settingsQuery.data ? <p role="status">Loading your settings.</p> : null}
-        {settingsQuery.error ? <p role="alert">{settingsQuery.error.message}</p> : null}
-        {!session.finished || micBusy ? (
-          <div className="row talk-controls">
-            {micBusy ? (
-              <Button
-                className="button-primary mic-button is-live"
-                onClick={() => void finishRecording("stop")}
-                disabled={checking || status === "stopping" || status === "processing"}
-              >
-                <span className="live-dot" aria-hidden="true" />
-                Stop
-              </Button>
-            ) : (
-              <Button
-                className="mic-button"
-                onClick={() => void onRecord()}
-                disabled={
-                  !settingsReady ||
-                  pending ||
-                  session.crisisPaused ||
-                  checking ||
-                  finishing ||
-                  retrying
-                }
-              >
-                <MicIcon className="mic-link-icon" />
-                Record
-              </Button>
-            )}
-            <p className="talk-hint">
-              {micBusy ? "Speak now. Tap Stop when you are done." : "Tap Record and speak, or type below."}
-            </p>
-            {session.retryable && !session.crisisPaused ? (
-              <Button onClick={() => void onRetryRecording()} disabled={retrying || pending || checking || finishing}>
-                Send the recording again
-              </Button>
-            ) : null}
+        {greeting && empty ? (
+          <div className="chat-hello">
+            <MomAvatar size="lg" state={micBusy ? "listening" : "idle"} />
+            <p className="chat-hello-title">{greeting.title}</p>
+            <p className="chat-hello-line">{greeting.line}</p>
           </div>
         ) : null}
-        {checking || finishing ? <p role="status">{CHECKING}</p> : null}
+        {micBusy || (checking && session.turns.length === 0) ? (
+          <div className="chat-listening">
+            <MomAvatar size="lg" state={wrappingUp ? "thinking" : "listening"} />
+          </div>
+        ) : null}
+        {settingsQuery.loading && !settingsQuery.data ? <p className="working" role="status">Loading your settings.</p> : null}
+        {settingsQuery.error ? <p role="alert">{settingsQuery.error.message}</p> : null}
+        {checking || finishing ? <p className="working" role="status">{CHECKING}</p> : null}
         <MicStatus view={mic.view} arming={arming} suppressFinalCheck={checking || finishing} />
         {status === "recording" || status === "paused" ? (
           <>
@@ -836,14 +842,28 @@ export function InterviewView<TSaved, TDone, TExtra>({
         ) : null}
         {session.unchecked && (session.spoken.trim() !== "" || session.draft.trim() !== "") ? <p>{UNCHECKED}</p> : null}
         {session.turns.length > 0 ? (
-          <ol className="list talk-turns">
+          <ol className="chat-turns">
             {session.turns.map((turn, index) => (
               <li key={`${index}-${turn.role}`} className={turn.role === "user" ? "turn turn-you" : "turn turn-asked"}>
-                <p className="muted">{turn.role === "user" ? "You" : "Question"}</p>
-                <p>{turn.text}</p>
+                {turn.role === "user" ? null : <MomAvatar />}
+                <div className="turn-body">
+                  <p className="visually-hidden">{turn.role === "user" ? "You" : "Question"}</p>
+                  <p>{turn.text}</p>
+                </div>
               </li>
             ))}
           </ol>
+        ) : null}
+        {pending ? (
+          <div className="chat-thinking">
+            <MomAvatar state="thinking" />
+            <span className="chat-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="visually-hidden">Thinking</span>
+          </div>
         ) : null}
         {spokenUrl ? <audio ref={audioRef} controls src={spokenUrl} aria-label="Spoken question" /> : null}
         {session.crisisPaused ? (
@@ -870,52 +890,6 @@ export function InterviewView<TSaved, TDone, TExtra>({
               Save as a plain note
             </Button>
           </div>
-        ) : null}
-        {!session.finished || hasUnsentWords ? (
-          <>
-            <TextField
-              id={`${queryKeyPrefix}-words`}
-              label="Your words"
-              value={shownDraft}
-              maxLength={DEMO_WORDS_TEXT_MAX}
-              onChange={(value) => {
-                const current = sessionStore.read();
-                const live = recordingLive(status) ? mic.view.liveTranscript : "";
-                const speech = (live || current.spoken).trim();
-                const stripped = typedWithoutSpoken(value, speech);
-                const lead = current.lead ?? (speech && !current.draft.trim() ? "spoken" : "typed");
-                const nextDraft = stripped ?? value;
-                const preview = viewWords(
-                  { ...current, draft: nextDraft, spoken: speech || current.spoken, hold: "", lead },
-                  live,
-                );
-                if (speech && (stripped === null || preview !== value)) {
-                  publish({ ...current, draft: value, hold: speech, lead });
-                  return;
-                }
-                publish({ ...current, draft: nextDraft, hold: "", lead });
-              }}
-              multiline
-            />
-            {!session.finished ? (
-              <div className="row">
-                <Button
-                  onClick={() => void onSend()}
-                  disabled={
-                    pending ||
-                    session.crisisPaused ||
-                    checking ||
-                    finishing ||
-                    retrying ||
-                    status === "processing" ||
-                    status === "stopping"
-                  }
-                >
-                  Send
-                </Button>
-              </div>
-            ) : null}
-          </>
         ) : null}
         {session.saved
           ? renderSaved({
@@ -961,7 +935,105 @@ export function InterviewView<TSaved, TDone, TExtra>({
           </div>
         ) : null}
       </div>
-    </Screen>
+      <div className="composer">
+        {!session.finished || hasUnsentWords ? (
+          <>
+            <TextField
+              id={`${queryKeyPrefix}-words`}
+              label="Your words"
+              placeholder="Type it here, or tap Record and talk"
+              value={shownDraft}
+              maxLength={DEMO_WORDS_TEXT_MAX}
+              onChange={(value) => {
+                const current = sessionStore.read();
+                const live = recordingLive(status) ? mic.view.liveTranscript : "";
+                const speech = (live || current.spoken).trim();
+                const stripped = typedWithoutSpoken(value, speech);
+                const lead = current.lead ?? (speech && !current.draft.trim() ? "spoken" : "typed");
+                const nextDraft = stripped ?? value;
+                const preview = viewWords(
+                  { ...current, draft: nextDraft, spoken: speech || current.spoken, hold: "", lead },
+                  live,
+                );
+                if (speech && (stripped === null || preview !== value)) {
+                  publish({ ...current, draft: value, hold: speech, lead });
+                  return;
+                }
+                publish({ ...current, draft: nextDraft, hold: "", lead });
+              }}
+              multiline
+            />
+
+          </>
+        ) : null}
+        <div className="composer-actions">
+          {composerExtra}
+            {!session.finished ? (
+              <div className="composer-send">
+                <Button
+                  onClick={() => void onSend()}
+                  disabled={
+                    pending ||
+                    session.crisisPaused ||
+                    checking ||
+                    finishing ||
+                    retrying ||
+                    status === "processing" ||
+                    status === "stopping"
+                  }
+                >
+                  Send
+                </Button>
+              </div>
+            ) : null}
+        {!session.finished || micBusy ? (
+          <div className="row talk-controls">
+            {wrappingUp ? (
+              <Button className="mic-button is-checking" disabled>
+                Checking...
+              </Button>
+            ) : micBusy ? (
+              <Button
+                className="button-primary mic-button is-live"
+                onClick={() => void finishRecording("stop")}
+                disabled={checking}
+              >
+                <span className="live-dot" aria-hidden="true" />
+                Stop
+              </Button>
+            ) : (
+              <Button
+                className="mic-button"
+                onClick={() => void onRecord()}
+                disabled={
+                  /* Wait for the saved draft too: the check for an unfinished recording starts right after it. */
+                  !ready ||
+                  !settingsReady ||
+                  pending ||
+                  session.crisisPaused ||
+                  checking ||
+                  finishing ||
+                  retrying
+                }
+              >
+                <MicIcon className="mic-link-icon" />
+                Record
+              </Button>
+            )}
+            <p className="talk-hint">
+              {micBusy ? "Listening. Tap Stop when you are done." : "Tap to talk, or type."}
+            </p>
+            {session.retryable && !session.crisisPaused ? (
+              <Button onClick={() => void onRetryRecording()} disabled={retrying || pending || checking || finishing}>
+                Send the recording again
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        </div>
+        <p className="composer-note">Never diagnoses or prescribes. Your doctor or therapist decides.</p>
+      </div>
+    </section>
   );
 }
 
@@ -974,16 +1046,16 @@ function MicStatus({
   arming: boolean;
   suppressFinalCheck: boolean;
 }) {
-  if (arming || view.status === "starting") return <p role="status">Starting the microphone.</p>;
+  if (arming || view.status === "starting") return <p className="working" role="status">Starting the microphone.</p>;
   const finalCheck =
     view.fullPassStatus === "encoding" ||
     view.fullPassStatus === "transcribing" ||
     view.status === "processing";
   if (!suppressFinalCheck && finalCheck && view.status !== "recording" && view.status !== "paused") {
-    return <p role="status">{CHECKING}</p>;
+    return <p className="working" role="status">{CHECKING}</p>;
   }
-  if (view.livePendingCount > 0 || view.status === "processing") return <p role="status">Transcribing.</p>;
-  if (view.status === "stopping") return <p role="status">Stopping.</p>;
+  if (view.livePendingCount > 0 || view.status === "processing") return <p className="working" role="status">Transcribing.</p>;
+  if (view.status === "stopping") return <p className="working" role="status">Stopping.</p>;
   if (view.status === "error") {
     return (
       <>

@@ -75,28 +75,20 @@ export function LiveVisitPanel({
 
   const mentionedById = new Map(mentionedItems.map((m) => [m.id, m.quote]));
   const unmentioned = getUnmentionedBriefItems(briefItems, mentionedItems);
+  const statusLine = isStarting
+    ? "Starting microphone..."
+    : !isActiveSession && !isStoppingOrProcessing && hasRecoverableAudio
+      ? "Recovered saved audio from your previous session."
+      : null;
   const levelPercent = Math.min(100, Math.round(audioState.level * 100));
 
   return (
     <div className="visit-stack">
       {crisisDetected ? <CrisisCard /> : null}
-      <Card>
         <div className="visit-row-between">
           <div>
             <h2 className="visit-card-title">{visitTitle}</h2>
-            <p className="visit-muted">
-              {isListening
-                ? "Listening — live draft transcript and provisional checklist update as you speak."
-                : isPaused
-                  ? "Recording paused — tap Resume when ready, or Pause check to review."
-                  : isStarting
-                    ? "Starting microphone..."
-                    : isStoppingOrProcessing
-                      ? (processingStepText ?? "Finishing visit...")
-                      : hasRecoverableAudio
-                        ? "Recovered saved audio from your previous session."
-                        : "Confirm consent below to begin recording."}
-            </p>
+            {statusLine ? <p className="visit-muted">{statusLine}</p> : null}
           </div>
           {isListening ? (
             <span className="visit-badge visit-badge-accent" data-testid="listening-badge">
@@ -108,12 +100,11 @@ export function LiveVisitPanel({
             </span>
           ) : null}
         </div>
-      </Card>
 
       {isStoppingOrProcessing ? (
         <>
           <Card>
-            <p className="notice" role="status" data-testid="visit-processing-step">
+            <p className="notice working" role="status" data-testid="visit-processing-step">
               {processingStepText ?? "Finishing visit..."}
             </p>
           </Card>
@@ -136,14 +127,16 @@ export function LiveVisitPanel({
       <Card className={isActiveSession ? "visit-controls is-live" : "visit-controls"}>
         <div className="visit-col">
           <div className="visit-row-between">
-            <strong className="visit-timer" data-testid="visit-timer">
-              {formatDurationMs(audioState.elapsedMs)}
-            </strong>
+            {isActiveSession || isStoppingOrProcessing || audioState.elapsedMs > 0 ? (
+              <strong className="visit-timer" data-testid="visit-timer">
+                {formatDurationMs(audioState.elapsedMs)}
+              </strong>
+            ) : null}
             <div className="visit-row">
               {!isActiveSession && !isStoppingOrProcessing ? (
                 <>
                   <Button
-                    className="button-primary"
+                    className={hasRecoverableAudio ? "button-subtle" : "button-primary"}
                     disabled={!consentChecked}
                     onClick={onStartRecording}
                   >
@@ -180,12 +173,6 @@ export function LiveVisitPanel({
               {(isActiveSession || audioState.status === "error") && !isStoppingOrProcessing ? (
                 <Button className="button-primary" onClick={onEndVisit}>
                   End visit
-                </Button>
-              ) : null}
-
-              {!isActiveSession && !isStoppingOrProcessing && !hasRecoverableAudio ? (
-                <Button className="button-subtle" onClick={onEndVisit}>
-                  End without recording
                 </Button>
               ) : null}
             </div>
@@ -264,12 +251,13 @@ export function LiveVisitPanel({
         </div>
       </Card>
 
+      {isActiveSession || isStoppingOrProcessing || audioState.liveTranscript ? (
       <div className="visit-grid">
         <Card>
           <div className="visit-col">
             <h3 className="visit-section-heading">Live draft transcript</h3>
             <p className="visit-muted">
-              Draft only — the saved transcript and final report come from the full recording after you end the visit.
+              Draft only. The final report checks the full recording.
             </p>
             <div
               className="visit-transcript-box"
@@ -294,9 +282,6 @@ export function LiveVisitPanel({
             <h3 className="visit-section-heading">
               Provisional checklist ({mentionedById.size}/{briefItems.length})
             </h3>
-            <p className="visit-muted">
-              Provisional help during the visit — the final Before you leave report checks the full recording.
-            </p>
             {briefItems.length === 0 ? (
               <p className="visit-muted">No items in your brief for this visit.</p>
             ) : (
@@ -326,12 +311,18 @@ export function LiveVisitPanel({
           </div>
         </Card>
       </div>
+      ) : null}
 
       {!isActiveSession && !isStoppingOrProcessing ? (
         <div className="visit-row">
           <Button className="button-subtle" onClick={onBackToPrepare}>
             Back to prepare
           </Button>
+          {!hasRecoverableAudio ? (
+            <Button className="button-subtle" onClick={onEndVisit}>
+              End without recording
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>

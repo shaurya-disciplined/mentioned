@@ -4,6 +4,7 @@ import { createStoreId, truncateSafe, type BodyEntry } from "@mentioned/core/sto
 import {
   combineOnce,
   createInterviewSessionStore,
+  keptTurns,
   noteWords,
   typedWithoutSpoken,
   userWords,
@@ -126,6 +127,7 @@ export function plainNoteEntry(session: TellSession, now: string): BodyEntry | n
     kind: "other",
     title: truncateSafe(first, 200),
     notes: words.join("\n"),
+    conversation: keptTurns(session),
     createdAt: now,
     updatedAt: now,
   };

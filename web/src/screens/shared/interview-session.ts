@@ -220,6 +220,23 @@ export function noteWords<TSaved, TDone, TExtra>(
   return words;
 }
 
+/** The conversation as it happened, plus any words still in the box, to keep with the saved record. */
+export function keptTurns<TSaved, TDone, TExtra>(
+  session: Pick<InterviewSession<TSaved, TDone, TExtra>, "turns" | "draft" | "spoken" | "lead" | "hold">,
+): InterviewTurn[] {
+  const turns = session.turns.map((turn) => ({ role: turn.role, text: turn.text }));
+  const extra = viewWords(session, "").trim();
+  if (extra && !userWords(session).includes(extra)) turns.push({ role: "user", text: extra });
+  return turns;
+}
+
+/** Words that New chat would throw away: said or typed, and not saved as a record yet. */
+export function hasUnsavedWords<TSaved, TDone, TExtra>(
+  session: Pick<InterviewSession<TSaved, TDone, TExtra>, "turns" | "draft" | "spoken" | "lead" | "hold" | "saved">,
+): boolean {
+  return session.saved === null ? noteWords(session).length > 0 : viewWords(session, "").trim() !== "";
+}
+
 export function unacknowledgedUserText<TSaved, TDone, TExtra>(
   session: Pick<InterviewSession<TSaved, TDone, TExtra>, "turns" | "acknowledgedTurns">,
 ): string {

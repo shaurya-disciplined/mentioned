@@ -50,6 +50,20 @@ function assertOptionalString(value: unknown, field: string): void {
   }
 }
 
+function assertOptionalConversation(value: unknown, field: string): void {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) throw storeError("validation_failed", `Invalid ${field}.`);
+  for (const turn of value as unknown[]) {
+    const item = turn as { role?: unknown; text?: unknown } | null;
+    if (!item || (item.role !== "user" && item.role !== "assistant")) {
+      throw storeError("validation_failed", `Invalid ${field}.`);
+    }
+    if (typeof item.text !== "string" || item.text.includes("\u0000")) {
+      throw storeError("validation_failed", `Invalid ${field}.`);
+    }
+  }
+}
+
 function assertUncertainRange(range: VisitUncertainRange, index: number): void {
   const field = `visit.uncertainRanges[${index}]`;
   if (!range || typeof range !== "object") {
@@ -117,6 +131,7 @@ export function validateBodyEntry(entry: BodyEntry): void {
   assertOptionalString(entry.severityAsSaid, "entry.severityAsSaid");
   assertOptionalString(entry.betterWorseAsSaid, "entry.betterWorseAsSaid");
   assertOptionalString(entry.notes, "entry.notes");
+  assertOptionalConversation(entry.conversation, "entry.conversation");
   assertIso(entry.createdAt, "entry.createdAt");
   assertIso(entry.updatedAt, "entry.updatedAt");
 }
@@ -127,6 +142,7 @@ export function validateReportRecord(report: ReportRecord): void {
   assertNonEmptyString(report.title, "report.title");
   assertOptionalString(report.sourceAsSaid, "report.sourceAsSaid");
   assertOptionalString(report.notes, "report.notes");
+  assertOptionalConversation(report.conversation, "report.conversation");
   assertIso(report.createdAt, "report.createdAt");
   assertIso(report.updatedAt, "report.updatedAt");
 }
@@ -154,6 +170,7 @@ export function validateAllergyRecord(allergy: AllergyRecord): void {
   assertNonEmptyString(allergy.substance, "allergy.substance");
   assertOptionalString(allergy.reactionAsSaid, "allergy.reactionAsSaid");
   assertOptionalString(allergy.notes, "allergy.notes");
+  assertOptionalConversation(allergy.conversation, "allergy.conversation");
   assertIso(allergy.createdAt, "allergy.createdAt");
   assertIso(allergy.updatedAt, "allergy.updatedAt");
 }
@@ -300,6 +317,7 @@ export function validateMindCheckInRecord(checkIn: MindCheckInRecord): void {
   }
   assertOptionalString(checkIn.whatHappened, "checkIn.whatHappened");
   assertNonEmptyString(checkIn.summary, "checkIn.summary");
+  assertOptionalConversation(checkIn.conversation, "checkIn.conversation");
   assertIso(checkIn.createdAt, "checkIn.createdAt");
   assertIso(checkIn.updatedAt, "checkIn.updatedAt");
 }

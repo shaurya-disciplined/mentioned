@@ -23,6 +23,7 @@ import {
 import { getAppStore, useStoreQuery } from "../../store";
 import { useCrisis } from "../../ui/crisis";
 import { Screen } from "../../ui/screen";
+import "../care.css";
 import { dayLabel, timeValue } from "../body/format";
 import { SampleNotice } from "../sample-notice";
 import { useScreenServices } from "../services";
@@ -816,7 +817,7 @@ export function TherapyScreen({
   return (
     <Screen title="Therapy session" at={stage === "after" ? 3 : 2}>
       <div className="stack">
-        {loading && !data ? <p role="status">Loading your sessions.</p> : null}
+        {loading && !data ? <p className="working" role="status">Loading your sessions.</p> : null}
         {error ? <p role="alert">{error.message}</p> : null}
         {data ? <SampleNotice lifecycle={data.meta?.lifecycle} /> : null}
         <p className="muted">

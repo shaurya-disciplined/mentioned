@@ -834,9 +834,6 @@ export function VisitScreen({
         </Card>
       ) : (
         <div className="visit-stack">
-          {data && stage !== "catch" ? (
-            <ResearchModeSwitch enabled={research.enabled} onChange={(enabled) => void research.change(enabled)} />
-          ) : null}
           {selectedVisit ? (
             <div className="visit-tabs" role="tablist" aria-label="Visit steps">
               <button
@@ -964,6 +961,10 @@ export function VisitScreen({
               researchError={researchError}
               onResearch={handleResearch}
             />
+          ) : null}
+
+          {data && stage !== "catch" ? (
+            <ResearchModeSwitch enabled={research.enabled} onChange={(enabled) => void research.change(enabled)} />
           ) : null}
         </div>
       )}

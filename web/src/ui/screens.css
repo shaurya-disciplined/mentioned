@@ -121,14 +121,14 @@
   align-self: flex-start;
 }
 
-a:not(.button):not(.nav-link):not(.brand-name) {
+a:not(.button):not(.dock-link):not(.brand-name):not(.topbar-settings) {
   color: var(--color-text);
   text-decoration-color: var(--thread);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
-a:not(.button):not(.nav-link):not(.brand-name):hover {
+a:not(.button):not(.dock-link):not(.brand-name):not(.topbar-settings):hover {
   color: var(--thread-ink);
 }
 

@@ -128,13 +128,13 @@ export function MedicineMatch({
   }
 
   const typed = (
-    <Button onClick={() => void save(typedResolution())}>Save the name as typed</Button>
+    <Button className="button-subtle" onClick={() => void save(typedResolution())}>Save the name as typed</Button>
   );
 
   return (
     <div className="card stack">
       <p>You wrote {phrase}.</p>
-      {phase.kind === "working" ? <p role="status">Checking this name.</p> : null}
+      {phase.kind === "working" ? <p className="working" role="status">Checking this name.</p> : null}
       {phase.kind === "confirm" ? (
         <>
           <p>
@@ -151,7 +151,7 @@ export function MedicineMatch({
       ) : null}
       {phase.kind === "choose" ? (
         <>
-          <p>This name matches more than one medicine. Choose one, or save it as you typed it.</p>
+          <p>This name matches more than one medicine. Which one?</p>
           <div className="row">
             {phase.names.map((candidate) => (
               <Button
@@ -162,6 +162,7 @@ export function MedicineMatch({
               </Button>
             ))}
             <Button
+              className="button-subtle"
               onClick={() => {
                 setAskServer(true);
                 setAttempt((value) => value + 1);
@@ -175,8 +176,7 @@ export function MedicineMatch({
       ) : null}
       {phase.kind === "server" ? (
         <>
-          <p>Confirm a match, or save the name as you typed it.</p>
-          <ul className="list">
+          <ul className="list care-rows">
             {phase.candidates.map((candidate) => (
               <li key={candidateLabel(candidate)}>
                 <p>
@@ -201,12 +201,12 @@ export function MedicineMatch({
       ) : null}
       {phase.kind === "empty" ? (
         <>
-          <p role="status">No match came back. You can save the name as you typed it.</p>
+          <p role="status">No match came back.</p>
           {typed}
         </>
       ) : null}
       {error ? <p role="alert">{error}</p> : null}
-      {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
+      {onCancel ? <Button className="button-subtle" onClick={onCancel}>Cancel</Button> : null}
     </div>
   );
 }

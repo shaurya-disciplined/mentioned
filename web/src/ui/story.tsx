@@ -100,13 +100,11 @@ function Knot() {
 }
 
 export function Chapter({
-  n,
   title,
   tone,
   lede,
   children,
 }: {
-  n: number;
   title: ReactNode;
   tone: "night" | "haldi" | "paper" | "sindoor";
   lede?: ReactNode;
@@ -116,9 +114,6 @@ export function Chapter({
     <li className={`chapter chapter-${tone}`}>
       <Knot />
       <div className="chapter-band">
-        <p className="chapter-n" aria-hidden="true">
-          {String(n).padStart(2, "0")}
-        </p>
         <h2 className="chapter-title">{title}</h2>
         {lede ? <p className="chapter-lede">{lede}</p> : null}
         <div className="chapter-body">{children}</div>

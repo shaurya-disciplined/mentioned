@@ -76,6 +76,7 @@ export function PreparePanel({
     captureDeps,
   });
   const [voiceActive, setVoiceActive] = useState(false);
+  const voiceRunning = voiceState.status === "recording" || voiceState.status === "starting";
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,23 +128,12 @@ export function PreparePanel({
 
   return (
     <div className="visit-stack">
-      <Card>
         <div className="visit-col">
-          <div className="visit-row-between">
-            <h2 className="visit-card-title">Choose or create a visit</h2>
-            <Button
-              className="button-subtle"
-              onClick={() => setShowNewForm((v) => !v)}
-            >
-              {showNewForm ? "Close form" : "+ New visit"}
-            </Button>
-          </div>
-
           {visits.length > 0 ? (
-            <label className="visit-label" htmlFor="visit-select">
-              Visit
+            <div className="visit-picker">
               <select
                 id="visit-select"
+                aria-label="Visit"
                 className="visit-select"
                 value={selectedVisit?.id ?? ""}
                 onChange={(e) => onSelectVisit(e.target.value)}
@@ -154,10 +144,14 @@ export function PreparePanel({
                   </option>
                 ))}
               </select>
-            </label>
-          ) : (
-            <p className="visit-muted">No visits yet. Create your upcoming visit below.</p>
-          )}
+              <Button
+                className="button-subtle"
+                onClick={() => setShowNewForm((v) => !v)}
+              >
+                {showNewForm ? "Close form" : "+ New visit"}
+              </Button>
+            </div>
+          ) : null}
 
           {showNewForm || visits.length === 0 ? (
             <form className="visit-col" onSubmit={(e) => void handleCreateSubmit(e)}>
@@ -198,7 +192,6 @@ export function PreparePanel({
             </form>
           ) : null}
         </div>
-      </Card>
 
       {selectedVisit ? (
         <>
@@ -206,10 +199,8 @@ export function PreparePanel({
             <div className="visit-col">
               <div className="visit-row-between">
                 <div>
-                  <h2 className="visit-card-title">One-page visit brief</h2>
-                  <p className="visit-muted">
-                    Built from your Body history only. Edit, remove, or add anything before you go in.
-                  </p>
+                  <h2 className="visit-card-title">Your brief</h2>
+                  <p className="visit-muted">From your Body history.</p>
                 </div>
                 <div className="visit-row">
                   {briefItems.length > 0 ? (
@@ -220,7 +211,9 @@ export function PreparePanel({
                     />
                   ) : null}
                   <Button
-                    className="button-subtle"
+                    className={
+                      briefItems.length > 0 || selectedVisit.status === "completed" ? "button-subtle" : "button-primary"
+                    }
                     disabled={loadingBrief}
                     onClick={() => void onGenerateBrief(briefItems.length > 0)}
                   >
@@ -232,7 +225,7 @@ export function PreparePanel({
                   </Button>
                   {selectedVisit.status !== "completed" ? (
                     <Button
-                      className="button-primary"
+                      className={briefItems.length > 0 ? "button-primary" : "button-subtle"}
                       onClick={onContinueToRecord}
                     >
                       Consent &amp; record
@@ -257,11 +250,7 @@ export function PreparePanel({
                 </div>
               ) : null}
 
-              {grouped.length === 0 ? (
-                <p className="visit-muted">
-                  No brief items yet. Generate a brief from your Body history or add your own below.
-                </p>
-              ) : (
+              {grouped.length === 0 ? null : (
                 <div className="visit-col" data-testid="brief-sections">
                   {grouped.map((group) => (
                     <section key={group.kind} aria-label={group.label}>
@@ -305,7 +294,7 @@ export function PreparePanel({
                             ) : (
                               <div className="visit-row-between">
                                 <span style={{ flex: "1 1 12rem" }}>{item.text}</span>
-                                <div className="visit-row">
+                                <div className="visit-row row-actions">
                                   <Button
                                     className="button-subtle"
                                     onClick={() => {
@@ -334,9 +323,16 @@ export function PreparePanel({
             </div>
           </Card>
 
-          <Card>
+          <details
+            className="visit-disclosure"
+            data-testid="brief-add"
+            onToggle={(e) => {
+              // A running microphone keeps its Stop control in view.
+              if (voiceRunning && !e.currentTarget.open) e.currentTarget.open = true;
+            }}
+          >
+            <summary>Add to your brief</summary>
             <form className="visit-col" onSubmit={(e) => void handleSaveNewItem(e)}>
-              <h2 className="visit-card-title">Add to your brief (type or speak)</h2>
               <label className="visit-label" htmlFor="add-brief-kind">
                 Section
                 <select
@@ -354,7 +350,7 @@ export function PreparePanel({
               </label>
 
               <div className="visit-row">
-                {voiceState.status === "recording" || voiceState.status === "starting" ? (
+                {voiceRunning ? (
                   <Button
                     className="button-primary"
                     onClick={() => void handleStopVoiceQuestion()}
@@ -378,8 +374,8 @@ export function PreparePanel({
               {voiceActive || voiceState.liveTranscript ? (
                 <p className="visit-muted" aria-live="polite">
                   {voiceState.liveTranscript
-                    ? `Heard: "${voiceState.liveTranscript}" — review or edit below before saving.`
-                    : "Speak your question clearly, then tap Stop voice note."}
+                    ? `Heard: "${voiceState.liveTranscript}"`
+                    : "Speak, then tap Stop voice note."}
                 </p>
               ) : null}
 
@@ -421,7 +417,7 @@ export function PreparePanel({
                 ) : null}
               </div>
             </form>
-          </Card>
+          </details>
         </>
       ) : null}
     </div>

@@ -143,7 +143,7 @@ describe("therapy prepare and session", () => {
     expect(screen.getByText("Late Slack pings disrupted sleep")).toBeInTheDocument();
     expect(screen.getByText("Left phone outside the bedroom")).toBeInTheDocument();
     expect(
-      screen.getByText("Built from your Mind check-ins and current medicine list. What to bring up and your own topics stay as your session checklist."),
+      screen.getByText("From your Mind check-ins and current medicine list."),
     ).toBeInTheDocument();
 
     // Privacy: Body entries/visits/allergies are excluded, while check-ins and active medicines are sent
@@ -347,7 +347,7 @@ describe("therapy prepare and session", () => {
     );
 
     expect(
-      await screen.findByText("This is a made-up sample, so you can look around. It is not your record."),
+      await screen.findByText("Made-up sample data. Not your record."),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Consent & record/ }));
     await user.click(screen.getByRole("checkbox", { name: "I asked my therapist and they agreed to recording." }));
