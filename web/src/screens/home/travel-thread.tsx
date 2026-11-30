@@ -76,111 +76,47 @@ function measureBottom(el: HTMLElement | null, jr: DOMRect, fallback: number): n
 }
 
 /*
-  Generates one generous, mathematically G1-smooth cursive loop centered at (cx, cy).
-  Radius R gives width ~2*R (~190px at 1440 with R=95, ~80px at 390 with R=40).
-  All joins use SVG S commands so incoming/outgoing tangents are strictly collinear.
+  One calm curve through the page, no loops and no knots in the line.
+  It runs down the side of each stop, behind the records, and crosses the page only in the gap above the next stop,
+  so it never cuts through a headline. A Catmull-Rom spline through those waypoints, turned into cubic Beziers,
+  keeps every join smooth.
 */
-function appendSmoothLoop(
-  segments: string[],
-  cx: number,
-  cy: number,
-  r: number,
-  dir: 1 | -1,
-  prevPoint: Point,
-): Point {
-  const s = dir;
-  const bot: Point = { x: cx + s * r * 0.1, y: cy + r * 0.95 };
-  const top: Point = { x: cx, y: cy - r * 0.95 };
-  const side: Point = { x: cx - s * r * 0.95, y: cy };
-  const out: Point = { x: cx + s * r * 0.95, y: cy + r * 0.95 };
-
-  /* Approach bot smoothly via appendSmoothWave so every chord stays under ~250px */
-  const approach: Point = {
-    x: bot.x - s * r * 0.65,
-    y: bot.y - r * 0.35,
-  };
-  appendSmoothWave(segments, prevPoint, approach, 36, s);
-
-  segments.push(
-    `S ${fmt(bot.x - s * r * 0.65)} ${fmt(bot.y)}, ${fmt(bot.x)} ${fmt(bot.y)}`,
-    `S ${fmt(cx + s * r * 0.65)} ${fmt(top.y)}, ${fmt(top.x)} ${fmt(top.y)}`,
-    `S ${fmt(side.x)} ${fmt(cy - r * 0.55)}, ${fmt(side.x)} ${fmt(side.y)}`,
-    `S ${fmt(out.x - s * r * 0.65)} ${fmt(out.y - r * 0.45)}, ${fmt(out.x)} ${fmt(out.y)}`,
-  );
-  return out;
-}
-
-/*
-  Connects from `from` to `to` with G1-smooth S segments, subdividing whenever the
-  chord exceeds ~250px so there is never a straight diagonal run longer than 300px.
-*/
-function appendSmoothWave(
-  segments: string[],
-  from: Point,
-  to: Point,
-  swayAmp: number,
-  dir: 1 | -1,
-): void {
-  const dist = Math.hypot(to.x - from.x, to.y - from.y);
-  const count = Math.max(1, Math.ceil(dist / 250));
-  for (let i = 1; i <= count; i += 1) {
-    const t = i / count;
-    const isLast = i === count;
-    const sway = isLast ? 0 : Math.sin(t * Math.PI) * swayAmp * (i % 2 === 1 ? dir : -dir);
-    const px = from.x + (to.x - from.x) * t + sway;
-    const py = from.y + (to.y - from.y) * t;
-    const prevT = (i - 1) / count;
-    const prevX = from.x + (to.x - from.x) * prevT;
-    const prevY = from.y + (to.y - from.y) * prevT;
-    const ctrlX = px - (px - prevX) * 0.35;
-    const ctrlY = py - (py - prevY) * 0.45;
-    segments.push(`S ${fmt(ctrlX)} ${fmt(ctrlY)}, ${fmt(px)} ${fmt(py)}`);
+function splineThrough(points: readonly Point[]): string {
+  const first = points[0];
+  if (!first) return "";
+  const parts = [`M ${fmt(first.x)} ${fmt(first.y)}`];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i - 1] ?? points[i]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const p3 = points[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    parts.push(`C ${fmt(c1.x)} ${fmt(c1.y)}, ${fmt(c2.x)} ${fmt(c2.y)}, ${fmt(p2.x)} ${fmt(p2.y)}`);
   }
+  return parts.join(" ");
 }
 
 function buildThreadPath(g: ThreadGeometry): string {
   const W = Math.max(300, g.width);
-  const { mom, k1, k2, k3, k4, end, heroBottom, band1Bottom, ribbonBottom } = g;
-  const isDesktop = W >= 680;
-  const minX = 18;
-  const maxX = W - 18;
-  const loopR = isDesktop ? 95 : 40;
-  const sway = isDesktop ? 55 : 26;
-
-  /* Start right at Mom's hand with initial cubic curve */
-  const momCtrlX = clamp(mom.x + (isDesktop ? 24 : 14), minX, maxX);
-  const heroSeam: Point = {
-    x: W * 0.56,
-    y: Math.max(mom.y + 90, heroBottom - 10),
-  };
-
-  const segments: string[] = [
-    `M ${fmt(mom.x)} ${fmt(mom.y)}`,
-    `C ${fmt(momCtrlX)} ${fmt(mom.y + 85)}, ${fmt(W * 0.72)} ${fmt(heroSeam.y - 75)}, ${fmt(heroSeam.x)} ${fmt(heroSeam.y)}`,
-  ];
-
-  /* Hero seam -> Knot 1 */
-  appendSmoothWave(segments, heroSeam, k1, sway, -1);
-
-  /* Knot 1 -> Loop #1 (~190px desktop / ~80px phone) -> Knot 2 */
-  const loop1Y = Math.max(k1.y + 110, band1Bottom - 10);
-  const loop1Out = appendSmoothLoop(segments, W * 0.52, loop1Y, loopR, 1, k1);
-  appendSmoothWave(segments, loop1Out, k2, sway, 1);
-
-  /* Knot 2 -> behind ribbon -> Loop #2 (desktop) / smooth S-wave (phone) -> Knot 3 */
-  if (isDesktop) {
-    const loop2Y = Math.max(ribbonBottom + 54, (ribbonBottom + k3.y) * 0.5 - 6);
-    const loop2Out = appendSmoothLoop(segments, W * 0.46, loop2Y, loopR, -1, k2);
-    appendSmoothWave(segments, loop2Out, k3, sway, -1);
-  } else {
-    appendSmoothWave(segments, k2, k3, sway, -1);
+  const { mom, k1, k2, k3, k4, end } = g;
+  const gap = W >= 680 ? 90 : 52;
+  const side = (k: Point): number => (k.x < W / 2 ? Math.min(k.x, W * 0.06) : Math.max(k.x, W * 0.94));
+  const knots = [k1, k2, k3, k4];
+  const points: Point[] = [mom];
+  let from: Point = mom;
+  for (const k of knots) {
+    const x = side(k);
+    const crossY = Math.max(from.y + gap, k.y - gap);
+    /* Leave the current side, cross the page in the gap above the stop, and arrive at its knot. */
+    points.push({ x: from === mom ? from.x : side(from), y: Math.max(from.y + gap * 0.8, (from.y + crossY) / 2) });
+    points.push({ x: W / 2 + (x - W / 2) * 0.55, y: crossY });
+    points.push({ x, y: k.y });
+    from = k;
   }
-
-  /* Knot 3 -> Knot 4 -> waving Mom */
-  appendSmoothWave(segments, k3, k4, sway, 1);
-  appendSmoothWave(segments, k4, end, sway * 0.6, -1);
-
-  return segments.join(" ");
+  points.push({ x: side(k4), y: Math.max(k4.y + gap, (k4.y + end.y) / 2) });
+  points.push(end);
+  return splineThrough(points);
 }
 
 function geometryDiffers(a: ThreadGeometry, b: ThreadGeometry): boolean {
