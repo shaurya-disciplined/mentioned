@@ -1,52 +1,45 @@
 # Mentioned
 
-*Just mention it.* A voice-first health companion for people in India. It remembers your **Body** (symptoms, medicines, allergies, reports, doctor visits) and your **Mind** (check-ins, themes, therapy sessions), and helps you prepare for and catch what goes unmentioned during a visit. English, Hindi, and Hinglish.
+*Just mention it.* Voice-first health companion for India: remembers **Body** (symptoms, medicines, allergies, reports, visits) and **Mind** (check-ins, themes, therapy) to help you prepare for a visit and catch what goes unmentioned during it. English, Hindi, Hinglish. Adults 18+; no diagnosis or medical advice — your doctor's or therapist's judgement comes first.
 
-Mentioned is for adults 18 and older. It does not diagnose or give medical advice — your doctor's or therapist's judgement comes first.
-
----
-
-## Quick start (Docker, no `.env` required)
+## Quick start (one command)
 
 ```bash
 docker compose up --build
 ```
 
-Open **http://localhost:3000**.
+Open **http://localhost:3000**. Starts with no `.env` or keys (AI actions reply `"AI is busy. Try again in a moment."` — details below). To enable AI: `cp .env.example .env` (gitignored — never commit keys), set `RAPIDROUTER_API_KEY=<your-key>` (and optional `SARVAM_API_KEY` for spoken questions), and re-run `docker compose up --build`.
 
-### Local Node commands
+## 5-minute judge path
 
-```bash
-npm ci
-npm run check
-npm start
-```
-
-- `npm start` serves the built app and `/api` on **http://127.0.0.1:3000**.
-- `npm run dev` starts the Vite web dev server on `:3000` for UI work only (it does not serve `/api`).
-- `npm run check` runs `typecheck`, `lint`, `test` (Node + Web unit tests), `build`, and `ban` (verifies banned browser speech APIs never appear in source or built bundles).
+1. **Home, Memory & Medicines *(no key)*:** Open **Home**, **Memory**, and **Medicines** on the untouched sample.
+   See recent entries, **Next visit**, and **Listed clash** cards (`Telma 40` + `Combiflam` Moderate clash via **DDInter 2.0**).
+2. **Upload + Visit *(needs `RAPIDROUTER_API_KEY`, no microphone needed)*:** In **Upload**, pick [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav), tick **"I asked my doctor and they agreed to recording."**, choose **Physician follow-up — lab review & BP check**, tap **Transcribe and check visit** → **Open in Visit**.
+   See **Before you leave** (3 Moderate clashes, unmentioned items, all 4 open brief questions; wording varies) and **After the visit** notes.
+3. **Tell *(needs `RAPIDROUTER_API_KEY` for voice/follow-ups)*:** In **Tell**, tap **Record**/**Stop** or type in **Your words** → **Send**.
+   After the follow-ups, the record saves on your device and you confirm any new medicine. Without AI: **Retry** or **Save as a plain note**.
+4. **Mind *(timeline needs no key, AI needs `RAPIDROUTER_API_KEY`)*:** Tap **Mind** at top, then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
+   See the check-in conversation, observations with **Themes over time**, and the therapy brief.
+5. **Settings *(no key)*:** Open **Settings** to switch **English** / **Hindi** / **Hinglish**, toggle voice/clash checks, or **Export** / **Restore sample**.
+   See AI/voice availability, JSON export, and sample reset controls.
 
 ---
 
-## What works with no AI key vs what needs a key
-
-The app starts and loads with no `.env` file and no API keys.
+## What works without a key vs what needs a key
 
 ### Works without any key
-- **Preloaded made-up sample profile** so you can explore every screen immediately (marked with: *"This is a made-up sample, so you can look around. It is not your record."*).
-- **Home** (Body & Mind recent items and next planned visit/session).
-- **Memory** (filter by Symptoms, Medicines, Visits, Reports; view, edit, and delete entries, medicines, visits, reports, and allergies).
-- **Medicines** (add, edit, delete; instant local lookup across 149 Indian brand products and 107 generics; pairwise **DDInter 2.0** clash checks with severity and *"Ask your doctor..."* framing; duplicate-ingredient warnings).
-- **Patterns** check-in timeline (view, edit, delete check-ins) and **Themes over time**.
-- **Settings** (switch English / Hindi / Hinglish, toggle voice questions and clash checks, Export JSON, Start fresh, Delete everything, Restore sample, Check again).
+- **Preloaded made-up sample profile** so you can explore every screen immediately.
+- **Home** (Body & Mind recent items and next planned visit/session) and **Memory** (filter, view, edit, and delete symptoms, medicines, visits, reports, and allergies).
+- **Medicines** (add, edit, delete; instant local lookup across 149 Indian brand products and 107 generics such as `Combiflam`, `Dolo 650`, `Ecosprin 75`, `Telma 40`; pairwise **DDInter 2.0** clash checks with severity and *"Ask your doctor..."* framing; duplicate-ingredient warnings).
+- **Patterns** check-in timeline (view, edit, delete) and **Themes over time**.
+- **Settings** (language switch, voice/clash toggles, Export JSON, Start fresh, Delete everything, Restore sample, Check again).
 - **On-device crisis safety banner:** typing or saving self-harm phrases immediately shows **Tele-MANAS 14416** and **Emergency 112** (`tel:14416`, `tel:112`) and pauses interview/session flows without waiting for a server.
 
-### Needs `RAPIDROUTER_API_KEY` (and what you see without it)
-Without `RAPIDROUTER_API_KEY` (or when `HOSTED_API_URL` is unset):
+### When AI is off
+AI is off when neither `RAPIDROUTER_API_KEY` nor `HOSTED_API_URL` is set (if `RAPIDROUTER_API_KEY` is unset and `HOSTED_API_URL` is set, `/api/*` relays to `HOSTED_API_URL`). When AI is off:
 - **Settings → About** displays `"AI is not available right now."`
-- **Voice transcription** (`Record` in Tell, Mind check-in, Visit, Therapy session, and `Upload`) returns `"AI is busy. Try again in a moment."` Any words you typed stay on screen, and Tell / Mind check-in offer **Retry** and **Save as a plain note**.
-- **AI interviews and summaries** (`Tell` follow-ups, `Mind check-in` follow-ups, `Look for patterns` observations, `Create brief from history` / `Refresh brief`, `Before you leave` Catch, `After the visit`, `Therapy` prepare / Pause check / Session notes, and `Research mode` PubMed/Europe PMC summaries) return `"AI is busy. Try again in a moment."`
-- **Adding an unknown medicine** (not in the local 149-brand / 107-generic catalog) shows `"AI is busy. Try again in a moment. You can still save the name as you typed it."` Local catalog brands (such as `Combiflam`, `Dolo 650`, `Ecosprin 75`, `Telma 40`) confirm and save without calling AI.
+- **Voice transcription** (`Record` in Tell, Mind check-in, Visit, Therapy session, and `Upload`) and **AI interviews/summaries** (`Tell` follow-ups, `Mind check-in` follow-ups, `Look for patterns`, `Create brief from history` / `Refresh brief`, `Before you leave` Catch, `After the visit`, `Therapy` prepare / `Pause check` / `Session notes`, and `Research mode` PubMed/Europe PMC summaries) return `"AI is busy. Try again in a moment."` Only **Tell** and **Mind check-in** offer **Retry** and **Save as a plain note** for typed words.
+- **Adding an unknown medicine** (not in the 149-brand / 107-generic catalog) shows `"AI is busy. Try again in a moment. You can still save the name as you typed it."` Local catalog brands confirm and save without calling AI.
 
 ### Optional voice output (`SARVAM_API_KEY`)
 - Without `SARVAM_API_KEY`, **Settings** shows `"Voice is not available. Questions stay on screen as text."`, and Tell / Mind check-in display questions as text.
@@ -54,57 +47,20 @@ Without `RAPIDROUTER_API_KEY` (or when `HOSTED_API_URL` is unset):
 
 ---
 
-## How to provide an API key
+## Live Visit via phone speaker and sample clip details
 
-1. Copy `.env.example` to `.env` (`.env` is gitignored — never commit keys):
-   ```bash
-   cp .env.example .env
-   ```
-2. Set `RAPIDROUTER_API_KEY=<your-key>` in `.env` (and optionally `SARVAM_API_KEY=<your-key>`).
-3. Start the app:
-   - With Docker: `docker compose up --build`
-   - With Node: `npm run build && npm start`
+### Live Visit via phone speaker + laptop mic
+If you already ran **Upload** on the sample's upcoming visit (which marks it `completed`, no longer upcoming), or changed the sample, first use **Settings → Restore sample**.
 
----
-
-## 60-second tour (real screens and buttons)
-
-Navigation is at the **top** of the page: a **Body | Mind** switch on the top right and primary links directly below it.
-
-1. **Home (Body):** Shows *"Just mention it"* (goes to **Tell**), **Recent entries**, and **Next visit** (**Open visit**).
-2. **Tell:** Tap **Record** (speak, then **Stop**) or type in **Your words** and tap **Send**. After follow-ups finish, your record saves locally; if you mentioned a medicine not yet on your list, confirm with **Save this match**, **Use \<name\>**, **Save the name as typed**, or **Leave this off the list**. Tap **Another mention** to start a new entry.
-3. **Medicines:** View **Listed clash** cards (with **DDInter 2.0** links and *"Ask your doctor..."* guidance) and **Other results (N)** disclosure. Add a medicine and tap **Check this medicine**, or **Edit** / **Delete** existing items.
-4. **Memory:** Filter the timeline with **Symptoms**, **Medicines**, **Visits**, and **Reports**, or **View** / **Edit** / **Delete** any record and **Allergies**.
-5. **Visit:**
-   - **Prepare:** Review **One-page visit brief**, tap **Refresh brief** (or **Create brief from history**), add/edit items, then tap **Consent & record**.
-   - **Record:** Tick **"I asked my doctor and they agreed to recording."**, then tap **Start recording**. During the visit you see the live transcript, **Pause** / **Resume**, and **Pause check (N left)**.
-   - **Before you leave & After the visit:** Tap **End visit**. Review **Before you leave** (clashes, unmentioned items, unasked questions, better answers from history), edit **After the visit** prescriptions/instructions/follow-up, and tap **Save to memory**. Toggle **Research mode** and tap **Look this up** on an item to query PubMed & Europe PMC.
-6. **Upload:** Alternative to live mic recording. Pick an **Audio file**, tick **"I asked my doctor and they agreed to recording."**, choose a **Visit** (or create a new one), and tap **Transcribe and check visit**. Once done, tap **Open in Visit** or save directly below.
-7. **Mind (switch to `Mind` at the top):**
-   - **Mind check-in:** Speak (**Record** / **Stop**) or type in **Your words** (**Send**). Saves mood, sleep, energy, stress, themes, and summary locally.
-   - **Patterns:** Tap **Look for patterns** to see observations with compact check-in date chips (tap **+N more** if an observation links more than 3 check-ins), **Themes over time**, and the full **Check-in timeline** (**View**, **Edit**, **Delete**).
-   - **Therapy session:** Create or choose a session (**+ New session** / **Create brief from history**), confirm therapist consent (**"I asked my therapist and they agreed to recording."**), **Start recording**, check **Pause check**, and **End session** for **Session notes**, **Topics not reached**, **What your therapist suggested trying**, and a **Reflection prompt**.
-8. **Settings:** Change language (**English**, **Hindi**, **Hinglish**), toggle **Speak questions when voice is available** or **Check medicine clashes**, **Export** JSON, **Start fresh**, **Delete everything**, **Restore sample**, or **Check again**.
-
----
-
-## Running a Visit with the sample audio clip
-
-### Option A: Live Visit via phone speaker + laptop mic
-1. Open **Visit** on your laptop, open the upcoming **Physician follow-up — lab review & BP check** visit (or tap **Refresh brief** first if you added records in Tell), and tap **Consent & record**.
+1. Open **Visit**, select the upcoming **Physician follow-up — lab review & BP check** visit, review **One-page visit brief** (tap **Refresh brief** or **Create brief from history**, and add/edit items if needed), and tap **Consent & record**.
 2. Tick **"I asked my doctor and they agreed to recording."** and tap **Start recording**.
-3. Play [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav) from a phone placed next to your laptop microphone (length: **72.95 seconds**).
-4. Watch the live transcript and **Pause check (N left)** update during playback. When the clip ends, tap **End visit** to run the full-pass transcription, **Before you leave** catch report, and **After the visit** extraction.
-
-### Option B: Upload screen (no microphone needed)
-1. Open **Upload**.
-2. Select [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav) (or [`fixtures/audio/en-full.mp3`](fixtures/audio/en-full.mp3) for a quick 3.5-second test). Accepted formats: M4A, MP3, WAV, WebM, or OGG up to 20 minutes.
-3. Tick **"I asked my doctor and they agreed to recording."**, choose the visit, and tap **Transcribe and check visit**.
+3. Play [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav) (**72.95 seconds**) from a phone placed next to your laptop microphone. Watch the live transcript, **Pause** / **Resume**, and **Pause check (N left)** update during playback.
+4. When the clip ends, tap **End visit** to run full-pass transcription, **Before you leave** catch report, and **After the visit** extraction.
 
 ### What `fixtures/audio/visit-real.wav` contains & what Catch shows
 - **Synthetic & made up:** Generated with Windows SAPI voices (`Microsoft David Desktop` and `Microsoft Zira Desktop`); all content is fictional.
 - **Dialogue summary:** Patient reports 10 days of neck stiffness, morning lightheadedness twice this week on standing, taking `Thyronorm 50mcg` (empty stomach), `Telma 40` (after breakfast), and `Combiflam` at night, plus a `TSH 4.8` result. Doctor notes BP `132/84`, prescribes `Voveran SR 100` (5 days) and a weekly `Vitamin D3` sachet, continues `Thyronorm`, and asks for follow-up in 2 weeks.
-- **What you see on the untouched sample profile (exact AI wording varies; **Refresh brief** changes the brief list):**
+- **What you see on the untouched sample profile** (exact AI wording varies; **Refresh brief** changes the brief list):
   - **Before you leave (`Catch`) checks the visit's saved brief**, not older Body Memory entries (`Pet mein jalan` acidity and `Afternoon thakan` tiredness are not in the default sample brief unless regenerated with **Refresh brief**).
   - **Logged things never mentioned:** left-finger tingling, night calf cramps, Vitamin D 19 ng/mL, LDL 118 mg/dL, and HbA1c 5.5% / fasting glucose 96 mg/dL.
   - **Questions still unasked:** all four open brief questions (`Combiflam` safer option with `Telma 40`, `Thyronorm` timing/dose for `TSH 4.8`, `Vitamin D 19` supplement, and morning `chakkar` vs BP/`Telma 40`).
@@ -114,16 +70,43 @@ See [`fixtures/README.md`](fixtures/README.md) for the full transcript and all o
 
 ---
 
-## Privacy and data handling
+## Every screen
 
-| Data | Where it lives | Sent to server / third-party AI? | Server storage / logging |
-| :--- | :--- | :--- | :--- |
-| Health records, visits, check-ins, therapy sessions, settings | Browser IndexedDB (`mentioned-health-store`, plus local draft DBs `mentioned-tell-draft`, `mentioned-mind-draft`, `mentioned-therapy-prep`, `mentioned-therapy-after-state`) | **Yes, task-scoped slices when you trigger an AI action** (via our server to Rapid Router):<br>• **Tell (`/api/tell/turn`):** language, turns, and active medicine names (`knownMedicineNames`).<br>• **Mind check-in (`/api/mind/turn`):** language and turns.<br>• **Mind Patterns (`/api/mind/patterns`):** language and up to 90 Mind check-ins (`summary`, `mood`, `sleep`, `energy`, `stress`, `themes`, date).<br>• **Therapy prepare (`/api/therapy/prepare`):** language, topic IDs, Mind check-ins, **and your current (unstopped) medicine list** (name, dose, timing, start date via `buildHistoryDigest("mind")`). Body symptoms, reports, allergies, stopped medicines, and past visits are **excluded (`[]`)**.<br>• **Visit prepare & Catch (`/api/visit/prepare`, `/api/visit/catch`):** language, Body entries & lab reports, active medicines, allergies, and completed past visits (`buildHistoryDigest("body")`; Mind check-ins & stopped medicines excluded). `visitCatch` also sends active medicine names/generics, allergies, brief items, and visit transcript segments. | **None.** Server stores zero health data and logs only JSON metrics (`task`, `bytes`, `ms`, `status`, optional `inTokens`, `outTokens`). |
-| Recorded audio & live/saved transcripts | Browser IndexedDB (`mentioned-health-store`) while recording, uploading, or retrying; audio is deleted after full transcription succeeds or when discarded. Saved transcripts stay inside visit/therapy records on-device. | **Yes, when transcribing or checking transcripts:**<br>• **STT (`/api/stt/live`, `/api/stt/full`):** live WAV chunks (`<= 15 s`) and full-pass MP3/WAV segments (`<= 3 min`) plus up to 40 vocabulary hints (`buildSttHints`: your active medicine names — loaded from IndexedDB even on Mind check-in / Therapy audio when explicit names are omitted — plus curated common Indian medicine names).<br>• **Safety screen (`/api/safety/screen`):** user turn/transcript text from Tell, Mind check-in, Visit (live chunks + post-visit), and Therapy (post-session).<br>• **Live/post-visit & session tasks:** transcript segments and brief/topic items go to `visitChecklist`, `visitAfter`, `visitCatch`, `sessionCheck`, and `sessionAfter`. | **None.** Audio and transcripts are not stored on the server. |
-| Optional voice output (TTS) | Played via temporary in-memory object URL only while active | **Yes, only when `SARVAM_API_KEY` is set and spoken questions are enabled:** the interview question text and language go to `/api/voice` → Sarvam TTS (`bulbul:v3`). | **None.** |
-| Medicine catalog & DDInter clashes | Bundled in the web app (`core/meds/data/`) | **No** for local brand/generic lookup (149 Indian brands, 107 generics) and pairwise DDInter 2.0 / duplicate-ingredient checks. **Only** unmatched medicine names call `/api/meds/normalise` with the typed phrase + language. | **None.** |
-| Research mode queries | Displayed on screen in After the visit; server caches abstracts in memory (`CACHE_MAX = 64`) | When **Research mode** is enabled and you click **Look this up**, the **item's claim text** (+ language) goes to our server (`POST /api/research/lookup`) and an AI model to derive 1–3 search terms and later summarise matching abstracts. **Only those derived search terms** go to **NCBI PubMed** and **Europe PMC**. | **In-memory abstract cache only** (keyed by `language\|terms`, up to 64 entries per server instance/isolate). |
-| DeepSeek routing | — | Routed via `AI_PROVIDER_BASE_URL` (Rapid Router) to `deepinfra/deepseek-ai/deepseek-v4.1-flash`. **DeepSeek's own China-hosted API is never used.** | **None.** |
+Navigation is at the **top** of the page: the **Body | Mind** switch on the top right updates the primary links directly below it (tapping **Mind** only changes those links; it does not open a Mind page).
+
+- **Home (Body):** Shows *"Just mention it"* (goes to **Tell**), **Recent entries**, and **Next visit** (**Open visit**).
+- **Tell:** Tap **Record** (speak, then **Stop**) or type in **Your words** and tap **Send**. After follow-ups finish, your record saves locally; if you mentioned a medicine not yet on your list, confirm with **Save this match**, **Use \<name\>**, **Save the name as typed**, or **Leave this off the list**. Tap **Another mention** to start a new entry.
+- **Medicines:** View **Listed clash** cards (with **DDInter 2.0** links and *"Ask your doctor..."* guidance) and **Other results (N)** disclosure. Add a medicine and tap **Check this medicine**, or **Edit** / **Delete** existing items.
+- **Memory:** Filter the timeline with **Symptoms**, **Medicines**, **Visits**, and **Reports**, or **View** / **Edit** / **Delete** any record and **Allergies**.
+- **Visit:**
+  - **Prepare:** Review **One-page visit brief**, tap **Refresh brief** (or **Create brief from history**), add/edit items, then tap **Consent & record**.
+  - **Record:** Tick **"I asked my doctor and they agreed to recording."**, then tap **Start recording**. During the visit you see the live transcript, **Pause** / **Resume**, and **Pause check (N left)**.
+  - **Before you leave & After the visit:** Tap **End visit**. Review **Before you leave** (clashes, unmentioned items, unasked questions, **better answers from history**), edit **After the visit** prescriptions/instructions/follow-up, and tap **Save to memory**. Toggle **Research mode** and tap **Look this up** on an item to query PubMed & Europe PMC.
+- **Upload:** Alternative to live mic recording (no microphone needed). Pick an **Audio file** (accepted formats: M4A, MP3, WAV, WebM, or OGG up to 20 minutes; [`fixtures/audio/en-full.mp3`](fixtures/audio/en-full.mp3) is included for a quick 3.5-second test), tick **"I asked my doctor and they agreed to recording."**, choose a **Visit** (or create a new one), and tap **Transcribe and check visit**. Once done, tap **Open in Visit** or save directly below.
+- **Mind (tap `Mind` at the top, then choose a link below):**
+  - **Mind check-in:** Speak (**Record** / **Stop**) or type in **Your words** (**Send**). Saves mood, sleep, energy, stress, themes, and summary locally.
+  - **Patterns:** Tap **Look for patterns** to see observations with compact check-in date chips (tap **+N more** if an observation links more than 3 check-ins), **Themes over time**, and the full **Check-in timeline** (**View**, **Edit**, **Delete**).
+  - **Therapy session:** Create or choose a session (**+ New session** / **Create brief from history**), confirm therapist consent (**"I asked my therapist and they agreed to recording."**), **Start recording**, check **Pause check**, and **End session** for **Session notes**, **Topics not reached**, **What your therapist suggested trying**, and a **Reflection prompt**.
+- **Settings:** Change language (**English**, **Hindi**, **Hinglish**), toggle **Speak questions when voice is available** or **Check medicine clashes**, **Export** JSON, **Start fresh**, **Delete everything**, **Restore sample**, or **Check again**.
+
+---
+
+## Sample profile and starting fresh
+
+- On first run in a fresh browser, Mentioned seeds a fictional 6-week diary (`core/store/sample-profile.ts`) in Hinglish, marked with: *"This is a made-up sample, so you can look around. It is not your record."*
+  - Current medicines: `Thyronorm 50mcg`, `Telma 40`, `Combiflam` (`Telma 40` + `Combiflam` triggers a real Moderate clash).
+  - Stopped medicines: `Pan D` (10-day course), `Azithral 500mg` (5-day course).
+  - Allergy: `Amoxicillin` (hives).
+  - Five symptoms (including morning chakkar, neck stiffness, left finger tingling & night calf cramps, acidity, afternoon fatigue), a routine blood panel report, a past visit, an upcoming planned visit with 4 questions and a brief, 16 Mind check-ins, and 3 therapy sessions (2 completed, 1 planned).
+- To clear the sample and enter your own notes: open **Settings** → **Start fresh** (clears records and audio, keeps settings) or **Delete everything** (also resets settings). Use **Restore sample** to bring the sample back.
+
+---
+
+## Known limits
+
+- **Voice output requires `SARVAM_API_KEY`:** Without it, questions stay on screen as text. Browser-native speech synthesis and speech recognition APIs are intentionally unused and banned.
+- **20-minute recording limit:** Live Visit and Therapy recordings are capped at 20 minutes (`VISIT_MAX_MS`), and full-pass MP3 segments are capped at 3 minutes each (`FULL_PASS_MAX_SECONDS`).
+- **On-device storage:** Clearing browser site data deletes all stored records unless exported first via **Settings → Export**.
 
 ---
 
@@ -141,65 +124,81 @@ All AI model calls go through Rapid Router (`AI_PROVIDER_BASE_URL`, default `htt
 | Voice output (optional) | Sarvam `bulbul:v3` (`shubh`) | Text on screen | Active only when `SARVAM_API_KEY` is set. |
 
 - Override primary reasoning model across all tasks with `AI_REASONING_PROVIDER=haiku` or `deepseek`.
-- When upstream models are down, rate-limited, or over `DAILY_BUDGET_USD`, the server returns typed `503 ai_busy` (`"AI is busy. Try again in a moment."`) with `Retry-After`, and the UI preserves all user words and audio for retry or plain-note saving.
+- When upstream models are down, rate-limited, or over `DAILY_BUDGET_USD`, the server returns typed `503 ai_busy` (`"AI is busy. Try again in a moment."`) with `Retry-After`, and the UI preserves all user words and audio for retry (**Tell** and **Mind check-in** also offer **Save as a plain note**).
 
 ---
 
-## Sample profile and starting fresh
+## Local Node commands
 
-- On first run in a fresh browser, Mentioned seeds a fictional 6-week diary (`core/store/sample-profile.ts`) in Hinglish:
-  - Current medicines: `Thyronorm 50mcg`, `Telma 40`, `Combiflam` (`Telma 40` + `Combiflam` triggers a real Moderate clash).
-  - Stopped medicines: `Pan D` (10-day course), `Azithral 500mg` (5-day course).
-  - Allergy: `Amoxicillin` (hives).
-  - Five symptoms (including morning chakkar, neck stiffness, left finger tingling & night calf cramps, acidity, afternoon fatigue), a routine blood panel report, a past visit, an upcoming planned visit with 4 questions and a brief, 16 Mind check-ins, and 3 therapy sessions (2 completed, 1 planned).
-- To clear the sample and enter your own notes: open **Settings** → **Start fresh** (clears records and audio, keeps settings) or **Delete everything** (also resets settings). Use **Restore sample** to bring the sample back.
+```bash
+npm ci
+npm run check
+npm start
+```
+
+- `npm start` serves the built app and `/api` on **http://127.0.0.1:3000** (after editing `.env`, run `npm run build && npm start`).
+- `npm run dev` starts the Vite web dev server on `:3000` for UI work only (it does not serve `/api`).
+- `npm run check` runs `typecheck`, `lint`, `test` (Node + Web unit tests), `build`, and `ban` (verifies banned browser speech APIs never appear in source or built bundles).
+
+---
+
+## Privacy and data handling
+
+| Data | Where it lives | Sent to server / third-party AI? | Server storage / logging |
+| :--- | :--- | :--- | :--- |
+| Health records, visits, check-ins, therapy sessions, settings | Browser IndexedDB (`mentioned-health-store`, plus local draft DBs `mentioned-tell-draft`, `mentioned-mind-draft`, `mentioned-therapy-prep`, `mentioned-therapy-after-state`) | **Yes, task-scoped slices when you trigger an AI action** (via our server to Rapid Router):<br>• **Tell (`/api/tell/turn`):** language, turns, and active medicine names (`knownMedicineNames`).<br>• **Mind check-in (`/api/mind/turn`):** language and turns.<br>• **Mind Patterns (`/api/mind/patterns`):** language and up to 90 Mind check-ins (`summary`, `mood`, `sleep`, `energy`, `stress`, `themes`, date).<br>• **Therapy prepare (`/api/therapy/prepare`):** language, topic IDs, Mind check-ins, **and your current (unstopped) medicine list** (name, dose, timing, start date via `buildHistoryDigest("mind")`). Body symptoms, reports, allergies, stopped medicines, and past visits are **excluded (`[]`)**.<br>• **Visit prepare & Catch (`/api/visit/prepare`, `/api/visit/catch`):** language, Body entries & lab reports, active medicines, allergies, and completed past visits (`buildHistoryDigest("body")`; Mind check-ins & stopped medicines excluded). `visitCatch` also sends active medicine names/generics, allergies, brief items, and visit transcript segments. | **None.** Server stores zero health data and logs only JSON metrics (`task`, `bytes`, `ms`, `status`, optional `inTokens`, `outTokens`). |
+| Recorded audio & live/saved transcripts | Browser IndexedDB (`mentioned-health-store`) while recording, uploading, or retrying; audio is deleted after full transcription succeeds or when discarded. Saved transcripts stay inside visit/therapy records on-device. | **Yes, when transcribing or checking transcripts:**<br>• **STT (`/api/stt/live`, `/api/stt/full`):** live WAV chunks (`<= 15 s`) and full-pass MP3/WAV segments (`<= 3 min`) plus up to 40 vocabulary hints (`buildSttHints`: your active medicine names — loaded from IndexedDB even on Mind check-in / Therapy audio when explicit names are omitted — plus curated common Indian medicine names).<br>• **Safety screen (`/api/safety/screen`):** user turn/transcript text from Tell, Mind check-in, Visit (live chunks + post-visit), and Therapy (post-session).<br>• **Live/post-visit & session tasks:** transcript segments and brief/topic items go to `visitChecklist`, `visitAfter`, `visitCatch`, `sessionCheck`, and `sessionAfter`. | **None.** Audio and transcripts are not stored on the server. |
+| Optional voice output (TTS) | Played via temporary in-memory object URL only while active | **Yes, only when `SARVAM_API_KEY` is set and spoken questions are enabled:** the interview question text and language go to `/api/voice` → Sarvam TTS (`bulbul:v3`). | **None.** |
+| Medicine catalog & DDInter clashes | Bundled in the web app (`core/meds/data/`) | **No** for local brand/generic lookup (149 Indian brands, 107 generics) and pairwise DDInter 2.0 / duplicate-ingredient checks. **Only** unmatched medicine names call `/api/meds/normalise` with the typed phrase + language. | **None.** |
+| Research mode queries | Displayed on screen in After the visit; server caches abstracts in memory (`CACHE_MAX = 64`) | When **Research mode** is enabled and you click **Look this up**, the **item's claim text** (+ language) goes to our server (`POST /api/research/lookup`) and an AI model to derive 1–3 search terms and later summarise matching abstracts. **Only those derived search terms** go to **NCBI PubMed** and **Europe PMC**. | **In-memory abstract cache only** (keyed by `language\|terms`, up to 64 entries per server instance/isolate). |
+| DeepSeek routing | — | Routed via `AI_PROVIDER_BASE_URL` (Rapid Router) to `deepinfra/deepseek-ai/deepseek-v4.1-flash`. **DeepSeek's own China-hosted API is never used.** | **None.** |
 
 ---
 
 ## Cost and budget check (estimates)
 
-Derived from the server price table (`server/src/provider/prices.ts`) using `₹85 = $1 USD`, calibrated against real server logs from running `fixtures/audio/visit-real.wav` (73 s) against the sample profile and from `npm run smoke:real` (`visitPrepare` / short synthetic `mindTurn` baselines):
+Derived from the server price table (`server/src/provider/prices.ts`) at **₹93.15 per US dollar** ([ExchangeRate-API](https://www.exchangerate-api.com), `https://open.er-api.com/v6/latest/USD`, rate dated **30 November 2026**), calibrated against real server logs from running `fixtures/audio/visit-real.wav` (73 s) against the sample profile and from `npm run smoke:real` (`visitPrepare` / short synthetic `mindTurn` baselines):
 
-| Rate table (`server/src/provider/prices.ts`) | Input ($ / 1M tokens) | Output ($ / 1M tokens) |
+| Rate table (`server/src/provider/prices.ts`) | Input (₹ / 1M tokens) | Output (₹ / 1M tokens) |
 | :--- | :--- | :--- |
-| `google/gemini-3.1-flash-lite` (speech gate) | $0.25 | $1.50 |
-| `google/gemini-3.8-flash` (live & full STT) | $0.75 | $3.75 |
-| `anthropic/claude-haiku-5-5` | $0.10 | $0.50 |
-| `deepinfra/deepseek-ai/deepseek-v4.1-flash` | $0.14 | $0.42 |
+| `google/gemini-3.1-flash-lite` (speech gate) | ₹23.29 | ₹139.73 |
+| `google/gemini-3.8-flash` (live & full STT) | ₹69.86 | ₹349.31 |
+| `anthropic/claude-haiku-5-5` | ₹9.32 | ₹46.58 |
+| `deepinfra/deepseek-ai/deepseek-v4.1-flash` | ₹13.04 | ₹39.12 |
 
 **Measured token baselines:**
 - **Real 73 s clip + sample profile server logs:**
-  - `liveStt` (gate + STT combined, per ~8 s chunk): `866–947` in, `38–54` out (`~$0.00060`/chunk assuming ~50/50 gate/STT input split; `~$0.00085` upper bound at STT rate)
-  - `safetyScreen`: `~515` in, `~14` out (`~$0.000059`/call; runs alongside every live Visit chunk and at Visit/Therapy end, plus per Tell/Mind turn inside `alongsideScreen`)
+  - `liveStt` (gate + STT combined, per ~8 s chunk): `866–947` in, `38–54` out (`~₹0.056`/chunk assuming ~50/50 gate/STT input split; `~₹0.079` upper bound at STT rate)
+  - `safetyScreen`: `~515` in, `~14` out (`~₹0.0055`/call; runs alongside every live Visit chunk and at Visit/Therapy end, plus per Tell/Mind turn inside `alongsideScreen`)
   - `visitChecklist`: `1,170–1,600` in, `310–920` out in the 73 s clip, **growing with cumulative transcript length**
-  - `fullStt` (gate + STT combined, 73 s clip): `2,770–2,845` in, `510–680` out (`~$0.0036`/73 s assuming ~50/50 gate/STT input split)
-  - `visitAfter`: `1,360–1,570` in, `1,240–1,470` out (`~$0.00082`)
-  - `visitCatch`: `6,070–6,260` in, `2,000–2,780` out (`~$0.0018`)
-  - `therapyPrepare`: `3,784` in, `1,587` out (`~$0.0012`)
-  - `mindPatterns`: `2,184` in, `1,551` out (`~$0.0010`)
-  - `tellTurn`: `~890` in, `~125` out (`~$0.00018`/turn)
-- **Synthetic `npm run smoke:real` baseline (not 73 s clip):** `visitPrepare` logged `944–955` in, `1,114–1,186` out (`~$0.00067`); `mindTurn` on short smoke prompts logged `598–666` in, `263–573` out (`~$0.00026`).
+  - `fullStt` (gate + STT combined, 73 s clip): `2,770–2,845` in, `510–680` out (`~₹0.34`/73 s assuming ~50/50 gate/STT input split)
+  - `visitAfter`: `1,360–1,570` in, `1,240–1,470` out (`~₹0.076`)
+  - `visitCatch`: `6,070–6,260` in, `2,000–2,780` out (`~₹0.17`)
+  - `therapyPrepare`: `3,784` in, `1,587` out (`~₹0.11`)
+  - `mindPatterns`: `2,184` in, `1,551` out (`~₹0.093`)
+  - `tellTurn`: `~890` in, `~125` out (`~₹0.017`/turn)
+- **Synthetic `npm run smoke:real` baseline (not 73 s clip):** `visitPrepare` logged `944–955` in, `1,114–1,186` out (`~₹0.062`); `mindTurn` on short smoke prompts logged `598–666` in, `263–573` out (`~₹0.024`).
 
 **Scaling assumptions for 10-minute and 20-minute estimates:**
 - `DEFAULT_LIVE_TARGET_CHUNK_MS = 8,000` (`75` chunks in 10 min; `150` chunks in 20 min).
 - `fullStt` scales linearly by audio duration from the 73 s measurement (`× 600/73 = 8.22×` for 10 min; `× 16.44×` for 20 min).
 - Live Visit runs `safetyScreen` (`LiveSafetyMonitor`, >= 6 s throttle) and `visitChecklist` (`ChecklistScheduler`, >= 6 s throttle) once per ~8 s chunk arrival (`~75` live calls each in 10 min + `1` post-visit `safetyScreen`); cumulative transcript tokens grow at ~400 inTokens/min (`visitChecklist` avg ~`3,000` in / `~750` out over 10 min, `safetyScreen` avg ~`2,000` in / `14` out). Live Therapy runs `sessionCheck` (~`150` calls in 20 min, avg ~`4,500` in / `~500` out) and runs `safetyScreen` once at the end rather than per live chunk.
 
-| Flow | Estimated USD | Estimated INR (₹85/$) | Est. capacity in `$1.00/day` (`₹85`) |
-| :--- | :--- | :--- | :--- |
-| **1 Tell** (3 typed turns, incl. safety screen) | ~$0.0007 | **~₹0.06** | >1,000 Tells / day |
-| **1 Tell** (1 spoken ~10 s + 2 typed turns) | ~$0.0018 | **~₹0.15** | ~550 Tells / day |
-| **1 Tell** (3 spoken turns, ~10 s each) | ~$0.004 | **~₹0.34** | ~250 Tells / day |
-| **1 Mind check-in** (3 typed turns, smoke+real baseline) | ~$0.0009 | **~₹0.08** | >1,000 check-ins / day |
-| **1 Mind check-in** (3 spoken turns) | ~$0.004 | **~₹0.36** | ~230 check-ins / day |
-| **Mind Patterns / Therapy prepare** (1 call each, sample profile) | ~$0.0010–$0.0012 | **~₹0.08–₹0.10** | ~850–1,000 calls / day |
-| **1 ten-minute Live Visit** (75 live chunks + safety + checklist + 10m fullStt + prepare/after/catch) | ~$0.12–$0.15 | **~₹10–₹13** | **~6–8 live visits / day** |
-| **1 ten-minute Upload Visit** (10m fullStt + prepare/after/catch + safety) | ~$0.033 | **~₹2.80** | **~30 uploads / day** |
-| **1 twenty-minute Live Therapy session** (at the 20-min live cap; prepare + 150 chunks/checks + 20m fullStt + after) | ~$0.24–$0.27 | **~₹20–₹23** | **~3–4 full 20-min sessions / day** (`~7–8` for 10-min) |
+| Flow | Estimated INR | Est. capacity at ₹93.15/day |
+| :--- | :--- | :--- |
+| **1 Tell** (3 typed turns, incl. safety screen) | **~₹0.07** | >1,000 Tells / day |
+| **1 Tell** (1 spoken ~10 s + 2 typed turns) | **~₹0.16** | ~550 Tells / day |
+| **1 Tell** (3 spoken turns, ~10 s each) | **~₹0.37** | ~250 Tells / day |
+| **1 Mind check-in** (3 typed turns, smoke+real baseline) | **~₹0.09** | >1,000 check-ins / day |
+| **1 Mind check-in** (3 spoken turns) | **~₹0.39** | ~230 check-ins / day |
+| **Mind Patterns / Therapy prepare** (1 call each, sample profile) | **~₹0.09–₹0.11** | ~850–1,000 calls / day |
+| **1 ten-minute Live Visit** (75 live chunks + safety + checklist + 10m fullStt + prepare/after/catch) | **~₹11–₹14** | **~6–8 live visits / day** |
+| **1 ten-minute Upload Visit** (10m fullStt + prepare/after/catch + safety) | **~₹3.07** | **~30 uploads / day** |
+| **1 twenty-minute Live Therapy session** (at the 20-min live cap; prepare + 150 chunks/checks + 20m fullStt + after) | **~₹22–₹25** | **~3–4 full 20-min sessions / day** (`~7–8` for 10-min) |
 
 **Public demo suitability (`DAILY_BUDGET_USD=1`, `RATE_LIMIT_PER_MINUTE=60`):**
 - **Per-IP rate limit:** A live Visit recording sends **about 3 requests per ~8 s chunk** (`liveStt`, `safetyScreen`, `visitChecklist`), i.e., **~22–25 requests/minute** (up to ~30/min near the 6 s interval floor). At default `RATE_LIMIT_PER_MINUTE=60`, **one public IP supports at most ~2 concurrent live Visit recordings** (a 3rd starts hitting rate-limit `503`/`429` errors). On shared venue Wi-Fi where many judges share one public IP, raise `RATE_LIMIT_PER_MINUTE` (up to `600`, e.g., `240` or `600`).
-- **Daily budget:** `DAILY_BUDGET_USD=1` protects against runaway keys and easily covers an individual judge's tour; for a multi-judge demo day with live 10–20 minute recordings, raise `DAILY_BUDGET_USD` (e.g., to `5` or `10`).
+- **Daily budget:** `DAILY_BUDGET_USD=1` (the default) is a cap of **₹93.15** a day at that rate — the number you put in the variable counts US dollars. It protects against runaway keys and easily covers an individual judge's tour; for a multi-judge demo day with live 10–20 minute recordings, raise `DAILY_BUDGET_USD` (e.g., to `5` = **₹465.75** or `10` = **₹931.50**).
 
 ---
 
@@ -252,14 +251,6 @@ HOSTED_API_URL=https://mentioned.<your-subdomain>.workers.dev docker compose up 
   - `node scripts/deploy-hosted.mjs` verified by unit tests (`scripts/deploy-hosted.test.ts`): refuses without `--confirm`, prints the plan, and never prints secrets.
 - **Not verified (no real deploy executed):**
   - Live `wrangler deploy` / `wrangler pages deploy` against Cloudflare production, Cloudflare edge `API` Service Binding routing, Durable Object migrations in Cloudflare production, and public `*.pages.dev` HTTPS termination.
-
----
-
-## Known limits
-
-- **Voice output requires `SARVAM_API_KEY`:** Without it, questions stay on screen as text. Browser-native speech synthesis and speech recognition APIs are intentionally unused and banned.
-- **20-minute recording limit:** Live Visit and Therapy recordings are capped at 20 minutes (`VISIT_MAX_MS`), and full-pass MP3 segments are capped at 3 minutes each (`FULL_PASS_MAX_SECONDS`).
-- **On-device storage:** Clearing browser site data deletes all stored records unless exported first via **Settings → Export**.
 
 ---
 
