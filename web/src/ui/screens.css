@@ -666,11 +666,13 @@ audio {
   border-color: transparent;
 }
 
+/* The chosen file is named by the app ("Selected: …"), so the browser's own "No file chosen" text is hidden. */
 input[type="file"] {
   max-width: 100%;
+  width: fit-content;
   font: inherit;
   font-size: var(--text-sm);
-  color: var(--color-muted);
+  color: transparent;
 }
 
 input[type="file"]::file-selector-button {
@@ -786,4 +788,46 @@ input[type="file"]::file-selector-button {
   .screen .list > li > .card:has(.item-actions) {
     max-width: 46rem;
   }
+}
+
+/* Single choices (like the language) read as one segmented control; the real radio stays for keyboards and readers. */
+.checks:has(> .choice input[type="radio"]) {
+  gap: 4px;
+  padding: var(--space-3) 4px 4px;
+  align-items: stretch;
+}
+
+.checks:has(> .choice input[type="radio"]) legend {
+  padding: 0 var(--space-3);
+}
+
+.choice:has(> input[type="radio"]) {
+  position: relative;
+  min-height: 40px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.choice > input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.choice:has(> input[type="radio"]:checked) {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.choice:has(> input[type="radio"]:focus-visible) {
+  outline: var(--focus-width) solid var(--thread-ink);
+  outline-offset: var(--focus-offset);
 }
