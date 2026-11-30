@@ -1037,6 +1037,91 @@ describe("createAudioController", () => {
     controller3.dispose();
   });
 
+  describe("stop with a live chunk still in flight", () => {
+    async function recordAndStop(mode: "tell" | "visit", full: "words" | "empty" | "fails") {
+      const env = makeFakeCaptureEnv({ sampleRate: 16_000 });
+      let releaseLive: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        releaseLive = resolve;
+      });
+      const { api, liveRequests, fullRequests } = createContractCheckingApi({
+        liveStt: async () => {
+          await gate;
+          return new Response(JSON.stringify({ text: "Live words" }), { status: 200 });
+        },
+        fullStt: async () =>
+          full === "fails"
+            ? new Response(JSON.stringify({ error: { code: "ai_busy", message: "Busy", retryAfterSeconds: 0 } }), {
+                status: 503,
+                headers: { "content-type": "application/json" },
+              })
+            : new Response(
+                JSON.stringify({ segments: full === "words" ? [{ speaker: "patient", text: "Full words" }] : [] }),
+                { status: 200 },
+              ),
+      });
+      const controller = createAudioController({
+        api,
+        mode,
+        liveChunking: { minChunkMs: 1_000, targetChunkMs: 1_500, maxChunkMs: 2_000 },
+        retryPolicy: { maxRetries: 1, baseBackoffMs: 1, sleep: async () => undefined },
+        mp3Encode: async (samples) => encodePcmToMp3(samples),
+        captureDeps: env.captureDeps,
+      });
+      await controller.start({ mode, enableFullPass: true });
+      env.pushFloat32(makeToneFloat32(16_000, 1.5, 0.35));
+      let settled = false;
+      const stopped = controller.stop().then((result) => {
+        settled = true;
+        return result;
+      });
+      await vi.waitFor(() => expect(liveRequests.length).toBe(1));
+      return { controller, stopped, fullRequests, releaseLive, isSettled: () => settled };
+    }
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+    it("does not make a chat wait for live once the full pass has the words", async () => {
+      const run = await recordAndStop("tell", "words");
+      const result = await run.stopped;
+      expect(result?.segments[0]?.text).toBe("Full words");
+      expect(run.controller.getState().fullPassStatus).toBe("done");
+      run.releaseLive();
+      run.controller.dispose();
+    });
+
+    it("still waits for live as evidence when the full pass comes back empty", async () => {
+      const run = await recordAndStop("tell", "empty");
+      await vi.waitFor(() => expect(run.fullRequests.length).toBeGreaterThan(0));
+      await pause();
+      expect(run.isSettled()).toBe(false);
+      run.releaseLive();
+      await run.stopped;
+      expect(run.controller.getState().fullPassStatus).toBe("partial");
+      run.controller.dispose();
+    });
+
+    it("still waits for live as the fallback when the full pass fails", async () => {
+      const run = await recordAndStop("tell", "fails");
+      await vi.waitFor(() => expect(run.fullRequests.length).toBeGreaterThan(0));
+      await pause();
+      expect(run.isSettled()).toBe(false);
+      run.releaseLive();
+      await run.stopped;
+      expect(run.controller.getState().liveTranscript).toBe("Live words");
+      run.controller.dispose();
+    });
+
+    it("leaves visits alone: live finishes before the full pass starts", async () => {
+      const run = await recordAndStop("visit", "words");
+      await pause();
+      expect(run.fullRequests.length).toBe(0);
+      run.releaseLive();
+      const result = await run.stopped;
+      expect(result?.segments[0]?.text).toBe("Full words");
+      run.controller.dispose();
+    });
+  });
+
   it("finishes queued live chunks when a recording is resumed", async () => {
     const idbFactory = new IDBFactory();
     const store = createIndexedDbStore({

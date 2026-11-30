@@ -558,7 +558,7 @@ body {
 }
 
 /* Row actions stay quiet until you reach for the row (always shown on touch screens). */
-@media (hover: hover) {
+@media (hover: hover) and (min-width: 861px) {
   .row-actions {
     opacity: 0;
     transition: opacity 160ms var(--ease);

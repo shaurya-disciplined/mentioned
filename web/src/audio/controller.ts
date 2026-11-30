@@ -581,6 +581,8 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
     hints: readonly string[],
     epoch: number,
     retryOnlyMissing: boolean,
+    /* Live chunks still in flight. They are waited for only when the full pass needs them as evidence or fallback. */
+    liveInFlight?: Promise<unknown>,
   ): Promise<FullPassResult | null> => {
     const totalSamples = buffer.getTotalSamples();
     if (totalSamples === 0) {
@@ -746,8 +748,13 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         durationMs: buffer.getDurationMs(),
       };
 
+      if (liveInFlight && (assembled.missingParts.length > 0 || assembled.emptySpans.length > 0 || assembled.segments.length === 0)) {
+        await liveInFlight;
+        if (epoch !== sessionEpoch || controller.signal.aborted) return null;
+      }
+      const liveEvidence = liveInFlight ? buffer.getLiveChunks() : liveChunks;
       const hasUnconfirmedEmptyWithLive = assembled.emptySpans.some((span) =>
-        spanHasLiveActivity(span, liveChunks),
+        spanHasLiveActivity(span, liveEvidence),
       );
       const fullPassStatus =
         assembled.missingParts.length === 0 && !hasUnconfirmedEmptyWithLive
@@ -857,7 +864,11 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         }
       }
 
-      await Promise.all(Array.from(liveChunkPromises.values()));
+      const liveInFlight = Promise.all(Array.from(liveChunkPromises.values()));
+      /* A short chat recording goes straight to its full pass. Visits and sessions keep waiting for live first. */
+      const straightToFull =
+        state.mode === "tell" && enableFullPassOnStop && recordingBuffer !== null && recordingBuffer.getTotalSamples() > 0;
+      if (!straightToFull) await liveInFlight;
       if (epoch !== sessionEpoch || disposed) return null;
 
       if (!enableFullPassOnStop || !recordingBuffer || recordingBuffer.getTotalSamples() === 0) {
@@ -865,7 +876,14 @@ export function createAudioController(options: AudioControllerOptions = {}): Aud
         return state.fullPassResult;
       }
 
-      return runFullPassForBuffer(recordingBuffer, activeLanguage, activeHints, epoch, false);
+      return runFullPassForBuffer(
+        recordingBuffer,
+        activeLanguage,
+        activeHints,
+        epoch,
+        false,
+        straightToFull ? liveInFlight : undefined,
+      );
     })();
 
     try {
