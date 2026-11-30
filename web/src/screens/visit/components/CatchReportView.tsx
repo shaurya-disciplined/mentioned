@@ -100,6 +100,34 @@ export function CatchReportView({
 }: CatchReportViewProps) {
   const gradedClashes = reconciled.gradedClashGroups;
   const ungradedClashes = reconciled.ungradedClashGroups;
+  // Display only: a medicine shows once in section 4, even if the catch data lists it twice
+  // (same record id, or the same name and dose) or it already shows as possibly mentioned.
+  const possiblyMentionedIds = new Set(reconciled.possiblyMentionedMedicines.map((pm) => pm.medicineId));
+  const seenMedicines = new Set<string>();
+  const medicinesNeverMentioned = reconciled.medicinesNeverMentioned.filter((med) => {
+    const nameKey = `${med.name.trim().toLowerCase()}|${(med.doseAsSaid ?? "").trim().toLowerCase()}`;
+    if (possiblyMentionedIds.has(med.id) || seenMedicines.has(med.id) || seenMedicines.has(nameKey)) {
+      return false;
+    }
+    seenMedicines.add(med.id);
+    seenMedicines.add(nameKey);
+    return true;
+  });
+  // Display only: a current medicine from the brief that section 4 already lists is not repeated in section 2.
+  const sectionFourNames = medicinesNeverMentioned.map((med) => med.name.trim().toLowerCase()).filter(Boolean);
+  const neverMentioned = reconciled.neverMentioned.filter(
+    (item) =>
+      item.kind !== "current_medicine" ||
+      !sectionFourNames.some((name) => item.text.trim().toLowerCase().startsWith(name)),
+  );
+  // Display only: the same unmatched medicine phrase is listed once under "What could not be checked".
+  const seenUnresolved = new Set<string>();
+  const unresolvedMedicines = reconciled.unresolvedMedicines.filter((med) => {
+    const key = `${med.phrase.trim().toLowerCase()}|${med.ambiguousFamily ? "family" : "unmatched"}`;
+    if (seenUnresolved.has(key)) return false;
+    seenUnresolved.add(key);
+    return true;
+  });
   const ungradedCount = ungradedClashes.reduce((count, group) => count + group.items.length, 0);
 
   return (
@@ -336,12 +364,12 @@ export function CatchReportView({
                 </div>
               ) : null}
 
-              {reconciled.unresolvedMedicines.length > 0 || reconciled.notCovered.length > 0 ? (
+              {unresolvedMedicines.length > 0 || reconciled.notCovered.length > 0 ? (
                 <div className="visit-callout" data-testid="unchecked-meds">
                   <h4 className="visit-card-title">What could not be checked</h4>
-                  {reconciled.unresolvedMedicines.length > 0 ? (
+                  {unresolvedMedicines.length > 0 ? (
                     <ul className="visit-list">
-                      {reconciled.unresolvedMedicines.map((med, idx) => (
+                      {unresolvedMedicines.map((med, idx) => (
                         <li key={`${med.phrase}-${idx}`} className="visit-item">
                           <strong>{med.phrase}</strong> —{" "}
                           {med.ambiguousFamily
@@ -354,7 +382,7 @@ export function CatchReportView({
                   {reconciled.notCovered.length > 0 ? (
                     <ul
                       className="visit-list"
-                      style={{ marginTop: reconciled.unresolvedMedicines.length > 0 ? "var(--space-2)" : 0 }}
+                      style={{ marginTop: unresolvedMedicines.length > 0 ? "var(--space-2)" : 0 }}
                     >
                       {reconciled.notCovered.map((pair, idx) => (
                         <li key={`${pair.genericA}-${pair.genericB}-${idx}`} className="visit-item">
@@ -388,23 +416,28 @@ export function CatchReportView({
                     ? "No logged brief items were in this visit's brief."
                     : "Not checked — no visit brief was prepared from your history."}
             </p>
-          ) : reconciled.neverMentioned.length === 0 ? (
+          ) : neverMentioned.length === 0 ? (
             <p className="visit-muted">
-              {reconciled.hasUntranscribedParts
-                ? "Unknown — part of the recording was not transcribed."
-                : reconciled.aiFailed
-                  ? `Could not check — ${reconciled.aiError?.message ?? "AI is busy."} Use Retry report above.`
-                  : "Nothing from your logged brief items appears unmentioned."}
+              {reconciled.neverMentioned.length > 0
+                ? "The medicines from your brief are listed under 4. Medicines never mentioned."
+                : reconciled.hasUntranscribedParts
+                  ? "Unknown — part of the recording was not transcribed."
+                  : reconciled.aiFailed
+                    ? `Could not check — ${reconciled.aiError?.message ?? "AI is busy."} Use Retry report above.`
+                    : "Nothing from your logged brief items appears unmentioned."}
             </p>
           ) : (
+            <>
+            <p className="visit-ask-lead">Ask your doctor about:</p>
             <ul className="visit-list" data-testid="never-mentioned-list">
-              {reconciled.neverMentioned.map((item) => (
+              {neverMentioned.map((item) => (
                 <li key={item.id} className="visit-item">
-                  <p style={{ margin: 0 }}>Ask your doctor about: {item.text}</p>
+                  <p style={{ margin: 0 }}>{item.text}</p>
                   <p className="visit-source">Source: {item.sourceLabel}</p>
                 </li>
               ))}
             </ul>
+            </>
           )}
         </div>
       </Card>
@@ -434,14 +467,17 @@ export function CatchReportView({
                   : "No planned questions were left unasked."}
             </p>
           ) : (
+            <>
+            <p className="visit-ask-lead">Ask your doctor:</p>
             <ul className="visit-list" data-testid="questions-unasked-list">
               {reconciled.questionsUnasked.map((item) => (
                 <li key={item.id} className="visit-item">
-                  <p style={{ margin: 0 }}>Ask your doctor: {item.text}</p>
+                  <p style={{ margin: 0 }}>{item.text}</p>
                   <p className="visit-source">Source: {item.sourceLabel}</p>
                 </li>
               ))}
             </ul>
+            </>
           )}
         </div>
       </Card>
@@ -462,7 +498,7 @@ export function CatchReportView({
             </ul>
           ) : null}
 
-          {reconciled.medicinesNeverMentioned.length === 0 ? (
+          {medicinesNeverMentioned.length === 0 ? (
             <p className="visit-muted">
               {reconciled.noSpeechHeard
                 ? "No speech was heard, so no unmentioned claim is made."
@@ -473,17 +509,20 @@ export function CatchReportView({
                     : "No active medicines appear unmentioned."}
             </p>
           ) : (
+            <>
+            <p className="visit-ask-lead">Ask your doctor about these active medicines:</p>
             <ul className="visit-list" data-testid="meds-never-mentioned-list">
-              {reconciled.medicinesNeverMentioned.map((med) => (
+              {medicinesNeverMentioned.map((med) => (
                 <li key={med.id} className="visit-item">
                   <p style={{ margin: 0 }}>
-                    Ask your doctor about your active medicine: <strong>{med.name}</strong>
+                    <strong>{med.name}</strong>
                     {med.doseAsSaid ? ` (${med.doseAsSaid})` : ""}
                   </p>
                   <p className="visit-source">Source: {med.sourceLabel}</p>
                 </li>
               ))}
             </ul>
+            </>
           )}
         </div>
       </Card>

@@ -831,3 +831,34 @@ input[type="file"]::file-selector-button {
   outline: var(--focus-width) solid var(--thread-ink);
   outline-offset: var(--focus-offset);
 }
+
+/* Parchi: what you mentioned reads like your own notebook page, in your own words (Hinglish first),
+   with the faint margin rule of an Indian school notebook. Decoration only: no layout or label change. */
+.home-entries {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    90deg,
+    transparent 1.75rem,
+    rgb(196 84 84 / 0.28) 1.75rem,
+    rgb(196 84 84 / 0.28) calc(1.75rem + 1px),
+    transparent calc(1.75rem + 1px)
+  );
+}
+
+.home-entries li {
+  align-items: baseline;
+  padding-left: 2.5rem;
+}
+
+.home-entries a {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+@media (min-width: 900px) {
+  .home-entries a {
+    font-size: 1.1875rem;
+  }
+}

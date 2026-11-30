@@ -1,5 +1,7 @@
 /*
-  Mentioned design tokens: "The Thread".
+  Mentioned design tokens: "The Thread" on a parchi.
+  The record looks like the slip you carry to the doctor: warm paper, deep teal-green ink (calm, health, trust),
+  haldi yellow only where your voice is (the mic and the thread), red only for clashes and crisis.
   Everything you mention is a thread; the app carries it into the visit and ties off the loose ends.
   Fonts are self-hosted (strict CSP: font-src 'self'), all SIL OFL 1.1, licences in ../assets/fonts.
 */
@@ -45,34 +47,34 @@
 
 :root {
   /* Ground and ink */
-  --color-bg: #f2f4f3;
-  --color-surface: #ffffff;
-  --color-surface-2: #f7f8f7;
-  --color-text: #111a24;
-  --color-muted: #4a5663;
-  --color-faint: #6b7682;
-  --color-border: #dde2e3;
-  --color-border-strong: #c4cccf;
+  --color-bg: #f5efe3;
+  --color-surface: #fffcf5;
+  --color-surface-2: #faf5ea;
+  --color-text: #1c1a16;
+  --color-muted: #554e42;
+  --color-faint: #6b6354;
+  --color-border: #e4dac6;
+  --color-border-strong: #cbbd9f;
 
-  /* Night: the shell rail and the home hero band */
-  --color-night: #0f1b2a;
-  --color-night-2: #172638;
-  --color-night-text: #eef1f4;
-  --color-night-muted: #a9b5c2;
-  --color-night-line: #2a3b50;
+  /* Deep ink: the shell rail and the home hero band (teal-green, not navy) */
+  --color-night: #0b3833;
+  --color-night-2: #12473f;
+  --color-night-text: #f4efe2;
+  --color-night-muted: #b3ccc5;
+  --color-night-line: #22594f;
 
   /* Actions are ink-filled */
-  --color-accent: #13263b;
+  --color-accent: #0e4a43;
   --color-accent-text: #ffffff;
-  --color-accent-soft: #e6ebf1;
+  --color-accent-soft: #e0ebe5;
 
   /* The thread: one hero colour for the signature device, the mic and the active marker */
-  --thread: #f2a516;
-  --thread-ink: #8a5600;
-  --thread-soft: #fdf1d8;
+  --thread: #e9a21b;
+  --thread-ink: #7c5000;
+  --thread-soft: #fbecca;
   --thread-on: #1a1203;
-  --thread-halo: rgb(242 165 22 / 0.18);
-  --thread-halo-wide: rgb(242 165 22 / 0.08);
+  --thread-halo: rgb(233 162 27 / 0.2);
+  --thread-halo-wide: rgb(233 162 27 / 0.09);
 
   /* Safety: never themed away */
   --color-crisis: #9b1c2c;
@@ -111,14 +113,14 @@
   --content: 920px;
   --rail: 264px;
   --skip-offset: 4rem;
-  --shadow-1: 0 1px 2px rgb(17 26 36 / 0.05), 0 2px 8px rgb(17 26 36 / 0.04);
-  --shadow-2: 0 2px 6px rgb(17 26 36 / 0.06), 0 12px 32px rgb(17 26 36 / 0.08);
+  --shadow-1: 0 1px 2px rgb(60 44 16 / 0.06), 0 2px 8px rgb(60 44 16 / 0.05);
+  --shadow-2: 0 2px 6px rgb(60 44 16 / 0.07), 0 12px 32px rgb(60 44 16 / 0.09);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Mind swaps the thread to dusk lilac; everything else stays the same world. */
+/* Mind swaps the thread to dusk lilac (calm, inward); everything else stays the same world. */
 [data-section="mind"] {
-  --thread: #a99bff;
+  --thread: #b4a7ff;
   --thread-ink: #4f3fb8;
   --thread-soft: #eeebff;
   --thread-on: #140f33;
