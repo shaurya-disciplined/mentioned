@@ -14,6 +14,8 @@ export type Runtime = {
   completer: Completer;
   now: () => number;
   clientIp: (c: Context) => string | null;
+  /** The caller's IP for the request in flight; null when unknown. Set by the routes. */
+  ip?: string | null;
 };
 
 export function createRuntime(input: {
@@ -75,7 +77,10 @@ export async function askModels(
     );
     let reserved: Awaited<ReturnType<LimitStore["reserve"]>>;
     try {
-      reserved = await runtime.limits.reserve(estimate, runtime.config.budgetUsd, runtime.now());
+      reserved = await runtime.limits.reserve(estimate, runtime.config.budgetUsd, runtime.now(), {
+        ip: runtime.ip ?? null,
+        budgetUsd: runtime.config.ipBudgetUsd,
+      });
     } catch {
       return { ok: false };
     }

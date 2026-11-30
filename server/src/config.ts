@@ -1,4 +1,5 @@
 export const DEFAULT_DAILY_BUDGET_USD = 1;
+export const DEFAULT_IP_BUDGET_SHARE = 0.1;
 export const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
 export const MAX_RATE_LIMIT_PER_MINUTE = 600;
 export const DEFAULT_PROVIDER_BASE = "https://rapidrouter.ai/api/v1";
@@ -39,6 +40,8 @@ export type AppConfig = {
   hosted?: URL;
   voiceKey?: string;
   budgetUsd: number;
+  /** Most one client IP may spend per UTC day; never above the global budget. */
+  ipBudgetUsd: number;
   rateLimitPerMinute: number;
 };
 
@@ -85,6 +88,16 @@ function parseBudget(raw: string | undefined): number {
   return amount;
 }
 
+function parseIpBudget(raw: string | undefined, budgetUsd: number): number {
+  const share = budgetUsd * DEFAULT_IP_BUDGET_SHARE;
+  const value = configuredValue(raw);
+  if (value === undefined) return share;
+  if (!/^\d+(\.\d+)?$/.test(value)) return share;
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0) return share;
+  return Math.min(amount, budgetUsd);
+}
+
 function parseRate(raw: string | undefined): number {
   const value = configuredValue(raw);
   if (value === undefined) return DEFAULT_RATE_LIMIT_PER_MINUTE;
@@ -118,6 +131,7 @@ export function readConfig(env: EnvLike, allowRelay: boolean): AppConfig {
   const reasoning = reasoningChoice(env.AI_REASONING_PROVIDER);
   const models = modelsForTask(reasoning, "visitCatch");
   const voiceKey = configuredValue(env.SARVAM_API_KEY);
+  const budgetUsd = parseBudget(env.DAILY_BUDGET_USD);
   let mode: AppConfig["mode"] = "off";
   if (apiKey) mode = "direct";
   else if (hosted) mode = "relay";
@@ -130,7 +144,8 @@ export function readConfig(env: EnvLike, allowRelay: boolean): AppConfig {
     backupModel: models.backup,
     ...(hosted ? { hosted } : {}),
     ...(voiceKey ? { voiceKey } : {}),
-    budgetUsd: parseBudget(env.DAILY_BUDGET_USD),
+    budgetUsd,
+    ipBudgetUsd: parseIpBudget(env.IP_DAILY_BUDGET_USD, budgetUsd),
     rateLimitPerMinute: parseRate(env.RATE_LIMIT_PER_MINUTE),
   };
 }

@@ -13,6 +13,7 @@ type WorkerEnv = {
   HOSTED_API_URL?: string;
   SARVAM_API_KEY?: string;
   DAILY_BUDGET_USD?: string;
+  IP_DAILY_BUDGET_USD?: string;
   RATE_LIMIT_PER_MINUTE?: string;
 };
 
@@ -37,6 +38,7 @@ export default {
         HOSTED_API_URL: env.HOSTED_API_URL,
         SARVAM_API_KEY: env.SARVAM_API_KEY,
         DAILY_BUDGET_USD: env.DAILY_BUDGET_USD,
+        IP_DAILY_BUDGET_USD: env.IP_DAILY_BUDGET_USD,
         RATE_LIMIT_PER_MINUTE: env.RATE_LIMIT_PER_MINUTE,
       },
       false,

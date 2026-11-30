@@ -43,6 +43,7 @@ async function handleRoute(c: Context, runtime: Runtime, name: TaskName): Promis
   const started = runtime.now();
   try {
     const ip = runtime.clientIp(c);
+    const scoped: Runtime = { ...runtime, ip };
     if (name === "status") {
       const blocked = await limited(runtime, ip);
       if (blocked) return send(c, runtime, name, started, 0, blocked);
@@ -55,7 +56,7 @@ async function handleRoute(c: Context, runtime: Runtime, name: TaskName): Promis
           return send(c, runtime, name, started, 0, { ok: false, error: apiError("too_large") });
         }
       }
-      return send(c, runtime, name, started, 0, await handleTask(runtime, "status", undefined, boundSignal(c.req.raw.signal)));
+      return send(c, runtime, name, started, 0, await handleTask(scoped, "status", undefined, boundSignal(c.req.raw.signal)));
     }
     const type = (c.req.header("content-type") ?? "").toLowerCase();
     if (!type.startsWith("application/json")) {
@@ -96,7 +97,7 @@ async function handleRoute(c: Context, runtime: Runtime, name: TaskName): Promis
     const blocked = await limited(runtime, ip);
     if (blocked) return send(c, runtime, name, started, body.bytes, blocked);
     if (!parsed.ok) return send(c, runtime, name, started, body.bytes, { ok: false, error: apiError(parsed.issue) });
-    return send(c, runtime, name, started, body.bytes, await handleTask(runtime, name, parsed.data, boundSignal(c.req.raw.signal)));
+    return send(c, runtime, name, started, body.bytes, await handleTask(scoped, name, parsed.data, boundSignal(c.req.raw.signal)));
   } catch {
     console.error("unhandled");
     return send(c, runtime, name, started, 0, { ok: false, error: apiError("ai_busy") });

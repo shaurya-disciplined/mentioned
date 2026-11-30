@@ -1,4 +1,4 @@
-import { emptyLedger, reserveOn, settleOn, takeOn, type Ledger } from "./ledger";
+import { emptyLedger, type IpScope, reserveOn, settleOn, takeOn, type Ledger } from "./ledger";
 
 type DurableState = {
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>;
@@ -11,7 +11,7 @@ type DurableState = {
 type Action =
   | { action: "probe" }
   | { action: "take"; ip: string; limit: number; now: number }
-  | { action: "reserve"; usd: number; budgetUsd: number; now: number }
+  | { action: "reserve"; usd: number; budgetUsd: number; now: number; scope?: IpScope }
   | { action: "settle"; id: string; usd: number; now: number };
 
 function isAction(value: unknown): value is Action {
@@ -56,7 +56,7 @@ export class Limits {
       return next.result;
     }
     if (action.action === "reserve") {
-      const next = reserveOn(ledger, action.usd, action.budgetUsd, action.now);
+      const next = reserveOn(ledger, action.usd, action.budgetUsd, action.now, action.scope);
       await this.#state.storage.put("ledger", next.ledger);
       return next.result;
     }
@@ -98,8 +98,8 @@ export function createDurableLimits(namespace: LimitsNamespace | undefined): imp
       if (!result || typeof result !== "object" || !("ok" in result)) return { ok: false, unreadable: true };
       return result as Awaited<ReturnType<import("./store").LimitStore["take"]>>;
     },
-    async reserve(usd, budgetUsd, now) {
-      const result = await post({ action: "reserve", usd, budgetUsd, now });
+    async reserve(usd, budgetUsd, now, scope) {
+      const result = await post({ action: "reserve", usd, budgetUsd, now, ...(scope ? { scope } : {}) });
       if (!result || typeof result !== "object" || !("ok" in result)) return { ok: false, unreadable: true };
       return result as Awaited<ReturnType<import("./store").LimitStore["reserve"]>>;
     },

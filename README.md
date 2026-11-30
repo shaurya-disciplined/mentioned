@@ -240,6 +240,7 @@ Live app: **[https://mentioned-web.pages.dev](https://mentioned-web.pages.dev)**
    - `AI_PROVIDER_BASE_URL` (defaults to `https://rapidrouter.ai/api/v1`)
    - `AI_REASONING_PROVIDER` (empty = task table; `haiku` or `deepseek`)
    - `DAILY_BUDGET_USD` (server default `1`; hosted Worker set to `3`)
+   - `IP_DAILY_BUDGET_USD` (most one client IP may spend per UTC day; default 10% of `DAILY_BUDGET_USD`, never above it)
    - `RATE_LIMIT_PER_MINUTE` (server default `60`, max `600`; hosted Worker set to `120`)
 
 ### Deploy command

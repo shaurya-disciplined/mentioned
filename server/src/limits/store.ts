@@ -3,6 +3,7 @@ import {
   reserveOn,
   settleOn,
   takeOn,
+  type IpScope,
   type Ledger,
   type ReserveOutcome,
   type TakeOutcome,
@@ -11,7 +12,7 @@ import {
 export type LimitStore = {
   probe(): Promise<boolean>;
   take(ip: string, limit: number, now: number): Promise<TakeOutcome | { ok: false; unreadable: true }>;
-  reserve(usd: number, budgetUsd: number, now: number): Promise<ReserveOutcome | { ok: false; unreadable: true }>;
+  reserve(usd: number, budgetUsd: number, now: number, scope?: IpScope): Promise<ReserveOutcome | { ok: false; unreadable: true }>;
   settle(id: string, usd: number, now: number): Promise<void>;
 };
 
@@ -37,9 +38,9 @@ export function createMemoryLimits(now = Date.now()): LimitStore {
         return next.result;
       });
     },
-    reserve(usd, budgetUsd, at) {
+    reserve(usd, budgetUsd, at, scope) {
       return lock(() => {
-        const next = reserveOn(ledger, usd, budgetUsd, at);
+        const next = reserveOn(ledger, usd, budgetUsd, at, scope);
         ledger = next.ledger;
         return next.result;
       });

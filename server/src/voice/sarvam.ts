@@ -128,7 +128,10 @@ export async function speak(
   const estimate = ESTIMATE_USD * chunks.length;
   let reserved: Awaited<ReturnType<Runtime["limits"]["reserve"]>>;
   try {
-    reserved = await runtime.limits.reserve(estimate, runtime.config.budgetUsd, runtime.now());
+    reserved = await runtime.limits.reserve(estimate, runtime.config.budgetUsd, runtime.now(), {
+      ip: runtime.ip ?? null,
+      budgetUsd: runtime.config.ipBudgetUsd,
+    });
   } catch {
     return { ok: false, error: apiError("ai_busy") };
   }

@@ -128,4 +128,16 @@ describe("configuration", () => {
     expect(off.mode).toBe("off");
     expect(startupModeLine(off)).toBe("mentioned ai mode: off");
   });
+
+  it("defaults the per-IP daily budget to 10% of the global one and falls back safely", () => {
+    expect(readConfig({}, false).ipBudgetUsd).toBeCloseTo(0.1);
+    expect(readConfig({ DAILY_BUDGET_USD: "3" }, false).ipBudgetUsd).toBeCloseTo(0.3);
+    expect(readConfig({ DAILY_BUDGET_USD: "0" }, false).ipBudgetUsd).toBe(0);
+    for (const bad of ["", "  ", "replace-me", "abc", "-1", "1e3", "NaN", "Infinity", "0x10", "1,5"]) {
+      expect(readConfig({ DAILY_BUDGET_USD: "5", IP_DAILY_BUDGET_USD: bad }, false).ipBudgetUsd).toBeCloseTo(0.5);
+    }
+    expect(readConfig({ DAILY_BUDGET_USD: "5", IP_DAILY_BUDGET_USD: "0.25" }, false).ipBudgetUsd).toBe(0.25);
+    expect(readConfig({ DAILY_BUDGET_USD: "5", IP_DAILY_BUDGET_USD: "0" }, false).ipBudgetUsd).toBe(0);
+    expect(readConfig({ DAILY_BUDGET_USD: "5", IP_DAILY_BUDGET_USD: "50" }, false).ipBudgetUsd).toBe(5);
+  });
 });

@@ -7,6 +7,7 @@ export const KNOWN_ENV_KEYS = [
   "HOSTED_API_URL",
   "SARVAM_API_KEY",
   "DAILY_BUDGET_USD",
+  "IP_DAILY_BUDGET_USD",
   "RATE_LIMIT_PER_MINUTE",
   "PORT",
 ] as const;
