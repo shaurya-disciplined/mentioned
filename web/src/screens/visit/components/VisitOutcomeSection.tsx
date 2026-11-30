@@ -1,5 +1,5 @@
 import type { ApiError } from "@mentioned/core/contract";
-import type { MedicineRecord, VisitResearchResult } from "@mentioned/core/store";
+import type { Language, MedicineRecord, VisitResearchResult } from "@mentioned/core/store";
 import type { AfterVisitSelection, CompleteVisitOutcome } from "../logic";
 import { CatchReportView } from "./CatchReportView";
 import { ResearchModeSwitch } from "./ResearchNote";
@@ -7,6 +7,7 @@ import { TranscriptView } from "./TranscriptView";
 
 export interface VisitOutcomeSectionProps {
   outcome: Omit<CompleteVisitOutcome, "afterError"> & { afterError?: ApiError | null };
+  language?: Language;
   canRetryMissingParts: boolean;
   retryingMissingParts?: boolean;
   retryProgressText?: string | null;
@@ -26,6 +27,7 @@ export interface VisitOutcomeSectionProps {
 
 export function VisitOutcomeSection({
   outcome,
+  language,
   canRetryMissingParts,
   retryingMissingParts = false,
   retryProgressText = null,
@@ -47,6 +49,7 @@ export function VisitOutcomeSection({
       {onResearchMode ? <ResearchModeSwitch enabled={researchMode} onChange={onResearchMode} /> : null}
       <CatchReportView
         reconciled={outcome.reconciled}
+        language={language}
         afterData={outcome.afterData}
         afterError={outcome.afterError ?? null}
         untranscribedReason={

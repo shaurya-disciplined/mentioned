@@ -948,6 +948,7 @@ export function VisitScreen({
           {stage === "catch" && displayedOutcome ? (
             <VisitOutcomeSection
               outcome={displayedOutcome}
+              language={language}
               canRetryMissingParts={canRetryMissingParts}
               retryingMissingParts={retryingMissingParts}
               retryProgressText={retryingMissingParts ? (processingStepText ?? "Retrying missing parts...") : null}

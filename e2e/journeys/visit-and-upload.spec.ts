@@ -16,6 +16,19 @@ import {
 const realMode = isRealMode();
 const shotsDir = shotsDirectory();
 
+/** Read it to me: the button must be there, and a tap either speaks (Stop) or falls back politely. */
+async function expectReadAloud(page: Page, testId: string) {
+  const button = page.getByTestId(testId);
+  await expect(button).toBeVisible();
+  await expect(button).toHaveText("Read it to me");
+  await button.click();
+  const busy = page.getByText("Voice is busy, read on screen");
+  const stop = page.getByRole("button", { name: "Stop", exact: true });
+  await expect(busy.or(stop).first()).toBeVisible({ timeout: 15_000 });
+  if (await stop.isVisible()) await stop.click();
+  await expect(button).toHaveText("Read it to me");
+}
+
 test("continuous journey: sample profile, tell by voice, medicines clash, memory, prepare, visit, pause check, catch, after-visit, and reload", async (
   { browserName },
   testInfo,
@@ -138,6 +151,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await expect(page.getByTestId("brief-sections")).toContainText("Brief tingling in left fingers", {
         timeout: 15_000,
       });
+      await expectReadAloud(page, "read-aloud-brief");
 
       await page.getByRole("button", { name: "Refresh brief" }).click();
       await expect(page.getByText(/Brief refreshed from your Body history/i)).toBeVisible({
@@ -221,6 +235,7 @@ test("continuous journey: sample profile, tell by voice, medicines clash, memory
       await page.getByRole("button", { name: "End visit" }).click();
       await expect(page.getByTestId("catch-report")).toBeVisible({ timeout: realMode ? 90_000 : 25_000 });
       await expect(page.getByText(/doctor's judgement always comes first/i)).toBeVisible();
+      await expectReadAloud(page, "read-aloud-catch");
 
       // Clashes: sample Telmisartan + Ibuprofen AND newly told Ecosprin/Aspirin
       await expect(page.getByTestId("clash-list")).toContainText(/Telmisartan/i);

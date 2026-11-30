@@ -8,6 +8,8 @@ import { Card } from "../../../ui/card";
 import { LimitNote } from "../../../ui/field";
 import { DEMO_LONG_TEXT_MAX, DEMO_SHORT_TEXT_MAX } from "../../../ui/limits";
 import { Notice } from "../../../ui/notice";
+import { ReadAloudButton } from "../../../ui/read-aloud";
+import { briefSpokenText } from "../spoken-summary";
 import {
   BRIEF_KIND_LABELS,
   BRIEF_KIND_ORDER,
@@ -210,6 +212,13 @@ export function PreparePanel({
                   </p>
                 </div>
                 <div className="visit-row">
+                  {briefItems.length > 0 ? (
+                    <ReadAloudButton
+                      language={language}
+                      buildText={(lang) => briefSpokenText(briefItems, lang)}
+                      testId="read-aloud-brief"
+                    />
+                  ) : null}
                   <Button
                     className="button-subtle"
                     disabled={loadingBrief}

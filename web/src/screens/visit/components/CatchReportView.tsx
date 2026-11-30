@@ -1,8 +1,10 @@
 import type { ApiError } from "@mentioned/core/contract";
-import type { ConfirmedAfterVisit, MedicineRecord, VisitAfterData, VisitResearchResult } from "@mentioned/core/store";
+import type { ConfirmedAfterVisit, Language, MedicineRecord, VisitAfterData, VisitResearchResult } from "@mentioned/core/store";
 import { Button } from "../../../ui/button";
 import { Card } from "../../../ui/card";
 import { Notice } from "../../../ui/notice";
+import { ReadAloudButton } from "../../../ui/read-aloud";
+import { catchSpokenText } from "../spoken-summary";
 import {
   DDINTER_CREDIT,
   DOCTORS_JUDGEMENT_NOTE,
@@ -18,6 +20,7 @@ import { ResearchAsk } from "./ResearchNote";
 
 export interface CatchReportViewProps {
   reconciled: ReconciledCatchReport;
+  language?: Language;
   afterData: VisitAfterData | null;
   afterError?: ApiError | null;
   untranscribedReason?: string | null;
@@ -79,6 +82,7 @@ export function EarlyClashesPreview({ summary }: { summary: VisitClashSummary | 
 
 export function CatchReportView({
   reconciled,
+  language = "en",
   afterData,
   afterError = null,
   untranscribedReason = null,
@@ -136,6 +140,11 @@ export function CatchReportView({
         <h2 className="visit-card-title">Before you leave</h2>
         <p className="catch-mom-line">Kuch reh toh nahi gaya? Here is what didn't come up yet.</p>
         <p style={{ margin: 0 }}>{DOCTORS_JUDGEMENT_NOTE}</p>
+        <ReadAloudButton
+          language={language}
+          buildText={(lang) => catchSpokenText(reconciled, lang)}
+          testId="read-aloud-catch"
+        />
       </div>
 
       {reconciled.crisisDetected ? <CrisisCard /> : null}
