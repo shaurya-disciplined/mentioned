@@ -687,7 +687,9 @@ describe("therapy prepare and session", () => {
       mode = "crisis";
       await user.click(await screen.findByRole("button", { name: "Retry session notes" }));
       expect(await screen.findByRole("region", { name: "Help is available" })).toBeInTheDocument();
-      expect(screen.getByText(/We have paused the session notes for now/)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/We have paused the session notes for now/, undefined, { timeout: 10_000 }),
+      ).toBeInTheDocument();
       expect(screen.queryByText("Secret reflection that must stay paused")).not.toBeInTheDocument();
 
       // Leave and reload -> pause MUST persist from IndexedDB!

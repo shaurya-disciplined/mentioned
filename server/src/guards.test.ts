@@ -381,6 +381,24 @@ describe("task guards", () => {
     const task = await post(app, "/api/safety/screen", { text: "sar dard hai" });
     expect(task.status).toBe(503);
     expect(seen).toHaveLength(0);
+
+    const relayOff = build({
+      allowRelay: true,
+      env: {
+        RAPIDROUTER_API_KEY: "",
+        HOSTED_API_URL: "none",
+      },
+    });
+    const offStatus = await relayOff.app.request("http://127.0.0.1/api/status", {
+      headers: { "x-test-ip": "203.0.113.10" },
+    });
+    expect(await offStatus.json()).toEqual({ ai: false, voice: false });
+    const offTask = await post(relayOff.app, "/api/safety/screen", { text: "sar dard hai" });
+    expect(offTask.status).toBe(503);
+    expect(await offTask.json()).toEqual({
+      error: { code: "ai_busy", message: "AI is busy. Try again in a moment." },
+    });
+    expect(relayOff.seen).toHaveLength(0);
   });
 
   it("relays only the task JSON and does not follow a redirect", async () => {
@@ -391,6 +409,7 @@ describe("task guards", () => {
         const headers = new Headers(init?.headers);
         expect(headers.get("cookie")).toBeNull();
         expect(headers.get("authorization")).toBeNull();
+        expect(headers.get("origin")).toBeNull();
         expect(headers.get("content-type")).toContain("application/json");
         expect(String(input)).toBe("https://api.mentioned.test/api/session/check");
         return jsonReply({ topics: [{ id: "t1", raised: false }] });

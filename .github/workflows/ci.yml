@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Assert no environment file
         run: test ! -f .env
-      - name: Start the stack
+      - name: Start the stack (default relay mode)
         run: docker compose up --build --wait --wait-timeout 180
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -117,8 +117,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Verify README Docker URL and no-key status
+      - name: Verify default Docker relay cold start
         run: |
+          logs="$(docker compose logs --no-color)"
+          echo "$logs"
+          echo "$logs" | grep -Fq "mentioned ai mode: relay (https://mentioned-web.pages.dev)"
+          node -e '
+            Promise.all([
+              fetch("http://localhost:3000/").then(async (r) => ({ ok: r.ok, text: await r.text() })),
+              fetch("http://localhost:3000/api/health").then((r) => r.json()),
+              fetch("http://localhost:3000/api/status").then(async (r) => ({ ok: r.ok, body: await r.json() })),
+            ]).then(([home, health, status]) => {
+              if (!home.ok || !home.text.includes("Mentioned")) throw new Error("Main page failed");
+              if (!health.ok) throw new Error("Health check failed");
+              if (!status.ok || typeof status.body.ai !== "boolean" || typeof status.body.voice !== "boolean") {
+                throw new Error("Expected typed status body: " + JSON.stringify(status));
+              }
+            }).catch((err) => { console.error(err); process.exit(1); });
+          '
+      - name: Restart Docker with relay off
+        env:
+          HOSTED_API_URL: none
+        run: |
+          docker compose down --remove-orphans --volumes
+          docker compose up -d --wait --wait-timeout 180
+      - name: Verify relay-off Docker URL and no-key status
+        run: |
+          logs="$(docker compose logs --no-color)"
+          echo "$logs"
+          echo "$logs" | grep -Fq "mentioned ai mode: off"
           node -e '
             Promise.all([
               fetch("http://localhost:3000/").then(async (r) => ({ ok: r.ok, text: await r.text() })),

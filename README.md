@@ -2,32 +2,39 @@
 
 *Just mention it.* Voice-first health companion for India: remembers **Body** (symptoms, medicines, allergies, reports, visits) and **Mind** (check-ins, themes, therapy) to help you prepare for a visit and catch what goes unmentioned during it. English, Hindi, Hinglish. Adults 18+; no diagnosis or medical advice — your doctor's or therapist's judgement comes first.
 
-## Quick start (one command)
+## Quick start (live link or one command)
+
+- **Fastest judge path (live deploy):** Open **[https://mentioned-web.pages.dev](https://mentioned-web.pages.dev)** — no Docker or local keys needed.
+- **Local Docker (one command):**
 
 ```bash
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. Starts with no `.env` or keys (AI actions reply `"AI is busy. Try again in a moment."` — details below). To enable AI: `cp .env.example .env` (gitignored — never commit keys), set `RAPIDROUTER_API_KEY=<your-key>` (and optional `SARVAM_API_KEY` for spoken questions), and re-run `docker compose up --build`.
+Open **http://localhost:3000**. With no `.env` or local keys, Docker relays AI requests to `https://mentioned-web.pages.dev`, so keyless Docker uses the hosted AI. If `"AI is busy. Try again in a moment."` appears there, the hosted daily cap or rate limit was reached.
+
+- **Use your own keys:** `cp .env.example .env` (gitignored — never commit keys), set `RAPIDROUTER_API_KEY=<your-key>` (and optional `SARVAM_API_KEY` for spoken questions), and re-run `docker compose up --build`.
+- **Turn the relay off in Docker (local-only, AI off):** `HOSTED_API_URL=none docker compose up --build` (or set `HOSTED_API_URL=none` in `.env`).
+- **Privacy:** On the live site, and in Docker with no local key, AI actions send audio, transcripts, and the task-scoped slices listed in [Privacy and data handling](#privacy-and-data-handling) through the hosted Cloudflare deploy to the AI provider. Health records themselves remain in your browser's IndexedDB.
 
 ## 5-minute judge path
 
-1. **Home, Memory & Medicines *(no key)*:** Open **Home**, **Memory**, and **Medicines** on the untouched sample.
+1. **Home, Memory & Medicines *(on-device)*:** Open **Home**, **Memory**, and **Medicines** on the untouched sample.
    See recent entries, **Next visit**, and **Listed clash** cards (`Telma 40` + `Combiflam` Moderate clash via **DDInter 2.0**).
-2. **Upload + Visit *(needs `RAPIDROUTER_API_KEY`, no microphone needed)*:** In **Upload**, pick [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav), tick **"I asked my doctor and they agreed to recording."**, choose **Physician follow-up — lab review & BP check**, tap **Transcribe and check visit** → **Open in Visit**.
+2. **Upload + Visit *(uses AI; no microphone needed)*:** In **Upload**, pick [`fixtures/audio/visit-real.wav`](fixtures/audio/visit-real.wav), tick **"I asked my doctor and they agreed to recording."**, choose **Physician follow-up — lab review & BP check**, tap **Transcribe and check visit** → **Open in Visit**.
    See **Before you leave** (3 Moderate clashes, unmentioned items, all 4 open brief questions; wording varies) and **After the visit** notes.
-3. **Tell *(needs `RAPIDROUTER_API_KEY` for voice/follow-ups)*:** In **Tell**, tap **Record**/**Stop** or type in **Your words** → **Send**.
-   After the follow-ups, the record saves on your device and you confirm any new medicine. Without AI: **Retry** or **Save as a plain note**.
-4. **Mind *(timeline needs no key, AI needs `RAPIDROUTER_API_KEY`)*:** Tap **Mind** at top, then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
+3. **Tell *(uses AI for voice/follow-ups)*:** In **Tell**, tap **Record**/**Stop** or type in **Your words** → **Send**.
+   After the follow-ups, the record saves on your device and you confirm any new medicine. If AI is busy or off: **Retry** or **Save as a plain note**.
+4. **Mind *(timeline is on-device; check-in, Patterns, and Therapy use AI)*:** Tap **Mind** at top, then open **Mind check-in**, **Patterns** (**Look for patterns**), or **Therapy session**.
    See the check-in conversation, observations with **Themes over time**, and the therapy brief.
-5. **Settings *(no key)*:** Open **Settings** to switch **English** / **Hindi** / **Hinglish**, toggle voice/clash checks, or **Export** / **Restore sample**.
+5. **Settings *(on-device)*:** Open **Settings** to switch **English** / **Hindi** / **Hinglish**, toggle voice/clash checks, or **Export** / **Restore sample**.
    See AI/voice availability, JSON export, and sample reset controls.
 
 ---
 
-## What works without a key vs what needs a key
+## What works on-device vs when AI is off
 
-### Works without any key
+### Works on-device even when AI is off
 - **Preloaded made-up sample profile** so you can explore every screen immediately.
 - **Home** (Body & Mind recent items and next planned visit/session) and **Memory** (filter, view, edit, and delete symptoms, medicines, visits, reports, and allergies).
 - **Medicines** (add, edit, delete; instant local lookup across 149 Indian brand products and 107 generics such as `Combiflam`, `Dolo 650`, `Ecosprin 75`, `Telma 40`; pairwise **DDInter 2.0** clash checks with severity and *"Ask your doctor..."* framing; duplicate-ingredient warnings).
@@ -35,14 +42,14 @@ Open **http://localhost:3000**. Starts with no `.env` or keys (AI actions reply 
 - **Settings** (language switch, voice/clash toggles, Export JSON, Start fresh, Delete everything, Restore sample, Check again).
 - **On-device crisis safety banner:** typing or saving self-harm phrases immediately shows **Tele-MANAS 14416** and **Emergency 112** (`tel:14416`, `tel:112`) and pauses interview/session flows without waiting for a server.
 
-### When AI is off
-AI is off when neither `RAPIDROUTER_API_KEY` nor `HOSTED_API_URL` is set (if `RAPIDROUTER_API_KEY` is unset and `HOSTED_API_URL` is set, `/api/*` relays to `HOSTED_API_URL`). When AI is off:
+### When AI is off or capped
+In Docker Compose, `HOSTED_API_URL` defaults to `https://mentioned-web.pages.dev` so keyless runs relay to the hosted AI; set `HOSTED_API_URL=none` to keep AI off in Docker. When running `npm start` directly without Docker, AI is off when neither `RAPIDROUTER_API_KEY` nor `HOSTED_API_URL` is set. On the live site or keyless Docker, `"AI is busy. Try again in a moment."` means the hosted daily cap or rate limit was reached (or upstream is temporarily unavailable). When AI is off:
 - **Settings → About** displays `"AI is not available right now."`
 - **Voice transcription** (`Record` in Tell, Mind check-in, Visit, Therapy session, and `Upload`) and **AI interviews/summaries** (`Tell` follow-ups, `Mind check-in` follow-ups, `Look for patterns`, `Create brief from history` / `Refresh brief`, `Before you leave` Catch, `After the visit`, `Therapy` prepare / `Pause check` / `Session notes`, and `Research mode` PubMed/Europe PMC summaries) return `"AI is busy. Try again in a moment."` Only **Tell** and **Mind check-in** offer **Retry** and **Save as a plain note** for typed words.
 - **Adding an unknown medicine** (not in the 149-brand / 107-generic catalog) shows `"AI is busy. Try again in a moment. You can still save the name as you typed it."` Local catalog brands confirm and save without calling AI.
 
 ### Optional voice output (`SARVAM_API_KEY`)
-- Without `SARVAM_API_KEY`, **Settings** shows `"Voice is not available. Questions stay on screen as text."`, and Tell / Mind check-in display questions as text.
+- Without `SARVAM_API_KEY` on the serving server, **Settings** shows `"Voice is not available. Questions stay on screen as text."`, and Tell / Mind check-in display questions as text.
 - With `SARVAM_API_KEY` and **Speak questions when voice is available** enabled in Settings, interview questions are spoken using Sarvam TTS (`bulbul:v3`).
 
 ---
@@ -104,7 +111,7 @@ Navigation is at the **top** of the page: the **Body | Mind** switch on the top 
 
 ## Known limits
 
-- **Voice output requires `SARVAM_API_KEY`:** Without it, questions stay on screen as text. Browser-native speech synthesis and speech recognition APIs are intentionally unused and banned.
+- **Voice output requires `SARVAM_API_KEY`:** Without it on the serving server, questions stay on screen as text. Browser-native speech synthesis and speech recognition APIs are intentionally unused and banned.
 - **20-minute recording limit:** Live Visit and Therapy recordings are capped at 20 minutes (`VISIT_MAX_MS`), and full-pass MP3 segments are capped at 3 minutes each (`FULL_PASS_MAX_SECONDS`).
 - **On-device storage:** Clearing browser site data deletes all stored records unless exported first via **Settings → Export**.
 
@@ -136,7 +143,7 @@ npm run check
 npm start
 ```
 
-- `npm start` serves the built app and `/api` on **http://127.0.0.1:3000** (after editing `.env`, run `npm run build && npm start`).
+- `npm start` serves the built app and `/api` on **http://127.0.0.1:3000** (after editing `.env`, run `npm run build && npm start`). Unlike Docker Compose, `npm start` leaves `HOSTED_API_URL` unset unless you set it in `.env` or your shell.
 - `npm run dev` starts the Vite web dev server on `:3000` for UI work only (it does not serve `/api`).
 - `npm run check` runs `typecheck`, `lint`, `test` (Node + Web unit tests), `build`, and `ban` (verifies banned browser speech APIs never appear in source or built bundles).
 
@@ -144,13 +151,15 @@ npm start
 
 ## Privacy and data handling
 
+The live site (`https://mentioned-web.pages.dev`), and keyless Docker (`docker compose up --build` with **no local `RAPIDROUTER_API_KEY`**), send your audio, transcripts, and the task-scoped slices listed below from your machine through the hosted Cloudflare deploy (Pages + Worker) to the AI provider (Rapid Router) when you trigger an AI action. To run Docker with no hosted relay, run `HOSTED_API_URL=none docker compose up --build` (or set `RAPIDROUTER_API_KEY` in `.env` so your local container calls Rapid Router directly).
+
 | Data | Where it lives | Sent to server / third-party AI? | Server storage / logging |
 | :--- | :--- | :--- | :--- |
-| Health records, visits, check-ins, therapy sessions, settings | Browser IndexedDB (`mentioned-health-store`, plus local draft DBs `mentioned-tell-draft`, `mentioned-mind-draft`, `mentioned-therapy-prep`, `mentioned-therapy-after-state`) | **Yes, task-scoped slices when you trigger an AI action** (via our server to Rapid Router):<br>• **Tell (`/api/tell/turn`):** language, turns, and active medicine names (`knownMedicineNames`).<br>• **Mind check-in (`/api/mind/turn`):** language and turns.<br>• **Mind Patterns (`/api/mind/patterns`):** language and up to 90 Mind check-ins (`summary`, `mood`, `sleep`, `energy`, `stress`, `themes`, date).<br>• **Therapy prepare (`/api/therapy/prepare`):** language, topic IDs, Mind check-ins, **and your current (unstopped) medicine list** (name, dose, timing, start date via `buildHistoryDigest("mind")`). Body symptoms, reports, allergies, stopped medicines, and past visits are **excluded (`[]`)**.<br>• **Visit prepare & Catch (`/api/visit/prepare`, `/api/visit/catch`):** language, Body entries & lab reports, active medicines, allergies, and completed past visits (`buildHistoryDigest("body")`; Mind check-ins & stopped medicines excluded). `visitCatch` also sends active medicine names/generics, allergies, brief items, and visit transcript segments. | **None.** Server stores zero health data and logs only JSON metrics (`task`, `bytes`, `ms`, `status`, optional `inTokens`, `outTokens`). |
-| Recorded audio & live/saved transcripts | Browser IndexedDB (`mentioned-health-store`) while recording, uploading, or retrying; audio is deleted after full transcription succeeds or when discarded. Saved transcripts stay inside visit/therapy records on-device. | **Yes, when transcribing or checking transcripts:**<br>• **STT (`/api/stt/live`, `/api/stt/full`):** live WAV chunks (`<= 15 s`) and full-pass MP3/WAV segments (`<= 3 min`) plus up to 40 vocabulary hints (`buildSttHints`: your active medicine names — loaded from IndexedDB even on Mind check-in / Therapy audio when explicit names are omitted — plus curated common Indian medicine names).<br>• **Safety screen (`/api/safety/screen`):** user turn/transcript text from Tell, Mind check-in, Visit (live chunks + post-visit), and Therapy (post-session).<br>• **Live/post-visit & session tasks:** transcript segments and brief/topic items go to `visitChecklist`, `visitAfter`, `visitCatch`, `sessionCheck`, and `sessionAfter`. | **None.** Audio and transcripts are not stored on the server. |
-| Optional voice output (TTS) | Played via temporary in-memory object URL only while active | **Yes, only when `SARVAM_API_KEY` is set and spoken questions are enabled:** the interview question text and language go to `/api/voice` → Sarvam TTS (`bulbul:v3`). | **None.** |
+| Health records, visits, check-ins, therapy sessions, settings | Browser IndexedDB (`mentioned-health-store`, plus local draft DBs `mentioned-tell-draft`, `mentioned-mind-draft`, `mentioned-therapy-prep`, `mentioned-therapy-after-state`) | **Yes, task-scoped slices when you trigger an AI action** (via our server — or, in keyless Docker, via the hosted Cloudflare deploy — to Rapid Router):<br>• **Tell (`/api/tell/turn`):** language, turns, and active medicine names (`knownMedicineNames`).<br>• **Mind check-in (`/api/mind/turn`):** language and turns.<br>• **Mind Patterns (`/api/mind/patterns`):** language and up to 90 Mind check-ins (`summary`, `mood`, `sleep`, `energy`, `stress`, `themes`, date).<br>• **Therapy prepare (`/api/therapy/prepare`):** language, topic IDs, Mind check-ins, **and your current (unstopped) medicine list** (name, dose, timing, start date via `buildHistoryDigest("mind")`). Body symptoms, reports, allergies, stopped medicines, and past visits are **excluded (`[]`)**.<br>• **Visit prepare & Catch (`/api/visit/prepare`, `/api/visit/catch`):** language, Body entries & lab reports, active medicines, allergies, and completed past visits (`buildHistoryDigest("body")`; Mind check-ins & stopped medicines excluded). `visitCatch` also sends active medicine names/generics, allergies, brief items, and visit transcript segments. | **None.** Server stores zero health data and logs only JSON metrics (`task`, `bytes`, `ms`, `status`, optional `inTokens`, `outTokens`). |
+| Recorded audio & live/saved transcripts | Browser IndexedDB (`mentioned-health-store`) while recording, uploading, or retrying; audio is deleted after full transcription succeeds or when discarded. Saved transcripts stay inside visit/therapy records on-device. | **Yes, when transcribing or checking transcripts** (via our server — or, in keyless Docker, via the hosted Cloudflare deploy — to Rapid Router):<br>• **STT (`/api/stt/live`, `/api/stt/full`):** live WAV chunks (`<= 15 s`) and full-pass MP3/WAV segments (`<= 3 min`) plus up to 40 vocabulary hints (`buildSttHints`: your active medicine names — loaded from IndexedDB even on Mind check-in / Therapy audio when explicit names are omitted — plus curated common Indian medicine names).<br>• **Safety screen (`/api/safety/screen`):** user turn/transcript text from Tell, Mind check-in, Visit (live chunks + post-visit), and Therapy (post-session).<br>• **Live/post-visit & session tasks:** transcript segments and brief/topic items go to `visitChecklist`, `visitAfter`, `visitCatch`, `sessionCheck`, and `sessionAfter`. | **None.** Audio and transcripts are not stored on the server. |
+| Optional voice output (TTS) | Played via temporary in-memory object URL only while active | **Yes, only when `SARVAM_API_KEY` is set on the serving server and spoken questions are enabled:** the interview question text and language go to `/api/voice` → Sarvam TTS (`bulbul:v3`). | **None.** |
 | Medicine catalog & DDInter clashes | Bundled in the web app (`core/meds/data/`) | **No** for local brand/generic lookup (149 Indian brands, 107 generics) and pairwise DDInter 2.0 / duplicate-ingredient checks. **Only** unmatched medicine names call `/api/meds/normalise` with the typed phrase + language. | **None.** |
-| Research mode queries | Displayed on screen in After the visit; server caches abstracts in memory (`CACHE_MAX = 64`) | When **Research mode** is enabled and you click **Look this up**, the **item's claim text** (+ language) goes to our server (`POST /api/research/lookup`) and an AI model to derive 1–3 search terms and later summarise matching abstracts. **Only those derived search terms** go to **NCBI PubMed** and **Europe PMC**. | **In-memory abstract cache only** (keyed by `language\|terms`, up to 64 entries per server instance/isolate). |
+| Research mode queries | Displayed on screen in After the visit; server caches abstracts in memory (`CACHE_MAX = 64`) | When **Research mode** is enabled and you click **Look this up**, the **item's claim text** (+ language) goes to our server (or hosted Cloudflare deploy in keyless Docker) (`POST /api/research/lookup`) and an AI model to derive 1–3 search terms and later summarise matching abstracts. **Only those derived search terms** go to **NCBI PubMed** and **Europe PMC**. | **In-memory abstract cache only** (keyed by `language\|terms`, up to 64 entries per server instance/isolate). |
 | DeepSeek routing | — | Routed via `AI_PROVIDER_BASE_URL` (Rapid Router) to `deepinfra/deepseek-ai/deepseek-v4.1-flash`. **DeepSeek's own China-hosted API is never used.** | **None.** |
 
 ---
@@ -197,6 +206,9 @@ Derived from the server price table (`server/src/provider/prices.ts`) at **₹93
 | **1 twenty-minute Live Therapy session** (at the 20-min live cap; prepare + 150 chunks/checks + 20m fullStt + after) | **~₹22–₹25** | **~3–4 full 20-min sessions / day** (`~7–8` for 10-min) |
 
 **Public demo suitability (`DAILY_BUDGET_USD=1`, `RATE_LIMIT_PER_MINUTE=60`):**
+
+These are the server defaults. The hosted Worker runs with `DAILY_BUDGET_USD=3` (about **₹280** a day) and `RATE_LIMIT_PER_MINUTE=120`.
+
 - **Per-IP rate limit:** A live Visit recording sends **about 3 requests per ~8 s chunk** (`liveStt`, `safetyScreen`, `visitChecklist`), i.e., **~22–25 requests/minute** (up to ~30/min near the 6 s interval floor). At default `RATE_LIMIT_PER_MINUTE=60`, **one public IP supports at most ~2 concurrent live Visit recordings** (a 3rd starts hitting rate-limit `503`/`429` errors). On shared venue Wi-Fi where many judges share one public IP, raise `RATE_LIMIT_PER_MINUTE` (up to `600`, e.g., `240` or `600`).
 - **Daily budget:** `DAILY_BUDGET_USD=1` (the default) is a cap of **₹93.15** a day at that rate — the number you put in the variable counts US dollars. It protects against runaway keys and easily covers an individual judge's tour; for a multi-judge demo day with live 10–20 minute recordings, raise `DAILY_BUDGET_USD` (e.g., to `5` = **₹465.75** or `10` = **₹931.50**).
 
@@ -204,14 +216,16 @@ Derived from the server price table (`server/src/provider/prices.ts`) at **₹93
 
 ## Hosted deploy (Cloudflare Workers + Pages)
 
-The Worker config (`wrangler.jsonc`), Pages config (`pages/wrangler.jsonc`), same-origin `/api` Pages Function (`pages/functions/api/[[path]].ts`), CSP `_headers` (`web/public/_headers`), and deploy script (`scripts/deploy-hosted.mjs`) are ready to run when needed.
+Live app: **[https://mentioned-web.pages.dev](https://mentioned-web.pages.dev)** (`/api/health` returns `ok`).
 
 ### Architecture
-- **API Worker (`wrangler.jsonc`):** Deploys `server/dist/worker.js` with the `Limits` Durable Object for global daily budget and per-IP rate limiting, and `"keep_vars": true` so dashboard-set plain-text variables are preserved on subsequent deploys unless explicitly overridden with `--var`.
+- **API Worker (`wrangler.jsonc`):** Deploys `server/dist/worker.js` with the `Limits` Durable Object for global daily budget and per-IP rate limiting, `"workers_dev": false` and `"preview_urls": false` (public `workers.dev` and preview URLs disabled so the Worker is only reachable through Pages), and `"keep_vars": true` so dashboard-set plain-text variables are preserved on subsequent deploys unless explicitly overridden with `--var`.
 - **Web on Cloudflare Pages (`pages/`):** Serves `web/dist` with `web/dist/_headers` (matching CSP `connect-src 'self'`, `worker-src 'self'`, `media-src 'self' blob:`, and `Permissions-Policy: microphone=(self), camera=(), geolocation=()`).
-- **Same-origin `/api/*` routing (Service Binding vs `HOSTED_API_URL`):**
-  - **Normal production path:** `pages/wrangler.jsonc` configures the **`API` Service Binding** to Worker `"mentioned"`. Requests to `/api/*` stay edge-internal and preserve each visitor's `cf-connecting-ip` for per-IP rate limiting.
-  - **`HOSTED_API_URL` fallback (split-host / local preview):** If `HOSTED_API_URL` is set on Pages instead of using the Service Binding, `pages/functions/api/[[path]].ts` proxies via HTTPS `fetch` to that Worker URL. Because the upstream Worker sees the Pages proxy's address rather than the visitor's `cf-connecting-ip`, **all visitors share a single per-IP rate-limit bucket** under this fallback.
+- **Same-origin `/api/*` routing and `Origin` guard (`pages/functions/api/[[path]].ts`):**
+  - Before forwarding on either path, the Pages Function checks any `Origin` header: requests with no `Origin` (such as the Docker relay or `curl`) and requests from `https://mentioned-web.pages.dev`, `https://<preview>.mentioned-web.pages.dev`, or the request's own origin (for local `wrangler pages dev`) pass; cross-site or `null` origins receive `403` (`invalid_request`).
+  - **Production path:** `pages/wrangler.jsonc` configures the **`API` Service Binding** to Worker `"mentioned"`. Requests to `/api/*` stay edge-internal and preserve each visitor's `cf-connecting-ip` for per-IP rate limiting.
+  - **`HOSTED_API_URL` fallback (split-host / local preview):** If `HOSTED_API_URL` is set on Pages, it is used instead of the Service Binding and `pages/functions/api/[[path]].ts` proxies via `fetch` to that origin. Because the upstream Worker then sees the Pages proxy's address rather than the visitor's `cf-connecting-ip`, **all visitors share a single per-IP rate-limit bucket** under this fallback.
+- **Hosted Worker limits:** Deployed with `DAILY_BUDGET_USD=3` (counting US dollars — **₹279.45**, about **₹280** at the **₹93.15** rate above) and `RATE_LIMIT_PER_MINUTE=120`.
 
 ### Secrets, variables, and one-time Pages project setup
 1. Authenticate Wrangler (`npx wrangler login` or `CLOUDFLARE_API_TOKEN` in your shell).
@@ -225,8 +239,8 @@ The Worker config (`wrangler.jsonc`), Pages config (`pages/wrangler.jsonc`), sam
 4. Optional non-secret Worker variables (set in the deploy shell so `--var` passes them, or in the Cloudflare Worker dashboard where `"keep_vars": true` in `wrangler.jsonc` preserves them across future deploys):
    - `AI_PROVIDER_BASE_URL` (defaults to `https://rapidrouter.ai/api/v1`)
    - `AI_REASONING_PROVIDER` (empty = task table; `haiku` or `deepseek`)
-   - `DAILY_BUDGET_USD` (defaults to `1`)
-   - `RATE_LIMIT_PER_MINUTE` (defaults to `60`, max `600`)
+   - `DAILY_BUDGET_USD` (server default `1`; hosted Worker set to `3`)
+   - `RATE_LIMIT_PER_MINUTE` (server default `60`, max `600`; hosted Worker set to `120`)
 
 ### Deploy command
 Running without `--confirm` prints the full ordered plan (including the one-time `pages project create` command) and refuses to deploy:
@@ -240,17 +254,16 @@ node scripts/deploy-hosted.mjs --confirm --pages-project mentioned-web
 Order executed with `--confirm`: build (`npm run build`) → deploy API Worker (`wrangler.jsonc`, `"keep_vars": true`) → sync Worker secrets via `wrangler secret put` stdin (never prints secret values) → deploy Cloudflare Pages (`pages/`).
 
 ### Pointing Docker at the hosted API
-Once the Worker is deployed, local Docker can run with **no local AI keys** and relay `/api/*` to the hosted Worker:
+With no `.env` or overrides, `docker compose up --build` already sets `HOSTED_API_URL` to `https://mentioned-web.pages.dev` (through Pages, since `workers_dev` is off on the Worker). To point Docker at a different origin or turn the relay off:
 ```bash
-HOSTED_API_URL=https://mentioned.<your-subdomain>.workers.dev docker compose up --build
+HOSTED_API_URL=none docker compose up --build
 ```
 
 ### Verification status
+- **Hosted deploy (30 November 2026):** Deployed Cloudflare Pages (`https://mentioned-web.pages.dev`) and Worker `mentioned` connected via the `API` Service Binding with `DAILY_BUDGET_USD=3` and `RATE_LIMIT_PER_MINUTE=120`; `/api/health` returns `ok`.
 - **Verified locally:**
-  - `wrangler dev` (Worker) + `wrangler pages dev` (Pages serving `web/dist`, `_headers`, and `pages/functions/api/[[path]].ts`) tested in headless Chromium: `/` and `/tell` return `200` with full CSP and `Permissions-Policy` headers; browser `fetch('/api/status')` and `/medicines` `/api/meds/normalise` work same-origin through Pages → Worker with zero CSP errors.
+  - `wrangler dev` (Worker) + `wrangler pages dev` (Pages serving `web/dist`, `_headers`, and `pages/functions/api/[[path]].ts`) tested in headless Chromium: `/` and `/tell` return `200` with full CSP and `Permissions-Policy` headers; same-origin browser `fetch('/api/...')` succeeds through Pages → Worker with zero CSP errors, while cross-site `Origin` requests return `403`.
   - `node scripts/deploy-hosted.mjs` verified by unit tests (`scripts/deploy-hosted.test.ts`): refuses without `--confirm`, prints the plan, and never prints secrets.
-- **Not verified (no real deploy executed):**
-  - Live `wrangler deploy` / `wrangler pages deploy` against Cloudflare production, Cloudflare edge `API` Service Binding routing, Durable Object migrations in Cloudflare production, and public `*.pages.dev` HTTPS termination.
 
 ---
 

@@ -1,5 +1,19 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEEPSEEK_MODEL, DEFAULT_DAILY_BUDGET_USD, DEFAULT_PROVIDER_BASE, HAIKU_MODEL, modelsForTask, readConfig } from "./config";
+import { startupModeLine } from "./log";
+
+const root = path.resolve(import.meta.dirname, "../..");
+
+function resolveComposeVar(expression: string, env: Record<string, string | undefined>): string {
+  const match = /^\$\{([A-Z0-9_]+):-(.*)\}$/.exec(expression.trim());
+  if (!match) return expression.trim();
+  const [, name, fallback] = match;
+  if (!name) return "";
+  const raw = env[name];
+  return raw !== undefined && raw !== "" ? raw : (fallback ?? "");
+}
 
 describe("configuration", () => {
   it("treats an empty env, empty strings, and placeholders as no provider", () => {
@@ -73,5 +87,45 @@ describe("configuration", () => {
     expect(httpPublic.mode).toBe("off");
     const localhost = readConfig({ HOSTED_API_URL: "http://127.0.0.1:8787" }, true);
     expect(localhost.mode).toBe("relay");
+  });
+
+  it("defaults docker-compose HOSTED_API_URL to the hosted Pages origin and honours overrides and relay-off", () => {
+    const compose = readFileSync(path.join(root, "docker-compose.yml"), "utf8");
+    const line = compose.split(/\r?\n/).find((entry) => /^\s*HOSTED_API_URL:\s*/.test(entry));
+    expect(line).toBeDefined();
+    const expr = line!.replace(/^\s*HOSTED_API_URL:\s*/, "").trim();
+
+    const defaulted = resolveComposeVar(expr, {});
+    expect(defaulted).toBe("https://mentioned-web.pages.dev");
+    expect(resolveComposeVar(expr, { HOSTED_API_URL: "" })).toBe("https://mentioned-web.pages.dev");
+
+    const explicit = resolveComposeVar(expr, { HOSTED_API_URL: "https://custom.mentioned.test" });
+    expect(explicit).toBe("https://custom.mentioned.test");
+
+    const relayOff = resolveComposeVar(expr, { HOSTED_API_URL: "none" });
+    expect(relayOff).toBe("none");
+    expect(readConfig({ HOSTED_API_URL: relayOff }, true).mode).toBe("off");
+
+    const directWithDefault = readConfig({ RAPIDROUTER_API_KEY: "local-key", HOSTED_API_URL: defaulted }, true);
+    expect(directWithDefault.mode).toBe("direct");
+  });
+
+  it("formats the startup mode line without leaking keys or paths", () => {
+    const secret = "rr-secret-should-not-appear";
+    const direct = readConfig({ RAPIDROUTER_API_KEY: secret, HOSTED_API_URL: "https://mentioned-web.pages.dev" }, true);
+    expect(direct.mode).toBe("direct");
+    const directLine = startupModeLine(direct);
+    expect(directLine).toContain("direct");
+    expect(directLine).not.toContain(secret);
+
+    const relay = readConfig({ HOSTED_API_URL: "https://mentioned-web.pages.dev/some/path?token=abc" }, true);
+    const relayLine = startupModeLine(relay);
+    expect(relayLine).toBe("mentioned ai mode: relay (https://mentioned-web.pages.dev)");
+    expect(relayLine).not.toContain("some/path");
+    expect(relayLine).not.toContain("token=abc");
+
+    const off = readConfig({ HOSTED_API_URL: "none" }, true);
+    expect(off.mode).toBe("off");
+    expect(startupModeLine(off)).toBe("mentioned ai mode: off");
   });
 });

@@ -1,3 +1,5 @@
+import type { AppConfig } from "./config";
+
 export type LogEvent = {
   task: string;
   bytes: number;
@@ -6,6 +8,13 @@ export type LogEvent = {
   inTokens?: number;
   outTokens?: number;
 };
+
+export function startupModeLine(config: Pick<AppConfig, "mode" | "hosted">): string {
+  if (config.mode === "relay" && config.hosted) {
+    return `mentioned ai mode: relay (${config.hosted.origin})`;
+  }
+  return `mentioned ai mode: ${config.mode}`;
+}
 
 export function logTask(event: LogEvent): void {
   const line: Record<string, number | string> = {

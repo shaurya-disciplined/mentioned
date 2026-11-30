@@ -1,7 +1,7 @@
 import { serve, type ServerType } from "@hono/node-server";
 import type { Hono } from "hono";
 
-export function listen(app: Hono, port: number): ServerType {
+export function listen(app: Hono, port: number, startupLine?: string): ServerType {
   return serve(
     {
       fetch: app.fetch,
@@ -10,6 +10,7 @@ export function listen(app: Hono, port: number): ServerType {
     },
     (info) => {
       console.log(`mentioned listening on ${info.port}`);
+      if (startupLine) console.log(startupLine);
     },
   );
 }
