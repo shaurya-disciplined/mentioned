@@ -157,6 +157,18 @@ export function ChatLayout({
             ) : null}
           </ul>
           <ul className="side-extras">
+            <li>
+              <NavLink
+                className={({ isActive }) => (isActive ? "side-extra active" : "side-extra")}
+                to="/"
+                end
+                viewTransition
+                onClick={() => setOpen(false)}
+              >
+                {NAV_ICONS["/"]}
+                <span>Home</span>
+              </NavLink>
+            </li>
             {extras.map((extra) => (
               <li key={extra.to}>
                 <NavLink

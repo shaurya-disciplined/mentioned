@@ -925,3 +925,148 @@
   box-shadow: none;
   animation: none;
 }
+
+/* End the conversation here and keep what was said. */
+.composer-end {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-3);
+}
+
+.composer-end .button {
+  min-height: var(--size-target);
+  padding: 0 20px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  font-size: 0.9375rem;
+}
+
+/* ---------- The mic bar: the one big thing in the composer ---------- */
+.composer-actions {
+  position: relative;
+  gap: var(--space-3);
+  padding: 4px 14px 14px;
+}
+
+.composer textarea {
+  height: 60px;
+  padding-right: 104px;
+}
+
+.composer .field-limit {
+  top: auto;
+  bottom: -2px;
+  right: auto;
+  left: 22px;
+}
+
+/* Send belongs to the typed words, so it sits beside them. */
+.composer-send {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: calc(100% + 4px);
+  margin: 0;
+}
+
+.composer .talk-controls {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  /* The same width as the paperclip, so the bar is centred in the box. */
+  padding-right: calc(44px + var(--space-3));
+}
+
+.composer:not(:has(.composer-upload)) .talk-controls {
+  padding-right: 0;
+}
+
+.composer .mic-button.button {
+  display: flex;
+  width: min(100%, 520px);
+  min-height: 68px;
+  gap: 14px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(100deg, var(--thread), color-mix(in srgb, var(--thread) 78%, #ff9a3d));
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 6px var(--thread-halo),
+    0 14px 30px var(--thread-halo);
+}
+
+[data-section="mind"] .composer .mic-button.button {
+  background: linear-gradient(100deg, var(--thread), color-mix(in srgb, var(--thread) 78%, #d05cff));
+}
+
+.composer .mic-button.button:not(:disabled):hover {
+  background: var(--thread-ink);
+  transform: translateY(-1px);
+}
+
+.composer .mic-button.button.is-live,
+[data-section="mind"] .composer .mic-button.button.is-live,
+.composer .mic-button.button.is-live:not(:disabled):hover {
+  background: var(--color-text);
+  color: #fff;
+}
+
+.composer .mic-button.button:disabled,
+.composer .mic-button.button:disabled:hover,
+[data-section="mind"] .composer .mic-button.button:disabled {
+  background: var(--thread-soft);
+  color: var(--thread-ink);
+  box-shadow: none;
+  animation: none;
+  transform: none;
+}
+
+.composer .mic-button .mic-link-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.voice-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  opacity: 0.75;
+}
+
+.voice-bars i {
+  width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: currentColor;
+  transition: transform 110ms linear;
+}
+
+.voice-bars.is-on {
+  opacity: 1;
+}
+
+.voice-bars.is-on i {
+  background: var(--thread);
+}
+
+@media (max-width: 480px) {
+  .composer .mic-button.button {
+    min-height: 62px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .composer .talk-controls {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-bars i {
+    transition: none;
+  }
+}

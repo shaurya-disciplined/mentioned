@@ -61,6 +61,7 @@ describe("app shell", () => {
     const user = userEvent.setup();
     renderAt("/tell");
     const primary = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(primary).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(within(primary).getByRole("link", { name: "Visit" })).toBeInTheDocument();
     expect(within(primary).getByRole("link", { name: "Medicines" })).toBeInTheDocument();
     expect(within(primary).getByRole("link", { name: "Settings" })).toBeInTheDocument();

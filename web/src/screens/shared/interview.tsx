@@ -430,6 +430,8 @@ export function InterviewView<TSaved, TDone, TExtra>({
     }
   }, [spokenUrl]);
 
+  const endingRef = useRef(false);
+  const [ending, setEnding] = useState(false);
   const turnCount = session.turns.length;
   const isSaved = session.saved !== null;
 
@@ -743,6 +745,28 @@ export function InterviewView<TSaved, TDone, TExtra>({
     await micRef.current.discardRecording?.();
   }
 
+  /* End the conversation here: everything said so far becomes the record, with no more questions. */
+  async function endAndSave() {
+    if (endingRef.current) return;
+    endingRef.current = true;
+    setEnding(true);
+    const unsent = viewWords(sessionStore.read(), "").trim();
+    try {
+      await savePlain();
+    } catch {
+      publish(withNotice(sessionStore.read(), "It could not be saved. Your words are still here. Try again."));
+      return;
+    } finally {
+      endingRef.current = false;
+      setEnding(false);
+    }
+    if (!unsent) return;
+    /* Words that were never sent were never screened, so they are screened now. */
+    crisis.considerAnswer(unsent);
+    const screened = await api.safetyScreen({ text: unsent }).catch(() => null);
+    if (screened?.ok && screened.data.crisis) crisis.considerAnswer(unsent, true);
+  }
+
   async function onCrisisContinue() {
     const current = sessionStore.read();
     if (!current.crisisPaused) return;
@@ -812,6 +836,18 @@ export function InterviewView<TSaved, TDone, TExtra>({
 
   /* Stop was pressed: the microphone is off and the words are being checked. Say so at once. */
   const wrappingUp = (checking && !pending) || status === "stopping" || status === "processing";
+  /* Offered from the first message on. The retry row has its own save button, and so does the crisis pause. */
+  const canEnd =
+    session.turns.length > 0 &&
+    !session.finished &&
+    !session.saved &&
+    !session.crisisPaused &&
+    !micBusy &&
+    !checking &&
+    !finishing &&
+    (pending || (session.notice === null && lastTurn?.role === "assistant"));
+  /* Until the microphone is really on, nothing is captured, so the button must not say Stop yet. */
+  const starting = (arming || status === "starting") && status !== "recording" && status !== "paused";
   const empty = session.turns.length === 0 && !session.saved && !micBusy && !checking;
   return (
     <section className="screen chat" data-live={micBusy ? "true" : "false"}>
@@ -827,7 +863,7 @@ export function InterviewView<TSaved, TDone, TExtra>({
         ) : null}
         {micBusy || (checking && session.turns.length === 0) ? (
           <div className="chat-listening">
-            <MomAvatar size="lg" state={wrappingUp ? "thinking" : "listening"} />
+            <MomAvatar size="lg" state={wrappingUp || starting ? "thinking" : "listening"} />
           </div>
         ) : null}
         {settingsQuery.loading && !settingsQuery.data ? <p className="working" role="status">Loading your settings.</p> : null}
@@ -936,12 +972,19 @@ export function InterviewView<TSaved, TDone, TExtra>({
         ) : null}
       </div>
       <div className="composer">
+        {canEnd ? (
+          <div className="composer-end">
+            <Button onClick={() => void endAndSave()} disabled={pending || ending || retrying}>
+              {ending ? "Saving..." : "End and save"}
+            </Button>
+          </div>
+        ) : null}
         {!session.finished || hasUnsentWords ? (
           <>
             <TextField
               id={`${queryKeyPrefix}-words`}
               label="Your words"
-              placeholder="Type it here, or tap Record and talk"
+              placeholder="Or type it here"
               value={shownDraft}
               maxLength={DEMO_WORDS_TEXT_MAX}
               onChange={(value) => {
@@ -992,14 +1035,19 @@ export function InterviewView<TSaved, TDone, TExtra>({
               <Button className="mic-button is-checking" disabled>
                 Checking...
               </Button>
+            ) : starting ? (
+              <Button className="mic-button is-checking" disabled>
+                Starting...
+              </Button>
             ) : micBusy ? (
               <Button
                 className="button-primary mic-button is-live"
                 onClick={() => void finishRecording("stop")}
                 disabled={checking}
               >
-                <span className="live-dot" aria-hidden="true" />
-                Stop
+                <VoiceBars level={mic.view.level} />
+                <span className="mic-word">Stop</span>
+                <VoiceBars level={mic.view.level} flip />
               </Button>
             ) : (
               <Button
@@ -1016,8 +1064,10 @@ export function InterviewView<TSaved, TDone, TExtra>({
                   retrying
                 }
               >
+                <VoiceBars />
                 <MicIcon className="mic-link-icon" />
-                Record
+                <span className="mic-word">Record</span>
+                <VoiceBars flip />
               </Button>
             )}
             <p className="talk-hint">
@@ -1034,6 +1084,21 @@ export function InterviewView<TSaved, TDone, TExtra>({
         <p className="composer-note">Never diagnoses or prescribes. Your doctor or therapist decides.</p>
       </div>
     </section>
+  );
+}
+
+const BAR_SHAPE = [0.3, 0.55, 0.9, 0.5, 1, 0.65, 0.4];
+
+/* Sound bars beside the mic word. Still when idle; while recording they follow the real microphone level. */
+function VoiceBars({ level, flip = false }: { level?: number; flip?: boolean }) {
+  const shape = flip ? [...BAR_SHAPE].reverse() : BAR_SHAPE;
+  const loud = level === undefined ? 0 : Math.min(1, Math.max(0, level) * 7);
+  return (
+    <span className={level === undefined ? "voice-bars" : "voice-bars is-on"} aria-hidden="true">
+      {shape.map((peak, index) => (
+        <i key={index} style={{ transform: `scaleY(${(0.22 + (level === undefined ? 0.3 : 0.78 * loud) * peak).toFixed(2)})` }} />
+      ))}
+    </span>
   );
 }
 

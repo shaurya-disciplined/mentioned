@@ -247,6 +247,61 @@ describe("tell", () => {
     expect(screen.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
   }, 20_000);
 
+  it("ends mid-conversation and saves everything said so far, once, with no more questions", async () => {
+    const user = userEvent.setup();
+    const store = await freshStore();
+    let turns = 0;
+    const screened: string[] = [];
+    const api = apiFrom(async (url, init) => {
+      if (url === "/api/tell/turn") {
+        turns += 1;
+        return questionResponse();
+      }
+      if (url === "/api/safety/screen") {
+        screened.push((JSON.parse(String(init?.body)) as { text: string }).text);
+        return jsonResponse(200, { crisis: false });
+      }
+      return jsonResponse(200, { ai: true, voice: false });
+    });
+    renderTell(store, api);
+    const box = await screen.findByRole("textbox", { name: "Your words" });
+    expect(screen.queryByRole("button", { name: "End and save" })).not.toBeInTheDocument();
+    await user.type(box, "Knee started Monday");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("What else should your doctor know?")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Your words" }), "Also a little swelling");
+    await user.dblClick(screen.getByRole("button", { name: "End and save" }));
+    expect(await screen.findByText("Saved in this browser.")).toBeInTheDocument();
+    const entries = await store.listEntries();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.notes).toBe("Knee started Monday\nAlso a little swelling");
+    expect(entries[0]?.conversation).toEqual([
+      { role: "user", text: "Knee started Monday" },
+      { role: "assistant", text: "What else should your doctor know?" },
+      { role: "user", text: "Also a little swelling" },
+    ]);
+    expect(turns).toBe(1);
+    await waitFor(() => expect(screened).toEqual(["Also a little swelling"]));
+    expect(screen.queryByRole("button", { name: "End and save" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the words and says so when ending cannot save", async () => {
+    const user = userEvent.setup();
+    const store = await freshStore();
+    const api = apiFrom(async (url) =>
+      url === "/api/tell/turn" ? questionResponse() : jsonResponse(200, { ai: true, voice: false }),
+    );
+    renderTell(store, api);
+    await user.type(await screen.findByRole("textbox", { name: "Your words" }), "Knee started Monday");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText("What else should your doctor know?");
+    vi.spyOn(store, "putEntry").mockRejectedValueOnce(new Error("disk full"));
+    await user.click(screen.getByRole("button", { name: "End and save" }));
+    expect(await screen.findByText(/could not be saved\. Your words are still here/)).toBeInTheDocument();
+    expect(screen.getByText("Knee started Monday")).toBeInTheDocument();
+    expect(await store.listEntries()).toHaveLength(0);
+  });
+
   it("keeps what the person types while the reply is on its way", async () => {
     const user = userEvent.setup();
     const store = await freshStore();
