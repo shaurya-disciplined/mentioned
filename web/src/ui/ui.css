@@ -115,9 +115,9 @@ svg {
   margin: 0;
   padding-left: calc(34px + var(--space-2));
   color: var(--color-night-muted);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  letter-spacing: 0.01em;
 }
 
 .switch {
@@ -313,9 +313,11 @@ svg {
     display: block;
     padding: 0 var(--space-3) var(--space-1);
     color: var(--color-night-muted);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: var(--text-sm);
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
   }
 
   .nav-link {
@@ -459,9 +461,10 @@ a.button {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-display);
-  font-weight: 450;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
 }
 
 .card {
@@ -494,4 +497,24 @@ a.button {
 .button-danger:hover {
   border-color: var(--color-crisis);
   background: var(--color-crisis-bg);
+}
+
+/* Type rhythm: balanced headings, no orphan words in paragraphs, dates and doses in even figures. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+time,
+.muted,
+.visit-source,
+.visit-badge {
+  font-variant-numeric: tabular-nums;
 }

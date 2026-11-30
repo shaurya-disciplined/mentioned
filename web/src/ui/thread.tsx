@@ -3,8 +3,8 @@ import type { Section } from "../screens/types";
 /* The signature device: one thread with four knots, the story of every visit. */
 
 export const KNOTS: Record<Section, readonly string[]> = {
-  body: ["Mention", "Remember", "Visit", "Before you leave"],
-  mind: ["Check in", "Patterns", "Session", "After"],
+  body: ["It happens", "It keeps your words", "In the chair", "Before you leave"],
+  mind: ["Between sessions", "What keeps coming back", "In the room", "After"],
 };
 
 /* The brand mark: a spoken line that settles into a knot. */

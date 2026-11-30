@@ -19,6 +19,7 @@ import { SectionContext } from "./section";
 import "../ui/tokens.css";
 import "../ui/ui.css";
 import "../ui/screens.css";
+import "../ui/story.css";
 
 const routes: ScreenRoute[] = [
   ...homeRoutes,
@@ -31,15 +32,15 @@ const routes: ScreenRoute[] = [
 
 /* Navigation copy: the order follows the story, and every place says what it is for. */
 const NAV_COPY: Record<string, { hint: string; group?: string }> = {
-  "/": { hint: "Where you left off" },
-  "/tell": { hint: "Mention a symptom or a medicine", group: "Before the visit" },
-  "/memory": { hint: "Everything you have mentioned", group: "Before the visit" },
-  "/medicines": { hint: "Your list and any clashes", group: "Before the visit" },
-  "/visit": { hint: "Brief, record, what went unmentioned", group: "At the visit" },
-  "/upload": { hint: "Add a visit you recorded", group: "At the visit" },
-  "/mind": { hint: "Talk about how you have been", group: "Your mind" },
-  "/patterns": { hint: "Themes across check-ins", group: "Your mind" },
-  "/therapy": { hint: "Prepare, record, what didn't come up", group: "Your mind" },
+  "/": { hint: "The whole story" },
+  "/tell": { hint: "Say it when it happens", group: "1 · It happens" },
+  "/memory": { hint: "Your words, as you said them", group: "2 · It keeps your words" },
+  "/medicines": { hint: "What you take, any clashes", group: "2 · It keeps your words" },
+  "/visit": { hint: "Brief, record, what went unsaid", group: "3 · In the chair" },
+  "/upload": { hint: "Bring a phone recording", group: "3 · In the chair" },
+  "/mind": { hint: "How the week really went", group: "1 · Between sessions" },
+  "/patterns": { hint: "What keeps coming back", group: "2 · Patterns" },
+  "/therapy": { hint: "Prepare, record, what didn't come up", group: "3 · In the room" },
   "/settings": { hint: "Language, voice and your data" },
 };
 

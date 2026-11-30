@@ -48,6 +48,7 @@ export function Navigation({ links }: { links: readonly NavItem[] }) {
                     <NavLink
                       to={link.to}
                       end
+                      viewTransition
                       aria-describedby={hintId}
                       className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
                     >

@@ -286,11 +286,11 @@ function MedicineCards({
             </ScrollTarget>
           ) : (
             <Card>
-              <p>{medicine.name}</p>
-              {medicine.name !== medicine.phraseAsSaid ? <p>You wrote {medicine.phraseAsSaid}.</p> : null}
-              {medicine.doseAsSaid ? <p>{medicine.doseAsSaid}</p> : null}
-              {medicine.timingAsSaid ? <p>{medicine.timingAsSaid}</p> : null}
-              <p>{genericText(medicine)}</p>
+              <p className="med-name">{medicine.name}</p>
+              {medicine.name !== medicine.phraseAsSaid ? <p className="med-said">You wrote {medicine.phraseAsSaid}.</p> : null}
+              {medicine.doseAsSaid ? <p className="med-detail">{medicine.doseAsSaid}</p> : null}
+              {medicine.timingAsSaid ? <p className="med-detail">{medicine.timingAsSaid}</p> : null}
+              <p className="med-generic">{genericText(medicine)}</p>
               {medicine.stoppedAt ? <p className="muted">Stopped {dayLabel(medicine.stoppedAt)}</p> : null}
               <div className="row">
                 <Button aria-label={`Edit ${medicine.phraseAsSaid}`} onClick={() => onEdit(medicine)}>

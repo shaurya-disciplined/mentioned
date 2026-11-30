@@ -134,6 +134,7 @@ export function CatchReportView({
     <div className="visit-stack" data-testid="catch-report">
       <div className="visit-callout visit-callout-strong">
         <h2 className="visit-card-title">Before you leave</h2>
+        <p className="catch-mom-line">Kuch reh toh nahi gaya? Here is what didn't come up yet.</p>
         <p style={{ margin: 0 }}>{DOCTORS_JUDGEMENT_NOTE}</p>
       </div>
 
